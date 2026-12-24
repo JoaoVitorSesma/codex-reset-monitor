@@ -29,7 +29,12 @@ No commit `44579fcb`, os 81 testes Python passaram no Windows em 3.12 e 3.14. Os
 - **Destinos permitidos.** Os [coletores](../../src/sources/) usam o redirecionamento automático do Requests. Conferir HTTPS e domínio autorizado por fonte antes de cada requisição, inclusive nos redirecionamentos. Com HTTP simulado, aceitar um destino válido e bloquear a saída para outro domínio antes do segundo pedido. [Requests](https://requests.readthedocs.io/en/latest/user/quickstart/#redirection-and-history) · [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html)
 - **Permissões e dependências.** No [workflow do monitor](../../.github/workflows/monitor.yml), o job que consulta execuções herda permissão de escrita. Restringir permissões por job e verificar a gravação do estado e do heartbeat. Avaliar Actions fixadas por SHA completo e verificar dependências diretas e transitivas em uma tarefa separada dos testes offline. Registrar a versão, a aplicabilidade de cada aviso e a correção disponível. [Permissões do GitHub](https://docs.github.com/en/actions/how-tos/security-for-github-actions/security-guides/use-github_token-in-workflows) · [pip-audit](https://github.com/pypa/pip-audit)
 
-Em [requirements.txt](../../requirements.txt), o Requests 2.32.5 está na faixa do aviso GHSA-gc5v-m9x4-r6x2. A condição descrita pelo mantenedor exige uma chamada direta a `extract_zipped_paths()`, ausente no código do projeto. Testar uma versão corrigida a partir da 2.33.0 em um PR de dependências. [Aviso do Requests](https://github.com/psf/requests/security/advisories/GHSA-gc5v-m9x4-r6x2)
+Em 24/12/2026, a revisão das [dependências](../../requirements.txt) identificou dois avisos. A consulta por versão na [API do PyPI](https://docs.pypi.org/api/json/) não retornou avisos ativos para os 17 pacotes resolvidos após as atualizações, em ambiente isolado com Python 3.12 no Windows. Repetir a consulta ao atualizar dependências ou mudar o ambiente, pois as versões transitivas podem variar.
+
+| Dependência | Aplicação ao projeto | Atualização validada |
+| --- | --- | --- |
+| [Requests 2.32.5](https://github.com/psf/requests/security/advisories/GHSA-gc5v-m9x4-r6x2) | O aviso CVE-2026-25645 envolve uso direto de `extract_zipped_paths()`. O projeto não chama essa função. | Correção disponível desde 2.33.0. Adotada a versão 2.34.2. |
+| [pytest 8.4.2](https://github.com/advisories/GHSA-6w46-j5rx-g56g) | O aviso CVE-2025-71176 envolve usuários locais e diretórios temporários em Unix. O CI executa testes em Linux com `tmp_path`. | Correção disponível desde 9.0.3. Adotada a versão 9.2.0. |
 
 ### Confiabilidade da entrega
 
