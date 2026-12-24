@@ -1,10 +1,6 @@
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-
 import monitor
-import run_monitor
+from classification import assess_signal
+from notifications import discord_event_payload
 
 
 def make_signal(
@@ -56,7 +52,7 @@ def test_confirmed_tracker_alert_shows_reset_time_and_detection_time():
         "sources": [],
     }
 
-    payload = run_monitor.discord_event_payload_with_time(event, signal, assessment)
+    payload = discord_event_payload(event, signal, assessment)
     fields = field_map(payload)
 
     assert fields["Horário do reset"] == "12/09/2026 06:00 BRT"
@@ -69,7 +65,7 @@ def test_likely_alert_shows_announced_future_time():
         source_kind="tracker_tibo",
         created_at="2026-09-08T16:00:00+00:00",
     )
-    assessment = monitor.assess_signal(signal)
+    assessment = assess_signal(signal)
     event = {
         "id": "RESET-20260908-TEST",
         "status": "likely",
@@ -80,7 +76,7 @@ def test_likely_alert_shows_announced_future_time():
         "sources": [],
     }
 
-    payload = run_monitor.discord_event_payload_with_time(event, signal, assessment)
+    payload = discord_event_payload(event, signal, assessment)
     fields = field_map(payload)
 
     assert fields["Horário previsto do reset"] == "08/09/2026 22:00 BRT"
@@ -111,7 +107,7 @@ def test_confirmed_alert_never_invents_missing_reset_time():
         "sources": [],
     }
 
-    payload = run_monitor.discord_event_payload_with_time(event, signal, assessment)
+    payload = discord_event_payload(event, signal, assessment)
     fields = field_map(payload)
 
     assert fields["Horário do reset"] == "Não informado pela fonte"

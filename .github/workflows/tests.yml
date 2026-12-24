@@ -2,7 +2,7 @@ name: Tests
 
 on:
   push:
-    branches: [main, "feat/**", "fix/**", "chore/**"]
+    branches: [main, "feat/**", "fix/**", "chore/**", "codex/**"]
   pull_request:
     branches: [main]
 
@@ -25,7 +25,7 @@ jobs:
 
           forbidden_files="$(
             git ls-files |
-              grep -E '(^|/)(\.env($|\.)|\.dev\.vars($|\.)|\.wrangler/)|\.(pem|key|p12|pfx)$' |
+              grep -E '(^|/)(\.env($|\.)|\.dev\.vars($|\.)|\.wrangler/|build/privado/)|\.(pem|key|p12|pfx)$' |
               grep -Ev '(\.env|\.dev\.vars)\.(example|sample)$' || true
           )"
 
@@ -56,8 +56,8 @@ jobs:
       - name: Check Cloudflare scheduler syntax
         run: node --check cloudflare/worker.js
 
-      - name: Run Cloudflare watchdog tests
-        run: node --test cloudflare/worker.test.js
+      - name: Run watchdog and personal dashboard tests
+        run: node --test cloudflare/worker.test.js tests/insights.test.mjs
 
       - name: Run tests
         run: pytest -q

@@ -1,6 +1,6 @@
 # Cloudflare scheduler / watchdog
 
-This folder contains the optional V3 external clock. The monitor itself still runs in GitHub Actions; the Worker only:
+This folder contains the optional external clock. The monitor itself still runs in GitHub Actions; the Worker only:
 
 1. checks whether the GitHub workflow has run recently;
 2. sends a Discord watchdog alert if the latest run is stale;
@@ -28,6 +28,8 @@ npx wrangler deploy
 The cron in `wrangler.toml` runs at `:07, :22, :37, :52` every hour. The GitHub fallback probe runs at `:12, :27, :42, :57`; when it finds a healthy external dispatch from the previous 10 minutes, it exits without running the monitor a second time.
 
 ## KV deduplication
+
+With KV enabled, repeated GitHub lookup or dispatch failures of the same type share one alert until recovery or a change of incident. If both steps fail, the dispatch failure takes priority. Discord delivery errors do not block the next dispatch.
 
 The production Worker binds the Cloudflare KV namespace `codex-reset-watchdog` as `WATCHDOG_KV`.
 
@@ -68,7 +70,7 @@ Then wait for the next `:07/:22/:37/:52` UTC trigger and confirm that GitHub Act
 
 ## Controlled watchdog test
 
-V3.1 includes a protected manual endpoint for testing the direct Cloudflare → Discord watchdog path without creating a fake production incident or changing monitor state.
+The Worker includes a protected manual endpoint for testing the direct Cloudflare → Discord watchdog path without creating a fake production incident or changing monitor state.
 
 The endpoint is disabled unless the Cloudflare secret `WATCHDOG_TEST_TOKEN` exists.
 
@@ -120,9 +122,9 @@ Expected HTTP result:
 }
 ```
 
-Discord should receive a blue message titled:
+Discord should receive a gray test message.
 
-`🧪 CODEX WATCHDOG — TESTE CONTROLADO`
+`🧪 Monitor · Teste do Cloudflare`
 
 This test only verifies the direct Cloudflare → Discord emergency notification path. It does not mark any reset event, alter `state/alerts.json`, or simulate a real outage.
 
@@ -176,7 +178,7 @@ The next Cloudflare cron tick will resume normal `workflow_dispatch` operation. 
 
 The Cloudflare watchdog also checks the conclusion of the latest completed GitHub Actions run. If a recent run exists but ends with a non-success conclusion (for example `failure`, `cancelled`, or `timed_out`), Cloudflare sends a direct Discord alert titled:
 
-`🔴 CODEX MONITOR — WORKFLOW FALHOU`
+`🛑 Monitor · Falha na execução`
 
 The alert identifies the run and conclusion, then Cloudflare still attempts the next normal `workflow_dispatch`. This is separate from the stale-run alert: a failed run is reported as a workflow failure rather than as an execution delay.
 
@@ -186,13 +188,13 @@ If `WATCHDOG_KV` is configured, the same failed run is alerted only once. Withou
 
 When a watchdog error alert is successfully delivered, the Worker records an open incident in `WATCHDOG_KV`. It does **not** send routine “all good” messages during normal operation.
 
-A green recovery message is sent only after an earlier watchdog error and only when both conditions are observed again:
+A cyan recovery message is sent only after an earlier watchdog error and only when both conditions are observed again:
 
 1. the latest GitHub monitor run is completed successfully; and
 2. Cloudflare successfully creates the next `workflow_dispatch`.
 
 The recovery message is:
 
-`✅ CODEX WATCHDOG — FUNCIONAMENTO RESTABELECIDO`
+`📡 Monitor · Agendamento restabelecido`
 
 After Discord confirms delivery, the open-incident marker is removed. If delivery of the recovery message fails, the marker is kept so a later healthy cycle can retry it.

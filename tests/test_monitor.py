@@ -1,10 +1,9 @@
 import json
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 import monitor
+from classification import SOURCE_TRUST, assess_signal, source_trust
+from common import display_brt
+from sources import codex
 
 
 def signal(
@@ -34,7 +33,7 @@ def signal(
 
 
 def test_completed_global_reset_is_green():
-    assessment = monitor.assess_signal(
+    assessment = assess_signal(
         signal("Usage limits have been reset for all paid ChatGPT Work and Codex users.")
     )
     assert assessment.type == "automatic_reset"
@@ -44,17 +43,17 @@ def test_completed_global_reset_is_green():
 
 
 def test_future_global_reset_is_yellow_and_converts_pt_to_brt():
-    assessment = monitor.assess_signal(
+    assessment = assess_signal(
         signal("Reset incoming for all paid Codex users, landing around 6pm PST today.")
     )
     assert assessment.type == "automatic_reset"
     assert assessment.status == "likely"
     assert assessment.expected_at == "2026-09-09T01:00:00+00:00"
-    assert monitor.display_brt(assessment.expected_at) == "08/09/2026 22:00 BRT"
+    assert display_brt(assessment.expected_at) == "08/09/2026 22:00 BRT"
 
 
 def test_banked_reset_never_becomes_automatic():
-    assessment = monitor.assess_signal(
+    assessment = assess_signal(
         signal("All paid Codex users will have a full banked reset available to redeem.")
     )
     assert assessment.type == "banked_reset"
@@ -62,7 +61,7 @@ def test_banked_reset_never_becomes_automatic():
 
 
 def test_user_question_is_ignored():
-    assessment = monitor.assess_signal(
+    assessment = assess_signal(
         signal("Did anyone get their Codex reset? I think mine is missing.", source_kind="community")
     )
     assert assessment.status is None
@@ -70,7 +69,7 @@ def test_user_question_is_ignored():
 
 
 def test_no_schedule_reply_is_ignored():
-    assessment = monitor.assess_signal(signal("There is no schedule, only resets."))
+    assessment = assess_signal(signal("There is no schedule, only resets."))
     assert assessment.status is None
 
 
@@ -81,7 +80,7 @@ def test_yellow_and_green_are_merged_into_same_event():
         "Reset incoming for all paid Codex users, landing around 6pm PST today.",
         signal_id="future",
     )
-    future_assessment = monitor.assess_signal(future_signal)
+    future_assessment = assess_signal(future_signal)
     event1, created1, _ = monitor.merge_signal_into_event(
         state, future_signal, future_assessment
     )
@@ -91,7 +90,7 @@ def test_yellow_and_green_are_merged_into_same_event():
         created_at="2026-09-09T01:10:00Z",
         signal_id="confirmed",
     )
-    confirmed_assessment = monitor.assess_signal(confirmed_signal)
+    confirmed_assessment = assess_signal(confirmed_signal)
     event2, created2, upgraded2 = monitor.merge_signal_into_event(
         state, confirmed_signal, confirmed_assessment
     )
@@ -109,9 +108,9 @@ def test_tracker_history_parser_accepts_current_ledger_shape(monkeypatch):
     # production parser intentionally ignores tracker entries older than 21
     # days, while this fixture represents the September 8 ledger shape.
     monkeypatch.setattr(
-        monitor,
+        codex,
         "utc_now",
-        lambda: monitor.datetime(2026, 9, 9, 12, 0, tzinfo=monitor.timezone.utc),
+        lambda: monitor.parse_dt("2026-09-09T12:00Z"),
     )
 
     text = (
@@ -121,11 +120,11 @@ def test_tracker_history_parser_accepts_current_ledger_shape(monkeypatch):
         "2. banked reset 7M milestone banked reset July 13, 2026 at 6:29 PM UTC "
         "One manual reset credit was granted to paid Codex users."
     )
-    signals = monitor.parse_tracker_history(text)
+    signals = codex.parse_tracker_history(text)
     assert signals
     first = signals[0]
     assert first.source_kind == "tracker"
-    assessment = monitor.assess_signal(first)
+    assessment = assess_signal(first)
     assert assessment.status == "confirmed"
 
 
@@ -168,7 +167,7 @@ def test_success_refreshes_last_success_every_run(monkeypatch):
 
 
 def test_missed_sep26_curly_apostrophe_is_detected_as_future_reset():
-    assessment = monitor.assess_signal(
+    assessment = assess_signal(
         signal(
             "o yes… we’re back in action and we’ll reset usage limits for all paid users "
             "across Codex and ChatGPT Work sorry about the brief disruption!"
@@ -181,7 +180,7 @@ def test_missed_sep26_curly_apostrophe_is_detected_as_future_reset():
 
 
 def test_missed_sep26_straight_apostrophe_is_detected_as_future_reset():
-    assessment = monitor.assess_signal(
+    assessment = assess_signal(
         signal(
             "We're back in action and we'll reset usage limits for all paid users "
             "across Codex and ChatGPT Work."
@@ -197,13 +196,13 @@ def test_help_center_example_does_not_create_banked_reset_alert():
         "full banked reset, your next weekly reset will be around the following Tuesday.",
         source_kind="help",
     )
-    assessment = monitor.assess_signal(s)
+    assessment = assess_signal(s)
     assert assessment.type is None
     assert assessment.status is None
 
 
 def test_real_banked_announcement_still_alerts():
-    assessment = monitor.assess_signal(
+    assessment = assess_signal(
         signal(
             "We are loading a banked reset into all accounts of our Plus, Pro and Business users. "
             "It will be available to redeem today."
@@ -213,19 +212,21 @@ def test_real_banked_announcement_still_alerts():
     assert assessment.status == "banked"
 
 
-def test_loose_codexreset_parser_survives_heading_markup_changes():
+def test_loose_codexreset_parser_survives_heading_markup_changes(monkeypatch):
+    monkeypatch.setattr(codex, "utc_now", lambda: monitor.parse_dt("2026-09-27T12:00Z"))
     text = (
         "Codex reset history 1. forced reset Some heading wrapper Global Codex quota reset "
         "September 26, 2026 at 12:07 AM UTC "
         "The author says we will reset usage limits for all paid users across Codex and ChatGPT Work. "
         "Scope: all paid users"
     )
-    signals = monitor.parse_tracker_history(text)
+    signals = codex.parse_tracker_history(text)
     assert signals
     assert signals[0].source_kind == "tracker"
 
 
-def test_secondary_tracker_parses_latest_announcement():
+def test_secondary_tracker_parses_latest_announcement(monkeypatch):
+    monkeypatch.setattr(codex, "utc_now", lambda: monitor.parse_dt("2026-09-27T12:00Z"))
     text = (
         "Will Codex Reset? Codex reset announcements "
         "Sep 26, 2026, 12:07 AM UTC "
@@ -234,9 +235,9 @@ def test_secondary_tracker_parses_latest_announcement():
         "View announcement "
         "Sep 22, 2026, 6:23 PM UTC banked another event"
     )
-    signals = monitor.parse_willcodexresets(text)
+    signals = codex.parse_willcodexresets(text)
     assert len(signals) == 1
-    assessment = monitor.assess_signal(signals[0])
+    assessment = assess_signal(signals[0])
     assert assessment.type == "automatic_reset"
     assert assessment.status == "likely"
     assert assessment.scope == "global_paid"
@@ -244,7 +245,7 @@ def test_secondary_tracker_parses_latest_announcement():
 
 
 def test_support_guidance_about_banked_reset_is_ignored():
-    assessment = monitor.assess_signal(
+    assessment = assess_signal(
         signal(
             "Hey, thanks for following up. You can also review our Help Center article "
             "on how banked Codex resets work, including eligibility and troubleshooting "
@@ -261,7 +262,7 @@ def test_support_guidance_about_banked_reset_is_ignored():
 
 
 def test_support_explanation_of_available_banked_reset_is_ignored():
-    assessment = monitor.assess_signal(
+    assessment = assess_signal(
         signal(
             "Banked Codex resets are intended to be account-level rather than desktop-app-only. "
             "Eligible users should be able to view and redeem an available reset from Settings → Usage. "
@@ -277,7 +278,7 @@ def test_support_explanation_of_available_banked_reset_is_ignored():
 
 
 def test_bug_report_about_reset_time_is_ignored():
-    assessment = monitor.assess_signal(
+    assessment = assess_signal(
         signal(
             "I filed the same issue as a GitHub bug report. Codex / Work analytics shows "
             "incorrect 5-hour reset time based on local OS time. The same 5-hour Codex / Work "
@@ -299,7 +300,7 @@ def test_usage_limit_complaint_is_ignored_even_if_it_mentions_tibo_elsewhere():
         "describing CODEX TOKEN ABUSE. Codex wasted an entire week's worth of Plus tokens. "
         "For context someone linked x.com/thsottiaux elsewhere in the thread."
     )
-    assessment = monitor.assess_signal(
+    assessment = assess_signal(
         signal(
             raw,
             source_kind="community",
@@ -308,7 +309,7 @@ def test_usage_limit_complaint_is_ignored_even_if_it_mentions_tibo_elsewhere():
             raw=raw,
         )
     )
-    assert monitor.source_trust(
+    assert source_trust(
         signal(
             raw,
             source_kind="community",
@@ -316,7 +317,7 @@ def test_usage_limit_complaint_is_ignored_even_if_it_mentions_tibo_elsewhere():
             title="Usage limits complaint",
             raw=raw,
         )
-    ) == monitor.SOURCE_TRUST["community"]
+    ) == SOURCE_TRUST["community"]
     assert assessment.type is None
     assert assessment.status is None
 
@@ -333,8 +334,8 @@ def test_tibo_repost_with_direct_reset_language_still_gets_trusted_and_alerts():
         title="Tibo reset announcement repost",
         raw=text,
     )
-    assert monitor.source_trust(s) == monitor.SOURCE_TRUST["community_official"]
-    assessment = monitor.assess_signal(s)
+    assert source_trust(s) == SOURCE_TRUST["community_official"]
+    assessment = assess_signal(s)
     assert assessment.type == "automatic_reset"
     assert assessment.status == "likely"
     assert assessment.scope == "global_paid"
@@ -347,7 +348,7 @@ def test_official_support_direct_reset_announcement_still_alerts():
         username="OpenAI_Support",
         title="Codex reset announcement",
     )
-    assessment = monitor.assess_signal(s)
+    assessment = assess_signal(s)
     assert assessment.type == "automatic_reset"
     assert assessment.status == "likely"
     assert assessment.scope == "global_paid"
@@ -385,20 +386,9 @@ def test_load_state_prunes_known_false_positive_events(tmp_path, monkeypatch):
     assert "RESET-20990101-VALID" in ids
 
 
-
-def test_discord_test_payload_reports_current_v3_architecture():
+def test_discord_test_payload_only_claims_delivery():
     payload = monitor.discord_test_payload()
-    embed = payload["embeds"][0]
-    fields = {field["name"]: field["value"] for field in embed["fields"]}
-
-    assert embed["title"] == "🧪 CODEX MONITOR V3 — TESTE"
-    assert "V2" not in str(payload)
-    assert "Cloudflare Cron" in fields["Execução"]
-    assert "workflow_dispatch" in fields["Execução"]
-    assert "GitHub schedule" in fields["Execução"]
-    assert "OpenAI Help" in fields["Fontes"]
-    assert "OpenAI Developer Community" in fields["Fontes"]
-    assert "codexreset.org" in fields["Fontes"]
-    assert "willcodexresets.com" in fields["Fontes"]
-    assert "watchdog externo" in fields["Proteções"]
-    assert fields["Custo"] == "Sem X API e sem LLM/API paga."
+    assert "Teste do Discord" in payload["content"]
+    assert "Nenhum evento" in payload["embeds"][0]["description"]
+    assert "Cloudflare" not in str(payload)
+    assert payload["allowed_mentions"] == {"parse": []}

@@ -114,14 +114,15 @@ jobs:
       - name: Persist monitor state
         if: github.event_name != 'workflow_dispatch' || inputs.send_test == false
         run: |
-          if git diff --quiet -- state/alerts.json; then
+          python src/run_monitor.py --calendar
+          git add state/alerts.json state/agenda.ics
+          if git diff --cached --quiet -- state/alerts.json state/agenda.ics; then
             echo "No state changes to persist."
             exit 0
           fi
 
           git config user.name "codex-reset-monitor[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add state/alerts.json
           git commit -m "chore: update monitor state"
 
           # main can advance while this run is executing, and GitHub can also

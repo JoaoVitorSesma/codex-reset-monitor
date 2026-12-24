@@ -28,6 +28,44 @@ function makeEnv(overrides = {}) {
   };
 }
 
+test("one outage notification when both lookup and dispatch fail across multiple cycles", async () => {
+  const store = new Map();
+  const env = makeEnv({
+    WATCHDOG_KV: { get: (key) => store.get(key), put: (key, value) => store.set(key, value) },
+  });
+  const messages = [];
+  const fetchImpl = async (url, options) => {
+    if (url === env.DISCORD_WEBHOOK_URL) {
+      messages.push(JSON.parse(options.body));
+      return new Response(null, { status: 204 });
+    }
+    return new Response("unavailable", { status: 503 });
+  };
+  for (let i = 0; i < 2; i++) {
+    await assert.rejects(runScheduledCycle(env, { fetchImpl }), /dispatch failed/);
+  }
+  assert.equal(messages.length, 1);
+  assert.match(messages[0].content, /iniciar a coleta/);
+});
+
+test("unavailable Discord does not block dispatch or generate a false GitHub alert", async () => {
+  const env = makeEnv();
+  const calls = [];
+  const fetchImpl = async (url, options) => {
+    if (url.endsWith("/dispatches")) {
+      calls.push("dispatch");
+      return new Response(null, { status: 204 });
+    }
+    if (url === env.DISCORD_WEBHOOK_URL) {
+      calls.push(JSON.parse(options.body).content);
+      return new Response("unavailable", { status: 503 });
+    }
+    return jsonResponse({ workflow_runs: [{ id: 1, status: "completed", conclusion: "failure" }] });
+  };
+  await assert.rejects(runScheduledCycle(env, { fetchImpl }), /Discord watchdog/);
+  assert.deepEqual(calls, ["🛑 Monitor · Falha na execução", "dispatch"]);
+});
+
 test("fresh run dispatches GitHub without Discord watchdog alert", async () => {
   const nowMs = Date.parse("2026-09-28T12:00:00Z");
   const calls = [];
@@ -86,7 +124,7 @@ test("stale run alerts Discord and still dispatches GitHub", async () => {
 
   const discordCalls = calls.filter((c) => c.url.startsWith("https://discord.example/"));
   assert.equal(discordCalls.length, 1);
-  assert.match(discordCalls[0].body, /EXECUÇÃO ATRASADA/);
+  assert.match(discordCalls[0].body, /Coleta atrasada/);
   assert.equal(calls.filter((c) => c.url.includes("/dispatches")).length, 1);
 });
 
@@ -110,7 +148,7 @@ test("GitHub lookup failure alerts Discord and still attempts dispatch", async (
 
   const discordCalls = calls.filter((c) => c.url.startsWith("https://discord.example/"));
   assert.equal(discordCalls.length, 1);
-  assert.match(discordCalls[0].body, /GITHUB INDISPONÍVEL/);
+  assert.match(discordCalls[0].body, /Falha ao consultar o GitHub/);
   assert.equal(calls.filter((c) => c.url.includes("/dispatches")).length, 1);
 });
 
@@ -144,12 +182,14 @@ test("dispatch failure alerts Discord when lookup was healthy", async () => {
 
   const discordCalls = calls.filter((c) => c.url.startsWith("https://discord.example/"));
   assert.equal(discordCalls.length, 1);
-  assert.match(discordCalls[0].body, /FALHA AO DISPARAR WORKFLOW/);
+  assert.match(discordCalls[0].body, /Falha ao iniciar a coleta/);
 });
 
 test("controlled watchdog payload is clearly marked as a test", () => {
   const payload = controlledWatchdogTestPayload();
-  assert.match(payload.embeds[0].title, /TESTE CONTROLADO/);
+  assert.match(payload.content, /Teste do Cloudflare/);
+  assert.deepEqual(payload.allowed_mentions, { parse: [] });
+  assert.equal(payload.embeds[0].color, 0x94A3B8);
   assert.match(payload.embeds[0].description, /Nenhuma falha real foi detectada/);
 });
 
@@ -187,7 +227,7 @@ test("watchdog-test endpoint requires token and sends direct Discord test", asyn
 
     const discordCalls = calls.filter((c) => c.url.startsWith("https://discord.example/"));
     assert.equal(discordCalls.length, 1);
-    assert.match(discordCalls[0].body, /CODEX WATCHDOG/);
+    assert.match(discordCalls[0].body, /Teste do Cloudflare/);
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -275,7 +315,7 @@ test("failed completed run alerts Discord and still dispatches next monitor", as
 
   const discordCalls = calls.filter((c) => c.url.startsWith("https://discord.example/"));
   assert.equal(discordCalls.length, 1);
-  assert.match(discordCalls[0].body, /WORKFLOW FALHOU/);
+  assert.match(discordCalls[0].body, /Falha na execução/);
   assert.match(discordCalls[0].body, /failure/);
   assert.equal(calls.filter((c) => c.url.includes("/dispatches")).length, 1);
 });
@@ -357,8 +397,8 @@ test("failed stale run emits failure alert instead of duplicate stale alert", as
 
   const discordCalls = calls.filter((c) => c.url.startsWith("https://discord.example/"));
   assert.equal(discordCalls.length, 1);
-  assert.match(discordCalls[0].body, /WORKFLOW FALHOU/);
-  assert.doesNotMatch(discordCalls[0].body, /EXECUÇÃO ATRASADA/);
+  assert.match(discordCalls[0].body, /Falha na execução/);
+  assert.doesNotMatch(discordCalls[0].body, /Coleta atrasada/);
 });
 
 
@@ -638,8 +678,12 @@ test("watchdog sends one recovery message after a failed run returns to normal",
 
   const discordCalls = calls.filter((call) => call.url.startsWith("https://discord.example/"));
   assert.equal(discordCalls.length, 2);
-  assert.match(discordCalls[0].body, /WORKFLOW FALHOU/);
-  assert.match(discordCalls[1].body, /FUNCIONAMENTO RESTABELECIDO/);
+  assert.match(discordCalls[0].body, /Falha na execução/);
+  const failure = JSON.parse(discordCalls[0].body);
+  const recovery = JSON.parse(discordCalls[1].body);
+  assert.match(recovery.content, /Agendamento restabelecido/);
+  assert.notEqual(failure.embeds[0].color, recovery.embeds[0].color);
+  assert.equal(recovery.embeds[0].color, 0x14B8C8);
 });
 
 test("watchdog does not claim recovery while the same failure is still active", async () => {
@@ -684,7 +728,7 @@ test("watchdog does not claim recovery while the same failure is still active", 
 
   const discordCalls = calls.filter((call) => call.url.startsWith("https://discord.example/"));
   assert.equal(discordCalls.length, 1);
-  assert.match(discordCalls[0].body, /WORKFLOW FALHOU/);
+  assert.match(discordCalls[0].body, /Falha na execução/);
   assert.equal(store.has("watchdog:outage-open"), true);
 });
 
@@ -692,7 +736,7 @@ test("failed recovery delivery keeps the outage marker for a later retry", async
   const store = new Map([
     ["watchdog:outage-open", JSON.stringify({
       type: "workflow_failure",
-      title: "CODEX MONITOR — WORKFLOW FALHOU",
+      title: "CODEX MONITOR — Falha na execução",
     })],
   ]);
   const kv = {

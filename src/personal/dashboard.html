@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Meu uso · Reset Monitor</title>
+<style>/*style.css*/</style>
+<header>
+  <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12h5l4-10 5 20 4-10h4"/></svg>Reset Monitor</div>
+  <a href="../historico.html">Histórico público ↗</a>
+</header>
+<main>
+  <div class="top">
+    <div><h1>Meu uso</h1><p id="stamp"></p></div>
+    <button id="add" class="primary">＋ Registrar uso ou gasto</button>
+  </div>
+  <nav aria-label="Produto">
+    <button value="codex" aria-pressed="true">Codex</button>
+    <button value="claude" aria-pressed="false">Claude</button>
+    <button value="chatgpt" aria-pressed="false">ChatGPT</button>
+  </nav>
+  <p id="source"></p>
+  <label id="sharedOption" hidden><input type="checkbox" id="shared"> Minha conta compartilha a franquia com o Codex. Mostrar as leituras do Codex nesta aba.</label>
+  <p id="notice" role="status"></p>
+  <div class="layout">
+    <section>
+      <h2>Consumo do limite</h2>
+      <div id="windows"></div>
+      <aside><strong>Quando resgatar</strong><p id="tip"></p></aside>
+    </section>
+    <section>
+      <h2>Próximos prazos</h2>
+      <p class="muted" id="coverage"></p>
+      <div id="dates"></div>
+      <a class="calendar" href="../agenda.ics" download>Baixar agenda pública (.ics) ↓</a>
+    </section>
+  </div>
+  <div class="top report">
+    <h2>Atividade e gastos</h2>
+    <select id="range" aria-label="Período de atividade">
+      <option value="1">Hoje</option><option value="7" selected>Últimos 7 dias</option><option value="30">Últimos 30 dias</option>
+    </select>
+  </div>
+  <div class="layout">
+    <section>
+      <h3>Tokens nos registros locais</h3>
+      <strong id="total" class="big"></strong>
+      <div id="chart" role="group" aria-label="Tokens por dia"></div>
+      <p id="chartLegend" class="muted"></p>
+      <div id="parts"></div>
+    </section>
+    <section>
+      <h3>Gastos informados</h3>
+      <strong id="charges" class="big"></strong>
+      <p class="muted">Somente cobranças que você registrar. Tokens e leituras de cache não determinam o preço da assinatura.</p>
+      <button class="secondary" id="addCost">Registrar cobrança</button>
+    </section>
+  </div>
+  <section class="impact">
+    <h2>Antes e depois dos resets</h2>
+    <p class="muted">Comparamos leituras da mesma janela até 6 h de cada lado do evento. A diferença em pontos percentuais inclui o uso entre leituras e não comprova a causa.</p>
+    <div id="changes"></div>
+  </section>
+  <details id="journal"><summary>Meus registros manuais</summary><div id="entries"></div></details>
+  <details><summary>Como atualizar e interpretar os dados</summary>
+    <p>Execute <code>python src/run_monitor.py --personal</code> e recarregue a página para ler novas métricas locais. Acrescente <code>--refresh</code> para buscar anúncios públicos. O relógio de prazos avança automaticamente. Os percentuais dependem da atividade registrada nos programas.</p>
+    <p>A regra de 85% é uma sugestão. A validade do resgate, a janela coberta e a necessidade de continuar a tarefa têm prioridade. Nenhum resgate é feito pelo monitor.</p>
+    <p>Para os percentuais do Claude Code, abra uma sessão com <code>claude --settings ./build/privado/claude-settings.json</code> na raiz do projeto. Os dados serão lidos na próxima geração do painel.</p>
+    <p>As anotações ficam neste navegador, vinculadas ao arquivo. A exclusão dos dados do navegador ou a mudança do caminho pode apagá-las. Este HTML contém métricas pessoais. Não compartilhe o arquivo.</p>
+  </details>
+</main>
+<dialog>
+  <form id="record">
+    <div class="top"><h2 id="dialogTitle"></h2><button type="button" id="close" aria-label="Fechar">×</button></div>
+    <label>Tipo de registro<select name="kind">
+      <option value="reading">Leitura de uso</option>
+      <option value="cost">Cobrança efetiva</option>
+      <option value="banked">Prazo de resgate disponível</option>
+      <option value="redeemed">Resgate que já usei</option>
+    </select></label>
+    <fieldset id="readingFields">
+      <label>Janela<select name="period"><option value="5h">5 horas</option><option value="7d">Semanal</option></select></label>
+      <label>Porcentagem informada<select name="measure"><option value="used">Uso consumido</option><option value="left">Saldo restante</option></select></label>
+      <label>Percentual (%)<input name="percentage" type="number" min="0" max="100" step="0.01" required></label>
+      <label>Próxima renovação em Brasília (opcional)<input name="renewal" type="datetime-local"></label>
+    </fieldset>
+    <fieldset id="costFields" hidden disabled>
+      <label>Moeda<select name="currency"><option>BRL</option><option>USD</option></select></label>
+      <label>Valor pago<input name="amount" type="number" min="0.01" max="10000000" step="0.01" required></label>
+    </fieldset>
+    <label><span id="dateLabel"></span><input name="moment" type="datetime-local" step="1" required></label>
+    <p class="muted" id="formHint"></p>
+    <button class="primary">Salvar registro</button>
+  </form>
+</dialog>
+<script id="data" type="application/json">/*DATA*/</script>
+<script type="module">
+/*insights.mjs*/
+/*dashboard.js*/
+</script>
+</html>

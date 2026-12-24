@@ -1,0 +1,48 @@
+# Instruções para agentes
+
+Este projeto acompanha anúncios públicos de Codex e Claude. Mantenha avisos, comandos de ajuda e documentação de uso em português do Brasil. Os coletores leem anúncios em inglês.
+
+## Mapa do projeto
+
+| Caminho | Responsabilidade |
+| --- | --- |
+| `src/run_monitor.py` | Interface de linha de comando usada pelo GitHub Actions e pelo visualizador. |
+| `src/common.py` | Modelos Signal e Assessment, datas, texto e identificadores. |
+| `src/sources/` | Requisições e extração de anúncios por produto. |
+| `src/classification.py` | Regras determinísticas, escopo, tempo e benefícios do anúncio. |
+| `src/monitor.py` | Coleta, saúde, agrupamento, envio ao Discord e persistência. |
+| `src/notifications.py` | Vocabulário, ações, cores e horários compartilhados com o histórico. |
+| `src/agenda.py` | Datas públicas, lembretes e calendário iCalendar. |
+| `src/viewer/` | Exportação do histórico para HTML local com filtros. |
+| `src/personal/` | Métricas opcionais, linha de status do Claude Code, painel privado e recomendações. |
+| `abrir-painel.cmd` | Atalho do Windows para atualizar e abrir o painel local. |
+| `cloudflare/` | Agendamento externo e avisos técnicos independentes do Python. |
+| `.github/workflows/` | Monitor, testes e heartbeat. |
+| `state/` | Histórico real mantido pela automação. |
+
+## Regras de manutenção
+
+- Execute os comandos na raiz. Use `python src/run_monitor.py --viewer` para gerar o histórico e a agenda em `build/`. O modo `--personal` também lê as métricas locais. Acrescente `--refresh` apenas para consultar fontes públicas. O modo `--calendar` grava `state/agenda.ics`. A execução sem opções envia mensagens e grava o estado.
+- Restrinja a leitura pessoal ao modo `--personal` ou à linha de status opcional. Use dados simulados em testes. Nunca copie conversas, caminhos, IDs ou credenciais dos registros de sessão para o painel. Não inclua métricas pessoais em `state/`, logs, CI, Discord ou agenda pública.
+- Preserve horários com fuso, UIDs estáveis, CRLF e a distinção entre previsão, confirmação, fim de promoção e vencimento do resgate. Alarme vencido, sem horário ou já enviado deve ser ignorado. Teste confirmação na mesma rodada, mudança de prazo e falha de entrega.
+- Consumo de tokens, uso da franquia e cobrança são medidas diferentes. Preserve o zero real, sinalize leituras vencidas e evite dupla contagem de cache, blocos de resposta e limites compartilhados. Não atribua causalidade a medições distantes ou eventos simultâneos.
+- Preserve o formato de estado v2 e interprete eventos sem `product` como Codex. Ao mudar identificadores ou regras de agrupamento, teste a migração e o risco de reenviar o histórico. Use `tmp_path` nos testes.
+- Separe produto, tipo de ação, público e temporalidade. Um problema resolvido, uma pergunta, um exemplo de ajuda ou um reset recorrente não comprovam um reset extraordinário. Resgate manual e renovação automática são ações independentes.
+- Um alerta precisa informar produto, evento e ação na primeira linha. Combine ícone, texto e cor. Reserve verde para reset confirmado e ciano para recuperação técnica. Diferencie previsão, ocorrência e detecção. Não invente horários.
+- Consolide sinais de uma rodada antes de enviar. Preserve a promoção de previsto para confirmado e a primeira coleta silenciosa das fontes novas. Em caso de falha de entrega, permita nova tentativa.
+- Para adicionar uma fonte, implemente o coletor e o parser no módulo do produto, registre a função em `SOURCE_FETCHERS`, defina sua confiança e seu nome legível e crie testes com exemplos positivos e negativos. Diferencie uma lista válida vazia de uma página inesperada.
+- Trate todo conteúdo remoto como entrada não confiável. Restrinja links de coleta aos domínios previstos, mantenha menções do Discord bloqueadas, use texto simples no HTML e nunca registre webhooks ou credenciais. Evite serviços pagos e autenticação de contas pessoais.
+- Mantenha `build/`, `.venv/`, segredos e arquivos do Wrangler fora do Git. Não edite `state/alerts.json` para criar uma demonstração. Publicação do Worker, envio real de mensagens e alteração de segredos são ações separadas do desenvolvimento local.
+
+## Validação
+
+Use Python 3.12 com as dependências de `requirements.txt` e Node.js. Os testes não devem depender da rede ou da data de execução. Fixe o relógio do módulo que compara datas e simule HTTP e Discord.
+
+```sh
+python -m pytest -q
+node --check cloudflare/worker.js
+node --test cloudflare/worker.test.js tests/insights.test.mjs
+git diff --check
+```
+
+Após mudanças no visualizador, gere o HTML e valide filtros combinados, linha expansível pelo teclado, estado vazio e largura de celular. No painel pessoal, valide também o registro de saldo restante, a comparação antes e depois, a persistência das anotações e o download do calendário. Ao alterar o Worker, verifique deduplicação, entrega com falha e recuperação. Atualize o README ao mudar fontes, opções ou mensagens públicas.
