@@ -3574,31 +3574,31 @@
   "health": {
     "openai_help": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-24T02:23:11.445726+00:00",
+      "last_success": "2026-12-24T02:38:25.579209+00:00",
       "last_failure": "2026-12-23T10:08:06.627824+00:00",
       "last_error": null,
       "degraded_alert_sent": false,
       "first_failure_at": null
     },
     "openai_community": {
-      "consecutive_failures": 0,
+      "consecutive_failures": 1,
       "last_success": "2026-12-24T02:23:23.372761+00:00",
-      "last_failure": "2026-12-24T00:08:06.192333+00:00",
-      "last_error": null,
+      "last_failure": "2026-12-24T02:38:26.571817+00:00",
+      "last_error": "all Community queries failed: 'codex reset order:latest': 429 Client Error: Too Many Requests for url: https://community.openai.com/search.json?q=codex+reset+order%3Alatest | 'banked reset codex order:latest': 429 Client Error: Too Many Requests for url: https://community.openai.com/search.json?q=banked+reset+codex+order%3Alatest | 'global reset codex order:latest': 429 Client Error: Too Many Requests for url: https://community.openai.com/search.json?q=global+reset+codex+order%3Alatest | '\"reset incoming\" codex order:latest': 429 Client Error: Too Many Requests for url: https://community.openai.com/search.json?q=%22reset+incoming%22+codex+order%3Alatest | '\"usage limits\" codex order:latest': 429 Client Error: Too Many Requests for url: https://community.openai.com/search.json?q=%22usage+limits%22+codex+order%3Alatest",
       "degraded_alert_sent": false,
-      "first_failure_at": null
+      "first_failure_at": "2026-12-24T02:38:26.571817+00:00"
     },
     "codexreset": {
-      "consecutive_failures": 3666,
+      "consecutive_failures": 3667,
       "last_success": "2026-11-16T04:22:47.266105+00:00",
-      "last_failure": "2026-12-24T02:23:23.775075+00:00",
+      "last_failure": "2026-12-24T02:38:26.601867+00:00",
       "last_error": "HTTPSConnectionPool(host='codexreset.org', port=443): Max retries exceeded with url: /codex-reset-history (Caused by NameResolutionError(\"HTTPSConnection(host='codexreset.org', port=443): Failed to resolve 'codexreset.org' ([Errno -5] No address associated with hostname)\"))",
       "degraded_alert_sent": true,
       "first_failure_at": "2026-11-16T04:37:46.130785+00:00"
     },
     "willcodexresets": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-24T02:23:24.890264+00:00",
+      "last_success": "2026-12-24T02:38:26.838913+00:00",
       "last_failure": "2026-12-24T02:08:33.904182+00:00",
       "first_failure_at": null,
       "last_error": null,
@@ -3606,7 +3606,7 @@
     },
     "claude_status": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-24T02:23:09.986975+00:00",
+      "last_success": "2026-12-24T02:38:24.250102+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
@@ -3614,7 +3614,7 @@
     },
     "claude_changelog": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-24T02:23:10.171678+00:00",
+      "last_success": "2026-12-24T02:38:24.422326+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
@@ -3622,7 +3622,7 @@
     },
     "claude_help": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-24T02:23:11.120276+00:00",
+      "last_success": "2026-12-24T02:38:25.288923+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
