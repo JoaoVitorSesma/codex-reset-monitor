@@ -1,1 +1,2 @@
 state/agenda.ics -text
+scripts/*.sh text eol=lf

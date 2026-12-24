@@ -50,14 +50,13 @@ jobs:
           python-version: "3.12"
           cache: "pip"
 
-      - name: Install dependencies
-        run: pip install -r requirements.txt
+      - name: Prepare Python environment
+        run: bash scripts/setup-cloud.sh
 
-      - name: Check Cloudflare scheduler syntax
-        run: node --check cloudflare/worker.js
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
 
-      - name: Run watchdog and personal dashboard tests
-        run: node --test cloudflare/worker.test.js tests/insights.test.mjs
-
-      - name: Run tests
-        run: pytest -q
+      - name: Run checks
+        run: .venv/bin/python scripts/check.py

@@ -5,7 +5,10 @@ from dataclasses import replace
 import pytest
 from bs4 import BeautifulSoup
 
+import discord
+import events
 import monitor
+import state_store
 import run_monitor
 from classification import assess_signal
 from common import Signal
@@ -23,12 +26,12 @@ def post(monkeypatch):
 
 
 def test_delivery_deduplicates_a_round_and_uses_the_confirmation_source(post, monkeypatch, tmp_path):
-    monkeypatch.setattr(monitor, "STATE_PATH", tmp_path / "state.json")
+    monkeypatch.setattr(state_store, "STATE_PATH", tmp_path / "state.json")
     monitor.save_state({"initialized": True})
     confirmed = replace(post, id="post2", source_kind="tracker", source_name="Ledger",
                         created_at="2026-09-10T11:10Z", text="Usage limits have been reset for everyone.")
     monkeypatch.setattr(monitor, "SOURCE_FETCHERS", {"first": lambda: [post], "second": lambda: [confirmed]})
-    monkeypatch.setattr(monitor, "TEST_DISCORD", False)
+    monkeypatch.setenv("TEST_DISCORD", "false")
     sent = []
     monkeypatch.setattr(monitor, "send_discord", sent.append)
     monitor.main()
@@ -67,12 +70,12 @@ def test_claude_initializes_after_failure_then_alerts_only_on_upgrade(post, monk
 
 def test_codex_history_keeps_identity_and_isolated_from_claude(post):
     state = {}
-    original, _, _ = monitor.merge_signal_into_event(state, post, assess_signal(post))
+    original, _, _ = events.merge_signal_into_event(state, post, assess_signal(post))
     del original["product"]
     other = replace(post, source_kind="claude_status")
-    new, created, _ = monitor.merge_signal_into_event(state, other, assess_signal(other))
+    new, created, _ = events.merge_signal_into_event(state, other, assess_signal(other))
     assert created and original["id"] != new["id"]
-    assert monitor.find_matching_event(state, post, assess_signal(post)) is original
+    assert events.find_matching_event(state, post, assess_signal(post)) is original
 
 
 def test_distinct_same_day_offers_and_reworded_article(post, monkeypatch):
@@ -123,13 +126,13 @@ def test_mobile_actions_and_colors_are_distinct_from_technical_alerts(post):
 def test_refresh_viewer_never_sends_or_persists_and_escapes_sources(post, monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(sys, "argv", ["run_monitor.py", "--viewer", "--refresh"])
-    monkeypatch.setattr(monitor, "TEST_DISCORD", True)
+    monkeypatch.setenv("TEST_DISCORD", "true")
     monkeypatch.setattr(monitor, "send_discord", lambda _: pytest.fail("Discord must be disabled"))
     promo = replace(post, source_kind="claude_help", text="Get 2x usage this weekend.",
                     title="</script><script>alert(1)</script>", url="javascript:alert(1)")
     monkeypatch.setattr(monitor, "SOURCE_FETCHERS", {"claude_help": lambda: [promo]})
     assert run_monitor.main() == 0
-    assert not monitor.STATE_PATH.exists()
+    assert not state_store.STATE_PATH.exists()
     text = (tmp_path / "build/historico.html").read_text(encoding="utf-8")
     assert promo.title not in text
     data = json.loads(BeautifulSoup(text, "html.parser").find(id="events").string)
@@ -139,17 +142,17 @@ def test_refresh_viewer_never_sends_or_persists_and_escapes_sources(post, monkey
 
 
 def test_failed_delivery_does_not_save_or_leak_webhook(post, monkeypatch, tmp_path):
-    monkeypatch.setattr(monitor, "STATE_PATH", tmp_path / "state.json")
+    monkeypatch.setattr(state_store, "STATE_PATH", tmp_path / "state.json")
     monitor.save_state({"initialized": True})
     monkeypatch.setattr(monitor, "SOURCE_FETCHERS", {"codexreset": lambda: [post]})
-    monkeypatch.setattr(monitor, "TEST_DISCORD", False)
-    monkeypatch.setattr(monitor, "DISCORD_WEBHOOK_URL", "https://example.org/private-hook")
+    monkeypatch.setenv("TEST_DISCORD", "false")
+    monkeypatch.setenv("DISCORD_WEBHOOK_URL", "https://example.org/private-hook")
 
     def fail(*args, **kwargs):
-        raise monitor.requests.ConnectionError("https://example.org/private-hook")
+        raise discord.requests.ConnectionError("https://example.org/private-hook")
 
-    monkeypatch.setattr(monitor.requests, "post", fail)
-    with pytest.raises(RuntimeError, match="Discord delivery failed") as exc:
+    monkeypatch.setattr(discord.requests, "post", fail)
+    with pytest.raises(RuntimeError, match="Falha na entrega ao Discord") as exc:
         monitor.main()
     assert "private-hook" not in str(exc.value)
     assert monitor.load_state()["events"] == []

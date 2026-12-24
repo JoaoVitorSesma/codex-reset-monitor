@@ -8,6 +8,7 @@ from bs4 import BeautifulSoup
 
 import monitor
 import run_monitor
+import state_store
 from common import parse_dt
 from personal.claude_status import capture
 from personal.usage import local_usage
@@ -96,7 +97,7 @@ def test_private_mode_is_opt_in_and_never_publishes_metrics(tmp_path, monkeypatc
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setattr(run_monitor, "utc_now", lambda: NOW)
-    monkeypatch.setattr(monitor, "STATE_PATH", tmp_path / "state" / "alerts.json")
+    monkeypatch.setattr(state_store, "STATE_PATH", tmp_path / "state" / "alerts.json")
     session(tmp_path / ".codex/sessions/private.jsonl", codex(NOW.isoformat(), 37.1234))
 
     def forbidden(*args):
@@ -110,7 +111,7 @@ def test_private_mode_is_opt_in_and_never_publishes_metrics(tmp_path, monkeypatc
     data = json.loads(BeautifulSoup(page, "html.parser").select_one("#data").string)
     assert data["readings"][0]["used"] == 37.1234
     assert "SENSITIVE" not in page
-    assert not monitor.STATE_PATH.exists()
+    assert not state_store.STATE_PATH.exists()
     assert not Path("state/agenda.ics").exists()
 
     monkeypatch.setattr(Path, "home", forbidden)
@@ -119,7 +120,7 @@ def test_private_mode_is_opt_in_and_never_publishes_metrics(tmp_path, monkeypatc
         assert run_monitor.main() == 0
     for path in ("build/historico.html", "build/agenda.json", "build/agenda.ics", "state/agenda.ics"):
         assert "37.1234" not in Path(path).read_text(encoding="utf-8")
-    assert not monitor.STATE_PATH.exists()
+    assert not state_store.STATE_PATH.exists()
 
 
 def test_offline_export_uses_recent_public_dates_and_drops_expired_alerts(tmp_path, monkeypatch):

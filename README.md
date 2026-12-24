@@ -8,6 +8,8 @@ Monitor de anúncios públicos sobre resets extraordinários, promoções e alte
 | Consultar anúncios públicos de Codex e Claude | [Abrir o histórico](#abrir-o-histórico) |
 | Importar os prazos para o celular | [Calendário e lembretes](#calendário-e-lembretes) |
 | Configurar ou manter o monitor | [Operação](#operação) e [AGENTS.md](AGENTS.md) |
+| Fazer alterações pelo Codex Cloud ou Claude Code | [Desenvolvimento](#desenvolvimento) |
+| Entender a evolução para site, app e widget | [Plano de organização e fluxograma de uso](docs/plans/2026-12-23-organizacao-e-painel-multiplataforma.md) |
 
 ## Como ler um aviso
 
@@ -109,7 +111,7 @@ O aplicativo de calendário controla a frequência de sincronização e pode ign
 ## Operação
 
 1. Configure `DISCORD_WEBHOOK_URL` como segredo do GitHub Actions. Mantenha tokens e webhooks fora do repositório.
-2. Em **Actions → Codex Reset Monitor → Run workflow**, marque **Send a Discord test notification** para testar somente a entrega. O teste não registra eventos.
+2. Em **Actions → Reset Monitor → Run workflow**, marque **Enviar uma notificação de teste ao Discord** para testar a entrega. O teste não registra eventos.
 3. Para o relógio externo, siga [o guia do Worker](cloudflare/README.md). O Worker e o monitor Python têm implantações independentes.
 
 O [workflow](.github/workflows/monitor.yml) executa `python src/run_monitor.py` e grava `state/alerts.json` em execuções normais. Depois usa `--calendar` para gerar `state/agenda.ics` a partir do estado público. O Cloudflare dispara a cada 15 minutos, nos minutos 07, 22, 37 e 52. O agendamento de reserva no GitHub roda cinco minutos depois e pula a coleta se houver um disparo saudável nos últimos dez minutos. O [heartbeat semanal](.github/workflows/heartbeat.yml) mantém a atividade do repositório.
@@ -122,13 +124,27 @@ O [workflow](.github/workflows/monitor.yml) executa `python src/run_monitor.py` 
 
 ## Desenvolvimento
 
-Consulte [AGENTS.md](AGENTS.md) para a estrutura do código, regras de classificação e testes. No ambiente Python ativado e com Node.js disponível, execute
+Use Python 3.12 e Node.js 24. Com o ambiente Python ativado, execute a mesma validação usada pelo GitHub Actions.
 
 ```sh
-python -m pytest -q
-node --check cloudflare/worker.js
-node --test cloudflare/worker.test.js tests/insights.test.mjs
+python scripts/check.py
 ```
+
+### Codex Cloud
+
+Selecione **Cloud** no Codex e abra uma tarefa com este repositório. Use um ambiente com Python 3.12 e Node.js 24. Na raiz do repositório, prepare as dependências uma vez e use o Python do ambiente virtual nas próximas execuções.
+
+```sh
+bash scripts/setup-cloud.sh
+.venv/bin/python scripts/check.py
+.venv/bin/python src/run_monitor.py --viewer
+```
+
+O preparo precisa de acesso ao índice de pacotes Python. Depois, os testes e a geração de `build/historico.html` e `build/agenda.ics` funcionam offline, usando o estado público do Git. Use `--personal` no computador que contém as sessões. Guarde os segredos de produção no GitHub Actions e no Cloudflare. [Guia do Codex Cloud](https://learn.chatgpt.com/docs/cloud)
+
+### Claude Code
+
+Abra o Claude Code na raiz do projeto com `claude`. O [CLAUDE.md](CLAUDE.md) importa o [AGENTS.md](AGENTS.md), que reúne o mapa do projeto, as regras de classificação e os comandos de teste. [Guia do Claude Code](https://code.claude.com/docs/en/memory)
 
 ## Avaliação futura do Dot ou Dart
 

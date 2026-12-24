@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import worker, {
+import worker from "./worker.js";
+import {
   controlledWatchdogTestPayload,
   maybeAlertFailedRun,
   maybeAlertStaleRun,
   maybeSendRecovery,
   runScheduledCycle,
-} from "./worker.js";
+} from "./watchdog.js";
 
 function jsonResponse(body, init = {}) {
   return new Response(JSON.stringify(body), {
@@ -20,13 +21,40 @@ function makeEnv(overrides = {}) {
   return {
     GITHUB_TOKEN: "test-github-token",
     DISCORD_WEBHOOK_URL: "https://discord.example/webhook",
-    GITHUB_REPOSITORY: "JoaoVitorSesma/codex-reset-monitor",
+    GITHUB_REPOSITORY: "example/reset-monitor",
     GITHUB_WORKFLOW: "monitor.yml",
     GITHUB_REF: "main",
     WATCHDOG_STALE_MINUTES: "40",
     ...overrides,
   };
 }
+
+test("consulta e dispara o workflow configurado para a instalação", async () => {
+  const env = makeEnv({
+    GITHUB_REPOSITORY: "equipe/fork",
+    GITHUB_WORKFLOW: "coleta.yml",
+    GITHUB_REF: "stable",
+  });
+  const requests = [];
+  const fetchImpl = async (url, options) => {
+    requests.push([url, options]);
+    return options.method === "POST"
+      ? new Response(null, { status: 204 })
+      : jsonResponse({ workflow_runs: [] });
+  };
+
+  await runScheduledCycle(env, { fetchImpl });
+
+  const base = "https://api.github.com/repos/equipe/fork/actions/workflows/coleta.yml";
+  assert.deepEqual(requests.map(([url]) => url), [
+    `${base}/runs?per_page=1`,
+    `${base}/dispatches`,
+  ]);
+  assert.deepEqual(JSON.parse(requests[1][1].body), {
+    ref: "stable",
+    inputs: { send_test: false },
+  });
+});
 
 test("one outage notification when both lookup and dispatch fail across multiple cycles", async () => {
   const store = new Map();
