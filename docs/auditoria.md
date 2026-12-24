@@ -6,12 +6,15 @@ Python 3.12 resolve [requirements.txt](../requirements.txt) em Linux e Windows. 
 
 ## Reproduzir uma consulta
 
-Na raiz, ative um ambiente virtual separado do monitor e execute os comandos abaixo. Defina a variável de ambiente `PIP_ONLY_BINARY` como `:all:` para usar a mesma restrição do CI.
+Na raiz, ative um ambiente virtual separado do monitor. Defina a variável de ambiente `PIP_ONLY_BINARY` como `:all:` para usar a mesma restrição do CI. Use uma pasta vazia para cada consulta. O CI usa a pasta temporária do runner.
 
 ```sh
 python -m pip install pip-audit==2.10.1
-python -m pip_audit --strict -r requirements.txt
+python -m pip install --ignore-installed --target build/audit-packages -r requirements.txt
+python -m pip_audit --strict --path build/audit-packages
 ```
+
+Instalar os pacotes separadamente inclui dependências já presentes no ambiente do auditor. Na validação com Windows, a consulta direta com `-r` omitiu `packaging`. A consulta com `--path` cobriu os mesmos 17 pacotes do ambiente do monitor.
 
 ## Investigar uma falha
 

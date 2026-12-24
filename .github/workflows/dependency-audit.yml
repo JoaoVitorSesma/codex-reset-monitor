@@ -42,5 +42,8 @@ jobs:
       - name: Instalar o auditor
         run: python -m pip install pip-audit==2.10.1
 
+      - name: Resolver os pacotes em um diretório separado do auditor
+        run: python -m pip install --ignore-installed --target "${{ runner.temp }}/audit-packages" -r requirements.txt
+
       - name: Consultar avisos de dependências diretas e transitivas
-        run: python -m pip_audit --strict -r requirements.txt
+        run: python -m pip_audit --strict --path "${{ runner.temp }}/audit-packages"
