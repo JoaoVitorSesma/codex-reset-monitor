@@ -56,6 +56,8 @@ Abra **`build/historico.html`** no navegador. Selecione **Claude**, **Codex** ou
 | Codex | [Ajuda da OpenAI](https://help.openai.com/en/articles/20001498-how-banked-codex-resets-work), [Comunidade](https://community.openai.com/), [codexreset.org](https://codexreset.org/) e [willcodexresets.com](https://willcodexresets.com/) | Declarações diretas, anúncios atribuídos à equipe e histórico de resets. Os rastreadores são fontes secundárias. |
 | Claude | [Claude Status](https://status.claude.com/api/v2/incidents.json), [Changelog](https://claude.com/changelog), [Conta](https://support.claude.com/en/collections/9811145-account-management) e [Uso e limites](https://support.claude.com/en/collections/18031876-usage-and-limits) | Atualizações explícitas sobre resets, mudanças de limites e artigos de ofertas descobertos nas coleções de ajuda. |
 
+Os coletores aceitam até três redirecionamentos por consulta, sempre por HTTPS no domínio da fonte. Se uma fonte mudar de domínio, confira o endereço oficial antes de atualizar a lista permitida. Falhas de coleta registram uma categoria de erro ou código HTTP.
+
 As regras interpretam textos em inglês. Perguntas, definições, resolução genérica de incidentes e janelas recorrentes de uso são filtradas. A cobertura depende das fontes e da linguagem dos anúncios. Uma campanha publicada apenas nas redes sociais pode passar despercebida. A classificação de um anúncio público não comprova a elegibilidade da sua conta.
 
 Para consultar o saldo pessoal e o próximo reset individual do Claude, use [Configurações → Uso](https://claude.ai/settings/usage). Veja também a [orientação oficial de resgate](https://support.claude.com/en/articles/17007452-what-is-a-limit-reset). A automação pública não acessa os arquivos pessoais.

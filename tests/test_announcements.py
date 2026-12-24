@@ -132,6 +132,8 @@ def test_current_tracker_dates_and_relative_labels(monkeypatch):
 
 def test_slow_community_requests_fall_back_to_search_results(monkeypatch):
     class Search:
+        status_code = 200
+
         def raise_for_status(self):
             pass
 

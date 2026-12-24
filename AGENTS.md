@@ -53,6 +53,7 @@ Mantenha as instruções comuns aqui. [CLAUDE.md](CLAUDE.md) importa este arquiv
 - Um alerta precisa informar produto, evento e ação na primeira linha. Combine ícone, texto e cor. Reserve verde para reset confirmado e ciano para recuperação técnica. Diferencie previsão, ocorrência e detecção. Não invente horários.
 - Consolide sinais de uma rodada antes de enviar. Preserve a promoção de previsto para confirmado e a primeira coleta silenciosa das fontes novas. Em caso de falha de entrega, permita nova tentativa.
 - Para adicionar uma fonte, implemente o coletor e o parser no módulo do produto, registre a função em `SOURCE_FETCHERS`, defina sua confiança e seu nome legível e crie testes com exemplos positivos e negativos. Diferencie uma lista válida vazia de uma página inesperada.
+- Use `get_public` em `src/sources/http.py` com uma origem fixa em `PUBLIC_HOSTS`. Passe links extraídos como segundo argumento. Teste os redirecionamentos e preserve apenas categorias de erro no estado e nos logs.
 - Trate todo conteúdo remoto como entrada não confiável. Restrinja links de coleta aos domínios previstos, mantenha menções do Discord bloqueadas, use texto simples no HTML e nunca registre webhooks ou credenciais. Evite serviços pagos e autenticação de contas pessoais.
 - Mantenha `build/`, `.venv/`, segredos e arquivos do Wrangler fora do Git. Não edite `state/alerts.json` para criar uma demonstração. Publicação do Worker, envio real de mensagens e alteração de segredos são ações separadas do desenvolvimento local.
 
