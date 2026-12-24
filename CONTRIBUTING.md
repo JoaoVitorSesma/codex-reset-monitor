@@ -36,10 +36,21 @@ Use Conventional Commits nos commits novos e no título do PR. O formato é `tip
 | `fix` | Correção de comportamento | `fix(estado): preserva alertas após falha de escrita` |
 | `docs` | Guia, plano ou decisão | `docs(contrib): define o fluxo de revisão` |
 | `refactor` | Mudança de estrutura com o mesmo contrato | `refactor(fontes): isola a extração de anúncios` |
+| `perf` | Ganho de desempenho medido | `perf(painel): elimina uma segunda leitura das sessões` |
+| `style` | Formatação sem alteração de comportamento | `style(fontes): uniformiza a indentação` |
 | `test` | Cobertura, fixtures ou infraestrutura de teste | `test(agenda): cobre vencimento na virada do ano` |
 | `ci` | Fluxo de integração contínua | `ci(testes): verifica a versão candidata do Python` |
 | `build` | Dependências ou ferramentas de compilação | `build(deps): atualiza o analisador de HTML` |
 | `chore` | Outra manutenção | `chore(repo): atualiza arquivos ignorados` |
+| `revert` | Reversão de mudança anterior | `revert(agenda): restaura o formato de exportação` |
+
+O [CI](.github/workflows/tests.yml) verifica o título de PRs para `main` ao abrir, editar, reabrir ou enviar commits. Para conferir um título ou a primeira linha de um commit antes de enviar, rode o mesmo [validador](scripts/check_title.py).
+
+```sh
+python scripts/check_title.py "fix(agenda): evita lembrete duplicado"
+```
+
+A validação cobre os tipos da tabela em minúsculas, escopo opcional sem espaços, `!` opcional e descrição em uma linha após `: `. A revisão confere se o texto descreve a mudança e se há instruções de migração. Os commits individuais ficam sob revisão local. Os commits automáticos de estado e heartbeat continuam no fluxo de `push`.
 
 ## Abrir e concluir um PR
 

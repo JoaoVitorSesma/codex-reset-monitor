@@ -11,8 +11,9 @@ def main() -> int:
     commands = (
         (sys.executable, "-m", "pytest", "-q"),
         ("node", "--check", "cloudflare/worker.js"),
-        ("node", "--test", "cloudflare/worker.test.js", "tests/insights.test.mjs"),
+        ("node", "--test", "cloudflare/**/*.test.js", "tests/**/*.test.mjs"),
         ("git", "diff", "--check"),
+        ("git", "diff", "--cached", "--check"),
     )
     for command in commands:
         try:
