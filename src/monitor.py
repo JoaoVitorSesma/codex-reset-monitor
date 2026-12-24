@@ -1,235 +1,24 @@
-"""Orchestrate collection, event persistence and notification delivery."""
+"""Orchestrate collection and deliver the notifications for a full round."""
 from __future__ import annotations
 
-import json
 import os
 import re
 import sys
-from datetime import datetime
-from pathlib import Path
 from typing import Iterator
-from urllib.parse import urlsplit, urlunsplit
-
-import requests
 
 from agenda import reminder_window
 from classification import assess_benefits
 from common import Assessment, Signal, iso_now, parse_dt, sha, utc_now
+from discord import send_discord
+from events import merge_signal_into_event
 from notifications import discord_event_payload, discord_health_payload, discord_reminder_payload, discord_test_payload
 from sources.claude import fetch_changelog, fetch_incidents, fetch_offers
 from sources.codex import fetch_codexreset, fetch_community, fetch_help, fetch_willcodexresets
-
-STATE_PATH = Path("state/alerts.json")
-
-# One-time V3 migration: these event IDs were created before the stricter
-# announcement gates and are known production false positives. Keeping them
-# could cause a future real event to merge into an already-notified bad event.
-INVALIDATED_EVENT_IDS = {
-    "BANKED-20260924-FBE5313D",
-    "BANKED-20260925-1075C70B",
-    "RESET-20260924-D029DD5B",
-    "RESET-20260923-3F5BF311",
-    "RESET-20260927-25183CE0",
-}
-
-DISCORD_WEBHOOK_URL = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
-TEST_DISCORD = os.environ.get("TEST_DISCORD", "false").lower() == "true"
+from state_store import load_state, save_state
 
 
 HEALTH_FAILURE_THRESHOLD = 3
 HEALTH_STALE_MINUTES = 45
-MAX_EVENTS = 250
-MAX_SOURCE_FINGERPRINTS = 1000
-
-
-def load_state() -> dict:
-    default = {
-        "version": 2,
-        "initialized": False,
-        "seen_signal_fingerprints": [],
-        "source_fingerprints": {},
-        "events": [],
-        "health": {},
-    }
-    if not STATE_PATH.exists():
-        return default
-
-    # Never overwrite a corrupted file with a new, silently initialized baseline.
-    raw = json.loads(STATE_PATH.read_text(encoding="utf-8"))
-
-    if raw.get("version") != 2:
-        return {
-            **default,
-            # V2 adds new sources and event clustering, so it deliberately creates
-            # a fresh silent baseline on its first normal run.
-            "initialized": False,
-            "seen_signal_fingerprints": list(raw.get("seen_alerts", [])),
-            "source_fingerprints": dict(raw.get("source_fingerprints", {})),
-        }
-
-    for key, value in default.items():
-        raw.setdefault(key, value)
-
-    raw["events"] = [
-        event
-        for event in raw.get("events", [])
-        if event.get("id") not in INVALIDATED_EVENT_IDS
-    ]
-    return raw
-
-
-def save_state(state: dict) -> None:
-    state["version"] = 2
-    state["events"] = state.get("events", [])[-MAX_EVENTS:]
-    state["seen_signal_fingerprints"] = state.get("seen_signal_fingerprints", [])[-MAX_SOURCE_FINGERPRINTS:]
-    source_fp = state.get("source_fingerprints", {})
-    if len(source_fp) > MAX_SOURCE_FINGERPRINTS:
-        source_fp = dict(list(source_fp.items())[-MAX_SOURCE_FINGERPRINTS:])
-    state["source_fingerprints"] = source_fp
-    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    STATE_PATH.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-
-
-def normalized_source(signal: Signal, assessment: Assessment) -> dict:
-    return {
-        "signal_id": signal.id,
-        "source_kind": signal.source_kind,
-        "source_name": signal.source_name,
-        "url": signal.url,
-        "created_at": signal.created_at,
-        "title": signal.title[:160],
-        "status": assessment.status,
-        "confidence": assessment.confidence,
-        "evidence": signal.text[:700],
-    }
-
-
-def event_anchor(signal: Signal, assessment: Assessment) -> datetime:
-    return parse_dt(assessment.expected_at) or parse_dt(signal.created_at) or utc_now()
-
-
-def compatible_scope(a: str, b: str) -> bool:
-    globalish = {"global", "global_paid", "shared_codex_work"}
-    return a == b or (a in globalish and b in globalish)
-
-
-def find_matching_event(state: dict, signal: Signal, assessment: Assessment) -> dict | None:
-    anchor = event_anchor(signal, assessment)
-    for event in reversed(state.get("events", [])):
-        if event.get("product", "codex") != signal.product or event.get("type") != assessment.type:
-            continue
-        if signal.product == "claude" or assessment.type in {"promotion", "limit_change"}:
-            # A campaign or an incident can last days. Distinct announcements
-            # may land minutes apart, so dates alone are not sufficient here.
-            if any(
-                src.get("signal_id") == signal.id
-                or (signal.product == "claude" and src.get("url") == signal.url)
-                for src in event.get("sources", [])
-            ):
-                return event
-            if assessment.type != "automatic_reset":
-                continue
-        if not compatible_scope(event.get("scope", "unknown"), assessment.scope):
-            continue
-
-        event_anchor_value = event.get("anchor_at") or event.get("expected_at") or event.get("last_seen") or event.get("first_seen")
-        event_dt = parse_dt(event_anchor_value)
-        if not event_dt:
-            continue
-
-        if abs((anchor - event_dt).total_seconds()) <= 18 * 3600:
-            return event
-    return None
-
-
-def new_event_id(signal: Signal, assessment: Assessment) -> str:
-    anchor = event_anchor(signal, assessment)
-    prefix = {"banked_reset": "BANKED", "automatic_reset": "RESET",
-              "promotion": "PROMO", "limit_change": "LIMIT"}[assessment.type]
-    if signal.product == "claude":
-        prefix = f"CLAUDE-{prefix}"
-    digest = sha(f"{signal.product}|{assessment.type}|{signal.id}|{anchor.isoformat()}")[:8].upper()
-    return f"{prefix}-{anchor.strftime('%Y%m%d')}-{digest}"
-
-
-def merge_signal_into_event(state: dict, signal: Signal, assessment: Assessment) -> tuple[dict, bool, bool]:
-    event = find_matching_event(state, signal, assessment)
-    created = event is None
-
-    if event is None:
-        event = {
-            "id": new_event_id(signal, assessment),
-            "product": signal.product,
-            "type": assessment.type,
-            "status": assessment.status,
-            "scope": assessment.scope,
-            "confidence": assessment.confidence,
-            "first_seen": iso_now(),
-            "last_seen": iso_now(),
-            "expected_at": assessment.expected_at,
-            "anchor_at": event_anchor(signal, assessment).isoformat(),
-            "sources": [],
-            "notified_statuses": [],
-        }
-        state.setdefault("events", []).append(event)
-
-    old_status = event.get("status")
-    event["last_seen"] = iso_now()
-    event["confidence"] = max(int(event.get("confidence", 0)), assessment.confidence)
-    if assessment.summary:
-        event["summary"] = assessment.summary
-    if assessment.expires_at:
-        event["expected_at"] = assessment.expected_at
-        event["expires_at"] = assessment.expires_at
-    if assessment.status == "likely" and old_status == "likely" and assessment.expected_at:
-        event["expected_at"] = assessment.expected_at
-    if assessment.status == "confirmed" and signal.source_kind == "tracker":
-        event["occurred_at"] = signal.created_at
-    if assessment.status == "confirmed" and assessment.scope != "unknown":
-        event["scope"] = assessment.scope
-    if not event.get("expected_at") and assessment.expected_at:
-        event["expected_at"] = assessment.expected_at
-    if not event.get("anchor_at"):
-        event["anchor_at"] = event_anchor(signal, assessment).isoformat()
-
-    source = normalized_source(signal, assessment)
-    event["sources"] = [s for s in event.get("sources", []) if s.get("signal_id") != signal.id]
-    event["sources"].append(source)
-
-    if event["type"] == "automatic_reset":
-        rank = {"likely": 1, "confirmed": 2}
-        if rank.get(assessment.status or "", 0) > rank.get(old_status or "", 0):
-            event["status"] = assessment.status
-    elif event["type"] == "banked_reset":
-        event["status"] = "banked"
-
-    upgraded = old_status == "likely" and event.get("status") == "confirmed"
-    return event, created, upgraded
-
-
-def webhook_base(url: str) -> str:
-    parts = urlsplit(url)
-    return urlunsplit((parts.scheme, parts.netloc, parts.path, "", ""))
-
-
-def send_discord(payload: dict) -> dict | None:
-    if not DISCORD_WEBHOOK_URL:
-        raise RuntimeError("DISCORD_WEBHOOK_URL secret is missing")
-    try:
-        response = requests.post(
-            webhook_base(DISCORD_WEBHOOK_URL),
-            params={"wait": "true"},
-            json=payload,
-            timeout=20,
-        )
-        response.raise_for_status()
-    except requests.RequestException as exc:
-        # Requests exceptions can include the full webhook URL.
-        raise RuntimeError(f"Discord delivery failed ({type(exc).__name__})") from None
-    try:
-        return response.json()
-    except Exception:
-        return None
 
 
 def record_source_health(state: dict, source_name: str, ok: bool, error: str | None = None) -> tuple[bool, bool]:
@@ -256,7 +45,7 @@ def record_source_health(state: dict, source_name: str, ok: bool, error: str | N
 
     health["consecutive_failures"] = int(health.get("consecutive_failures", 0)) + 1
     health["last_failure"] = now
-    health["last_error"] = error or "unknown error"
+    health["last_error"] = error or "erro desconhecido"
     if not health.get("first_failure_at"):
         health["first_failure_at"] = now
 
@@ -321,7 +110,12 @@ def new_signals(state: dict, signals: list[Signal], seen: dict) -> Iterator[tupl
 
 
 def collect(state: dict) -> tuple[list[tuple[str, bool]], list[tuple[dict, Signal, Assessment, bool]]]:
-    """Collect and merge a full round before choosing one notification per event."""
+    """Consulta as fontes e consolida a rodada em memória antes da entrega.
+
+    Altera o estado recebido, inclusive o histórico de sinais já vistos. Retorna
+    os avisos de saúde (fonte, recuperada) e os eventos pendentes (evento, sinal,
+    avaliação, promoção de previsão). Quem chama decide se envia e salva a rodada.
+    """
     initialized = state.get("initialized", False)
     health_notifications = []
     seen = dict.fromkeys(state.get("seen_signal_fingerprints", []))
@@ -336,7 +130,7 @@ def collect(state: dict) -> tuple[list[tuple[str, bool]], list[tuple[dict, Signa
             signals = fetcher()
         except Exception as exc:
             alert, _ = record_source_health(state, name, False, str(exc))
-            print(f"{name} failed: {exc}", file=sys.stderr)
+            print(f"{name} indisponível: {exc}", file=sys.stderr)
             if alert:
                 health_notifications.append((name, False))
             continue
@@ -344,7 +138,7 @@ def collect(state: dict) -> tuple[list[tuple[str, bool]], list[tuple[dict, Signa
         _, recovered = record_source_health(state, name, True)
         if recovered:
             health_notifications.append((name, True))
-        print(f"{name}: {len(signals)} signal(s)")
+        print(f"{name}: {len(signals)} sinal(is)")
 
         for signal, assessment in new_signals(state, signals, seen):
             event, created, upgraded = merge_signal_into_event(state, signal, assessment)
@@ -372,9 +166,9 @@ def collect(state: dict) -> tuple[list[tuple[str, bool]], list[tuple[dict, Signa
 
 
 def main() -> int:
-    if TEST_DISCORD:
+    if os.environ.get("TEST_DISCORD", "false").lower() == "true":
         send_discord(discord_test_payload())
-        print("Discord test sent successfully")
+        print("Teste enviado ao Discord")
         return 0
 
     state = load_state()
@@ -386,7 +180,7 @@ def main() -> int:
     for event, signal, assessment, upgraded in events:
         send_discord(discord_event_payload(event, signal, assessment, upgraded=upgraded))
         mark_notified(event)
-        print(f"Sent {event['status']} alert for {event['id']} from {signal.source_name}")
+        print(f"Aviso {event['status']} enviado para {event['id']} · {signal.source_name}")
 
     announced = {event["id"] for event, *_ in events}
     now = utc_now()
@@ -402,7 +196,7 @@ def main() -> int:
             event["last_reminder"] = reminder[0]
 
     save_state(state)
-    print(f"events={len(state['events'])}; notifications={len(events)}")
+    print(f"Eventos: {len(state['events'])} · Avisos: {len(events)}")
     return 0
 
 

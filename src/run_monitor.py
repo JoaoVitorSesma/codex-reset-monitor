@@ -1,15 +1,15 @@
-"""Command line entry point. Viewer modes never post to Discord or save state."""
+"""Interface de linha de comando do Reset Monitor."""
 import argparse
 from pathlib import Path
 
-import monitor
 from agenda import public_dates, write_calendar
 from common import utc_now
+from state_store import load_state
 from viewer import export_local
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Monitor de anúncios do Codex e do Claude")
+    parser = argparse.ArgumentParser(description="Reset Monitor · Anúncios do Codex e do Claude")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--viewer", action="store_true", help="gerar histórico HTML e agenda local sem enviar avisos")
     mode.add_argument("--personal", action="store_true", help="ler métricas locais e gerar o painel privado")
@@ -20,14 +20,16 @@ def main() -> int:
         parser.error("--refresh requer --viewer ou --personal")
 
     if args.calendar:
-        dates = public_dates(monitor.load_state()["events"], utc_now())
+        dates = public_dates(load_state()["events"], utc_now())
         print(write_calendar(dates, Path("state/agenda.ics")).resolve())
         return 0
 
     if args.viewer or args.personal:
-        state = monitor.load_state()
+        state = load_state()
         if args.refresh:
-            monitor.collect(state)
+            from monitor import collect
+
+            collect(state)
         now = utc_now()
         path, agenda = export_local(state, now, reuse_latest=args.personal and not args.refresh)
         if args.personal:
@@ -35,7 +37,10 @@ def main() -> int:
             path = write_dashboard(agenda, now)
         print(path.resolve())
         return 0
-    return monitor.main()
+
+    from monitor import main as run
+
+    return run()
 
 
 if __name__ == "__main__":

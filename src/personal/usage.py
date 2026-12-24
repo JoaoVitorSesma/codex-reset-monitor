@@ -113,6 +113,12 @@ def _claude_quotas(path: Path, after: int, until: int):
 
 
 def local_usage(home: Path, snapshots: Path, now: datetime) -> dict:
+    """Agrega a atividade local dos últimos 30 dias de Brasília, incluindo hoje.
+
+    Cada dia por produto contém entrada nova, cache lido e saída, nessa ordem.
+    As leituras de franquia usam segundos Unix e percentual consumido. Os totais
+    podem abranger várias contas no mesmo computador. IDs ficam na deduplicação.
+    """
     first = now.astimezone(BRT).replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=29)
     after, until = int(first.timestamp()), int(now.timestamp())
     tokens = {"codex": {}, "claude": {}}

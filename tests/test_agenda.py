@@ -3,6 +3,7 @@ from datetime import timedelta
 import pytest
 
 import monitor
+import state_store
 from agenda import public_dates, reminder_window, write_calendar
 from classification import assess_benefits, extract_expected_at, redemption_deadline
 from common import Signal, parse_dt
@@ -54,8 +55,8 @@ def test_calendar_uses_actual_time_and_stable_uid_for_upgrades(tmp_path):
 def test_expiration_reminders_are_not_repeated_after_retry_or_expiry(tmp_path, monkeypatch):
     deadline = NOW + timedelta(hours=22)
     event = {"id": "e", "status": "banked", "expires_at": deadline.isoformat(), "product": "claude"}
-    monkeypatch.setattr(monitor, "STATE_PATH", tmp_path / "state.json")
-    monkeypatch.setattr(monitor, "TEST_DISCORD", False)
+    monkeypatch.setattr(state_store, "STATE_PATH", tmp_path / "state.json")
+    monkeypatch.setenv("TEST_DISCORD", "false")
     monkeypatch.setattr(monitor, "SOURCE_FETCHERS", {})
     monkeypatch.setattr(monitor, "utc_now", lambda: NOW)
     monitor.save_state({"initialized": True, "events": [event]})
@@ -97,8 +98,8 @@ def test_no_reminder_for_stale_forecasts_or_missing_expiration():
 
 
 def test_silent_baseline_and_new_prediction_do_not_double_alert(monkeypatch, tmp_path):
-    monkeypatch.setattr(monitor, "STATE_PATH", tmp_path / "state.json")
-    monkeypatch.setattr(monitor, "TEST_DISCORD", False)
+    monkeypatch.setattr(state_store, "STATE_PATH", tmp_path / "state.json")
+    monkeypatch.setenv("TEST_DISCORD", "false")
     monkeypatch.setattr(monitor, "utc_now", lambda: NOW)
     signal = Signal("1", "tracker_tibo", "Tibo", "", "We will reset usage limits for everyone within the next hour.",
                     "https://example.org/1", NOW.isoformat())
@@ -114,8 +115,8 @@ def test_silent_baseline_and_new_prediction_do_not_double_alert(monkeypatch, tmp
 
 
 def test_confirmation_cancels_imminent_reminder(monkeypatch, tmp_path):
-    monkeypatch.setattr(monitor, "STATE_PATH", tmp_path / "state.json")
-    monkeypatch.setattr(monitor, "TEST_DISCORD", False)
+    monkeypatch.setattr(state_store, "STATE_PATH", tmp_path / "state.json")
+    monkeypatch.setenv("TEST_DISCORD", "false")
     monkeypatch.setattr(monitor, "utc_now", lambda: NOW)
     signal = Signal("1", "tracker_tibo", "Tibo", "", "We will reset usage limits for everyone within the next hour.",
                     "https://example.org/1", NOW.isoformat())

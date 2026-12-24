@@ -5,6 +5,7 @@ on:
     branches: [main, "feat/**", "fix/**", "chore/**", "codex/**"]
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, edited]
 
 permissions:
   contents: read
@@ -37,8 +38,12 @@ jobs:
 
           secret_pattern='https://(discord\.com|discordapp\.com)/api/webhooks/[0-9]+/[A-Za-z0-9._-]{20,}|github_pat_[A-Za-z0-9_]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{20,}|AIza[0-9A-Za-z_-]{35}'
 
-          if git grep -nI -E "$secret_pattern" -- .; then
+          # A saída com a linha correspondente pode expor o próprio segredo no log.
+          if git grep -qI -E "$secret_pattern" -- .; then
             echo "::error::Possible committed credential detected. Remove it and rotate the credential before merging."
+            exit 1
+          elif [[ $? -ne 1 ]]; then
+            echo "::error::Could not check the repository for committed credentials."
             exit 1
           fi
 
@@ -50,14 +55,19 @@ jobs:
           python-version: "3.12"
           cache: "pip"
 
-      - name: Install dependencies
-        run: pip install -r requirements.txt
+      - name: Check pull request title
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: python scripts/check_title.py "$PR_TITLE"
 
-      - name: Check Cloudflare scheduler syntax
-        run: node --check cloudflare/worker.js
+      - name: Prepare Python environment
+        run: bash scripts/setup-cloud.sh
 
-      - name: Run watchdog and personal dashboard tests
-        run: node --test cloudflare/worker.test.js tests/insights.test.mjs
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
 
-      - name: Run tests
-        run: pytest -q
+      - name: Run checks
+        run: .venv/bin/python scripts/check.py

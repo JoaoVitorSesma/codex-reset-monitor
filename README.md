@@ -5,9 +5,13 @@ Monitor de anúncios públicos sobre resets extraordinários, promoções e alte
 | Se você quer… | Comece aqui |
 | --- | --- |
 | Ver percentuais de uso, saldo e próximos prazos | [Meu uso](#meu-uso) |
+| Saber quais agentes e modelos podem informar o consumo | [Agentes e métricas por modelo](#agentes-e-métricas-por-modelo) |
 | Consultar anúncios públicos de Codex e Claude | [Abrir o histórico](#abrir-o-histórico) |
 | Importar os prazos para o celular | [Calendário e lembretes](#calendário-e-lembretes) |
-| Configurar ou manter o monitor | [Operação](#operação) e [AGENTS.md](AGENTS.md) |
+| Configurar ou operar o monitor | [Operação](#operação) |
+| Localizar código ou preparar uma contribuição | [Arquitetura](docs/arquitetura.md) e [guia de contribuição](CONTRIBUTING.md) |
+| Fazer alterações pelo Codex Cloud ou Claude Code | [Desenvolvimento](#desenvolvimento) |
+| Entender a evolução para site, app e widget | [O que está planejado](#site-app-e-widget) |
 
 ## Como ler um aviso
 
@@ -109,7 +113,7 @@ O aplicativo de calendário controla a frequência de sincronização e pode ign
 ## Operação
 
 1. Configure `DISCORD_WEBHOOK_URL` como segredo do GitHub Actions. Mantenha tokens e webhooks fora do repositório.
-2. Em **Actions → Codex Reset Monitor → Run workflow**, marque **Send a Discord test notification** para testar somente a entrega. O teste não registra eventos.
+2. Em **Actions → Reset Monitor → Run workflow**, marque **Enviar uma notificação de teste ao Discord** para testar a entrega. O teste não registra eventos.
 3. Para o relógio externo, siga [o guia do Worker](cloudflare/README.md). O Worker e o monitor Python têm implantações independentes.
 
 O [workflow](.github/workflows/monitor.yml) executa `python src/run_monitor.py` e grava `state/alerts.json` em execuções normais. Depois usa `--calendar` para gerar `state/agenda.ics` a partir do estado público. O Cloudflare dispara a cada 15 minutos, nos minutos 07, 22, 37 e 52. O agendamento de reserva no GitHub roda cinco minutos depois e pula a coleta se houver um disparo saudável nos últimos dez minutos. O [heartbeat semanal](.github/workflows/heartbeat.yml) mantém a atividade do repositório.
@@ -122,18 +126,40 @@ O [workflow](.github/workflows/monitor.yml) executa `python src/run_monitor.py` 
 
 ## Desenvolvimento
 
-Consulte [AGENTS.md](AGENTS.md) para a estrutura do código, regras de classificação e testes. No ambiente Python ativado e com Node.js disponível, execute
+Comece pelo [índice de código e testes por tarefa](docs/arquitetura.md#onde-investigar-uma-mudança). O [guia de contribuição](CONTRIBUTING.md) orienta a escrita e a documentação do código, a medição de desempenho, os commits e a revisão de PRs. Codex e Claude Code compartilham as [instruções do projeto](AGENTS.md). Para acompanhar as próximas mudanças, consulte o [plano inicial de manutenção](docs/plans/2026-12-24-governanca-e-revisao-tecnica.md) e a [avaliação das ferramentas](docs/decisoes/2026-12-24-avaliacao-de-ferramentas.md).
+
+Use Python 3.12 para gerar o painel. Para executar a suíte completa, instale também o Node.js 24. O [guia de ferramentas por finalidade](docs/decisoes/2026-12-24-avaliacao-de-ferramentas.md#o-que-instalar-para-cada-finalidade) indica quais serviços são opcionais. Com o ambiente Python ativado, execute a mesma validação usada pelo GitHub Actions.
 
 ```sh
-python -m pytest -q
-node --check cloudflare/worker.js
-node --test cloudflare/worker.test.js tests/insights.test.mjs
+python scripts/check.py
 ```
 
-## Avaliação futura do Dot ou Dart
+### Codex Cloud
 
-A agenda iCalendar permite testar a utilidade dos lembretes sem dar acesso à conta. Para uma integração direta, identificar qual ferramenta será usada, verificar se recebe eventos ou fornece dados e avaliar permissões, privacidade e custo. Um teste inicial pode usar um evento simulado e medir o risco de duplicar avisos. Não há conexão direta com Dot ou Dart nesta versão.
+Selecione **Cloud** no Codex e abra uma tarefa com este repositório. Use um ambiente com Python 3.12 e Node.js 24. Na raiz do repositório, prepare as dependências uma vez e use o Python do ambiente virtual nas próximas execuções.
 
-## Widget para celular
+```sh
+bash scripts/setup-cloud.sh
+.venv/bin/python scripts/check.py
+.venv/bin/python src/run_monitor.py --viewer
+```
 
-O widget está em planejamento. A primeira etapa é sincronizar, de forma privada, o percentual de cada janela, o horário da leitura e a próxima renovação. A interface do celular pode exibir esses dados e abrir o painel completo. Por enquanto, os prazos públicos podem ser consultados no celular importando a agenda iCalendar.
+O preparo precisa de acesso ao índice de pacotes Python. Depois, os testes e a geração de `build/historico.html` e `build/agenda.ics` funcionam offline, usando o estado público do Git. Use `--personal` no computador que contém as sessões. Guarde os segredos de produção no GitHub Actions e no Cloudflare. [Guia do Codex Cloud](https://learn.chatgpt.com/docs/cloud)
+
+### Claude Code
+
+Abra o Claude Code na raiz do projeto com `claude`. O [CLAUDE.md](CLAUDE.md) importa o [AGENTS.md](AGENTS.md), que reúne o mapa do projeto, as regras de classificação e os comandos de teste. [Guia do Claude Code](https://code.claude.com/docs/en/memory)
+
+## Agentes e métricas por modelo
+
+Hoje, **Meu uso** mostra tokens por produto e dia neste computador. Para conferir a atividade da conta, use [`/usage daily` no Codex](https://learn.chatgpt.com/docs/developer-commands?surface=cli). Para conferir os tokens da sessão por modelo, use [`/usage` no Claude Code](https://code.claude.com/docs/en/costs). Uma conta pode incluir atividade de outros aparelhos.
+
+O [Dot da OpenAI](https://help.openai.com/en/articles/20001530-getting-started-with-your-dot), o [Claude Duet da Anthropic](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet) e o [Muse da Meta](https://www.meta.com/help/superintelligence/1687253048996149/) permitem consultar calendários conectados. Para testar um lembrete, importe um evento da [agenda pública](#calendário-e-lembretes) em um calendário que o agente já possa ler e confira o horário. O monitor não recebe dados de uso por essa conexão.
+
+A [avaliação de sete agentes](docs/decisoes/2026-12-24-integracoes-e-metricas.md) detalha os limites compartilhados e as fontes disponíveis. O plano prevê filtros por modelo, dias com atividade e contagem de respostas ou chamadas quando a fonte permitir. Ainda não há coleta direta de Dot, Duet ou Muse.
+
+## Site, app e widget
+
+Hoje você pode abrir o HTML local e importar prazos no calendário do celular. Para a próxima versão, a proposta é reutilizar a interface no site e no app instalável pelo navegador (PWA). O widget da tela inicial precisará de um componente próprio para Android ou iOS. O projeto dispensa Dart e Flutter.
+
+O [plano multiplataforma](docs/plans/2026-12-23-organizacao-e-painel-multiplataforma.md) começa pela proteção das anotações e pela importação local. O site deve abrir com o perfil vazio. O widget deve mostrar a hora da última leitura e avisar quando o saldo estiver desatualizado. A sincronização entre aparelhos será opcional.

@@ -12,7 +12,7 @@ from bs4 import BeautifulSoup
 from dateutil import parser as dateparser
 
 HEADERS = {
-    "User-Agent": "codex-reset-monitor/4.0 (+https://github.com/JoaoVitorSesma/codex-reset-monitor)",
+    "User-Agent": "reset-monitor/4.0 (+https://github.com/JoaoVitorSesma/codex-reset-monitor)",
     "Accept": "application/json,text/html;q=0.9,*/*;q=0.8",
 }
 

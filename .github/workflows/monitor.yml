@@ -1,4 +1,4 @@
-name: Codex Reset Monitor
+name: Reset Monitor
 
 on:
   schedule:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       send_test:
-        description: "Send a Discord test notification"
+        description: "Enviar uma notificação de teste ao Discord"
         required: true
         default: false
         type: boolean

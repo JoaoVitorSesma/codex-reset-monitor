@@ -1,6 +1,7 @@
 import json
 
 import monitor
+import state_store
 from classification import SOURCE_TRUST, assess_signal, source_trust
 from common import display_brt
 from sources import codex
@@ -377,9 +378,9 @@ def test_load_state_prunes_known_false_positive_events(tmp_path, monkeypatch):
         ],
     }
     state_path.write_text(json.dumps(payload), encoding="utf-8")
-    monkeypatch.setattr(monitor, "STATE_PATH", state_path)
+    monkeypatch.setattr(state_store, "STATE_PATH", state_path)
 
-    loaded = monitor.load_state()
+    loaded = state_store.load_state()
     ids = {event["id"] for event in loaded["events"]}
 
     assert "RESET-20260927-25183CE0" not in ids

@@ -1,4 +1,5 @@
 # Local secrets and environment files
+.claude/settings.local.json
 .env
 .env.*
 !.env.example
@@ -18,6 +19,7 @@ node_modules/
 venv/
 __pycache__/
 .pytest_cache/
+.ruff_cache/
 
 # Python / coverage artifacts
 *.py[cod]
