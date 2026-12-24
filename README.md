@@ -121,7 +121,8 @@ O [workflow](.github/workflows/monitor.yml) executa `python src/run_monitor.py` 
 - A primeira leitura de um estado novo é silenciosa. Ao atualizar uma instalação existente, cada fonte do Claude também importa seu histórico em silêncio na primeira coleta bem-sucedida.
 - Eventos legados pertencem ao Codex. Produto e tipo separam os registros. Resets compatíveis podem ser agrupados em uma janela de 18 horas. A mesma publicação do Claude pode receber uma confirmação posterior. Campanhas distintas têm identidades próprias.
 - A rodada inteira é consolidada antes do envio. Uma confirmação nova pode atualizar uma previsão anterior. A mesma confirmação não deve disparar vários avisos por ter sido encontrada em fontes diferentes.
-- O estado guarda até 250 eventos, evidências, estados notificados e saúde por fonte. Se a entrega falhar antes da persistência, a rodada pode ser repetida.
+- O estado guarda até 250 eventos, evidências, estados notificados e saúde por fonte. Cada entrega confirmada pelo Discord é salva localmente. Se um aviso posterior falhar, o workflow tenta publicar o progresso e continua indicando falha. A agenda é atualizada na próxima rodada bem-sucedida.
+- Quando o progresso é publicado, a próxima rodada retoma os avisos pendentes ainda válidos. Se o Discord receber uma mensagem e a resposta se perder, ou se falhar a gravação ou publicação do estado, o aviso pode se repetir.
 - A indisponibilidade de uma fonte gera aviso após três falhas consecutivas ou 45 minutos desde a primeira. Uma recuperação só gera aviso após um alerta de falha.
 
 ## Desenvolvimento

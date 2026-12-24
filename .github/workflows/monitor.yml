@@ -106,16 +106,25 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Run monitor
+        id: collect
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           TEST_DISCORD: ${{ github.event_name == 'workflow_dispatch' && inputs.send_test && 'true' || 'false' }}
         run: python src/run_monitor.py
 
       - name: Persist monitor state
-        if: github.event_name != 'workflow_dispatch' || inputs.send_test == false
+        if: >-
+          ${{ !cancelled() && (steps.collect.outcome == 'success' || steps.collect.outcome == 'failure') &&
+              (github.event_name != 'workflow_dispatch' || inputs.send_test == false) }}
+        env:
+          MONITOR_OUTCOME: ${{ steps.collect.outcome }}
         run: |
-          python src/run_monitor.py --calendar
-          git add state/alerts.json state/agenda.ics
+          # Keep confirmed deliveries even if a later one failed.
+          if [[ "$MONITOR_OUTCOME" == "success" ]]; then
+            python src/run_monitor.py --calendar
+            git add state/agenda.ics
+          fi
+          git add state/alerts.json
           if git diff --cached --quiet -- state/alerts.json state/agenda.ics; then
             echo "No state changes to persist."
             exit 0

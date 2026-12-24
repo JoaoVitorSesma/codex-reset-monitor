@@ -91,6 +91,7 @@ def should_notify(event: dict) -> bool:
 
 
 def mark_notified(event: dict) -> None:
+    event.pop("pending_source_id", None)
     statuses = event.setdefault("notified_statuses", [])
     if event.get("status") not in statuses:
         statuses.append(event["status"])
@@ -107,6 +108,11 @@ def new_signals(state: dict, signals: list[Signal], seen: dict) -> Iterator[tupl
             if fp not in seen:
                 seen[fp] = None
                 yield signal, assessment
+
+
+def expired(event: dict) -> bool:
+    deadline = parse_dt(event.get("expected_at") if event["status"] == "likely" else event.get("expires_at"))
+    return bool(deadline and deadline <= utc_now())
 
 
 def collect(state: dict) -> tuple[list[tuple[str, bool]], list[tuple[dict, Signal, Assessment, bool]]]:
@@ -144,12 +150,11 @@ def collect(state: dict) -> tuple[list[tuple[str, bool]], list[tuple[dict, Signa
             event, created, upgraded = merge_signal_into_event(state, signal, assessment)
             if baseline and created:
                 baseline_events.add(event["id"])
-            expires = parse_dt(event.get("expected_at") if event["status"] == "likely" else event.get("expires_at"))
             historical = not initialized or (baseline and event["id"] in baseline_events)
             if historical:
                 mark_notified(event)
                 continue
-            if expires and expires <= utc_now():
+            if expired(event):
                 pending.pop(event["id"], None)
                 continue
             if not should_notify(event) or event["status"] != assessment.status:
@@ -165,6 +170,38 @@ def collect(state: dict) -> tuple[list[tuple[str, bool]], list[tuple[dict, Signa
     return health_notifications, list(pending.values())
 
 
+def pending_deliveries(
+    state: dict, announcements: list[tuple[dict, Signal, Assessment, bool]],
+) -> list[tuple[dict, Signal, Assessment | None, bool]]:
+    """Recupera avisos interrompidos usando só a fonte pública já salva no evento.
+
+    A coleta atual tem prioridade, inclusive quando uma confirmação substitui
+    uma previsão pendente. Eventos antigos sem marcador não entram na fila.
+    """
+    for event, signal, *_ in announcements:
+        event["pending_source_id"] = signal.id
+    current = {event["id"] for event, *_ in announcements}
+    retries: list[tuple[dict, Signal, Assessment | None, bool]] = []
+    for event in state["events"]:
+        source_id = event.get("pending_source_id")
+        if not source_id or event["id"] in current:
+            continue
+        if not should_notify(event) or expired(event):
+            event.pop("pending_source_id", None)
+            continue
+        source = next((s for s in event.get("sources", []) if s.get("signal_id") == source_id), None)
+        if source is None:
+            print("Aviso pendente sem fonte correspondente no histórico.", file=sys.stderr)
+            continue
+        signal = Signal(
+            id=source_id, source_kind=source["source_kind"], source_name=source["source_name"],
+            title=source["title"], text="", url=source["url"], created_at=source["created_at"],
+        )
+        upgraded = event["status"] == "confirmed" and "likely" in event.get("notified_statuses", [])
+        retries.append((event, signal, None, upgraded))
+    return retries + announcements
+
+
 def main() -> int:
     if os.environ.get("TEST_DISCORD", "false").lower() == "true":
         send_discord(discord_test_payload())
@@ -173,27 +210,34 @@ def main() -> int:
 
     state = load_state()
     existing_ids = {event["id"] for event in state["events"]}
-    health_notifications, events = collect(state)
+    health_notifications, announcements = collect(state)
+    events = pending_deliveries(state, announcements)
+    # A coleta antecipa as transições de saúde. Restaure os marcadores até
+    # cada entrega, para que salvar o primeiro aviso não confirme os demais.
+    for name, recovered in health_notifications:
+        state["health"][name]["degraded_alert_sent"] = recovered
     for name, recovered in health_notifications:
         send_discord(discord_health_payload(name, state["health"][name], recovered=recovered))
+        state["health"][name]["degraded_alert_sent"] = not recovered
+        save_state(state)
 
+    now = utc_now()
     for event, signal, assessment, upgraded in events:
         send_discord(discord_event_payload(event, signal, assessment, upgraded=upgraded))
         mark_notified(event)
+        # O anúncio já cobre um lembrete que venceria nesta mesma rodada.
+        if reminder := reminder_window(event, now):
+            event["last_reminder"] = reminder[0]
+        save_state(state)
         print(f"Aviso {event['status']} enviado para {event['id']} · {signal.source_name}")
 
-    announced = {event["id"] for event, *_ in events}
-    now = utc_now()
     for event in state["events"]:
         reminder = reminder_window(event, now)
         if reminder and event["id"] in existing_ids:
             key, deadline = reminder
-            if event["id"] not in announced:
-                send_discord(discord_reminder_payload(event, deadline))
+            send_discord(discord_reminder_payload(event, deadline))
             event["last_reminder"] = key
-        elif reminder and event["id"] in announced:
-            # The new announcement already contains the imminent deadline.
-            event["last_reminder"] = reminder[0]
+            save_state(state)
 
     save_state(state)
     print(f"Eventos: {len(state['events'])} · Avisos: {len(events)}")
