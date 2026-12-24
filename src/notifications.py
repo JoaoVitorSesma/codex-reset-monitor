@@ -108,7 +108,7 @@ def _field(name: str, value: str) -> dict:
     return {"name": name, "value": value, "inline": True}
 
 
-def discord_event_payload(event: dict, signal: Signal, assessment: Assessment, upgraded: bool = False) -> dict:
+def discord_event_payload(event: dict, signal: Signal, assessment: Assessment | None, upgraded: bool = False) -> dict:
     status = event["status"]
     style = STYLES[status]
     product = PRODUCTS[event.get("product", signal.product)]
@@ -121,7 +121,7 @@ def discord_event_payload(event: dict, signal: Signal, assessment: Assessment, u
     if event.get("scope", "unknown") != "unknown":
         headline += f" · {scope}"
     details = dict(event, product=event.get("product", signal.product),
-                   expected_at=event.get("expected_at") or assessment.expected_at)
+                   expected_at=event.get("expected_at") or (assessment.expected_at if assessment else None))
     if status == "confirmed" and signal.source_kind == "tracker" and signal.created_at:
         details["occurred_at"] = signal.created_at
     time_label, when = event_time(details)

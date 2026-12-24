@@ -38,7 +38,7 @@ Em 24/12/2026, a revisão das [dependências](../../requirements.txt) identifico
 
 ### Confiabilidade da entrega
 
-- **Rodada interrompida.** Na simulação com duas ofertas, o Discord fictício confirmou A e recusou B. A rodada seguinte entregou A e B. O [monitor](../../src/monitor.py) só salva no fim e o workflow publica o estado após uma execução bem-sucedida. Testar que uma execução nova recupera a confirmação de A e tenta apenas B. Cobrir também a falha de publicação do estado. Se a resposta do Discord se perder, registrar a incerteza e definir como reconciliar o envio.
+- **Rodada interrompida.** Nos [testes de retomada](../../tests/test_partial_delivery.py), o Discord confirma A e recusa B. O [monitor](../../src/monitor.py) salva a confirmação de A e o workflow tenta publicar o progresso mesmo com erro. Com o estado publicado, a nova execução tenta apenas B, se ainda for válido. Uma resposta perdida ou uma publicação malsucedida pode causar reenvio. Para investigar, compare o evento e o horário no canal com o último estado publicado antes de repetir a execução manualmente.
 - **Avisos técnicos.** O [Worker](../../cloudflare/watchdog.js) aceitou uma resposta simulada 204 e gravou a deduplicação sem solicitar confirmação explícita. Solicitar `wait=true` e verificar a confirmação antes de marcar a entrega ou encerrar um incidente no KV. Simular sucesso, resposta sem confirmação e falha de rede. [Contrato do webhook do Discord](https://docs.discord.com/developers/resources/webhook#execute-webhook)
 
 ### Compatibilidade e painel privado

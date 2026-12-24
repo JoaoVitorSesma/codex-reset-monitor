@@ -39,7 +39,7 @@ Comece com `python -m pytest -q tests/test_delivery.py tests/test_state_store.py
 
 1. Em [`merge_signal_into_event`](../src/events.py), verifique se os sinais apontam para o mesmo evento e se houve promoção de previsão para confirmação.
 2. Em [`collect`](../src/monitor.py), confira quantos avisos ficaram pendentes após consolidar a rodada. Em `main`, verifique quando o status entra em `notified_statuses`.
-3. Em [`save_state`](../src/state_store.py), diferencie a gravação local da publicação pelo [workflow](../.github/workflows/monitor.yml). Simule a execução seguinte com o último estado que de fato persistiu. O [plano de manutenção](plans/2026-12-24-governanca-e-revisao-tecnica.md#confiabilidade-da-entrega) registra a falha parcial ainda em aberto.
+3. Em [`save_state`](../src/state_store.py), diferencie a gravação após cada confirmação da publicação pelo [workflow](../.github/workflows/monitor.yml). Nos [testes de entrega parcial](../tests/test_partial_delivery.py), acompanhe a retomada a partir do último estado salvo. O campo opcional `pending_source_id` referencia uma fonte pública do evento. Sua ausência em eventos antigos nunca dispara reenvio por si só.
 
 ## Limites entre as partes
 

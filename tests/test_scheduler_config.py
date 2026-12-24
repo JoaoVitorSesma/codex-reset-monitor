@@ -56,3 +56,15 @@ def test_state_push_retries_use_increasing_backoff():
 def test_state_push_refresh_failure_is_retryable_but_rebase_conflict_is_fatal():
     assert "Could not refresh origin/main before retry; next push will still be attempted." in WORKFLOW
     assert "Could not rebase monitor state onto latest main." in WORKFLOW
+
+
+def test_partial_state_can_be_published_without_masking_failure_or_running_on_tests():
+    run, persist = WORKFLOW.split("- name: Persist monitor state")
+    assert "id: collect" in run and "continue-on-error" not in run
+    assert "!cancelled()" in persist
+    assert "steps.collect.outcome == 'success' || steps.collect.outcome == 'failure'" in persist
+    assert "github.event_name != 'workflow_dispatch' || inputs.send_test == false" in persist
+    assert "MONITOR_OUTCOME: ${{ steps.collect.outcome }}" in persist
+    success, always = persist.split('if [[ "$MONITOR_OUTCOME" == "success" ]]; then')[1].split("fi", 1)
+    assert "--calendar" in success and "git add state/agenda.ics" in success
+    assert "git add state/alerts.json" in always
