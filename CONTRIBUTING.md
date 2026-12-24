@@ -10,6 +10,12 @@ O [README](README.md) explica como usar o monitor e preparar o ambiente. O [guia
 - Use inglês em identificadores e português do Brasil em documentação, ajuda e textos visíveis. Preserve o texto em inglês nas amostras de anúncios e o vocabulário público definido em `src/notifications.py`.
 - Mantenha chamadas de rede nas integrações e regras testáveis sem rede. Reutilize funções de data, classificação e apresentação. Prefira adicionar um módulo quando houver uma responsabilidade concreta ou uma dependência que precise ser isolada.
 
+Para verificar código Python com o Ruff instalado, rode o lint local a partir da raiz. O [ruff.toml](ruff.toml) define as regras adotadas. [Instalação do Ruff](https://docs.astral.sh/ruff/installation/)
+
+```sh
+ruff check src tests scripts
+```
+
 ## Organizar e documentar
 
 - Use o módulo indicado pelo [mapa](docs/arquitetura.md). Coloque os testes da mudança ao lado dos testes da mesma responsabilidade em `tests/`, ou em `cloudflare/` para o Worker. Use casos simulados que possam ser compartilhados.

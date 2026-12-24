@@ -18,6 +18,7 @@ node_modules/
 venv/
 __pycache__/
 .pytest_cache/
+.ruff_cache/
 
 # Python / coverage artifacts
 *.py[cod]
