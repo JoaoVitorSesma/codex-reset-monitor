@@ -163,47 +163,14 @@
     "b388fd47948de3791c6f606f063ec4aab0da0af561e1637f23a829c5cf39234c",
     "e18b730fbb8d699ca3ecfe01d8fcc0cb2f7068132e17e5c1054fb87652e82cef",
     "1809be0280e9ea1c4caa582e648e0232357a2ba502e5a9373b0ea77425b1ace6",
-    "2892c0e36f79e51d001223e2a2e7970707d88fa2cfb2526be437dc4cb9ccba1b"
+    "2892c0e36f79e51d001223e2a2e7970707d88fa2cfb2526be437dc4cb9ccba1b",
+    "50675b02597c5a4207677b700fa5e794da95d993693331e443e9e34f13fcb6e1",
+    "600d767388425e551251ef213533195c1b85f6f3b9dd46c6bbd5235ae126c7c7",
+    "93b8b3203479313d2c153dd53be9396bcc872b7e389f5c004f87b5f213f3a473",
+    "f7fe4549429e6eef04091675b7c216a22c0ded2732fa11edc0dc210ce3498cdb",
+    "04a216ee0db20547fab891012d79ffac08511abbe054dafcfbfd038587b003cd"
   ],
   "source_fingerprints": {
-    "tracker-secondary-ccc5554a1f84e79ac92a": "d72a7fd916b254493719416108df9796c6b8046cb7f8eea14b5e6271cfb3e9f4",
-    "tracker-secondary-e78c45f81961bbc18d37": "49ee0c647388780380d6b570b8b968e6ccddf34b2082ffb0c01bc28fd4ea3fd8",
-    "tracker-secondary-a489a1e37655189bbd42": "920a3fb06a85e67fa17da88184e9d47d596dbe5ad607f7d58c0852e0908b3042",
-    "community-1972798": "0d116288d550cff2f8f735fb462622f31121230adfafd07b82a9ea7d8550722b",
-    "tracker-secondary-102e37c8c94b4068b4d7": "edbeb2d1c736111941f839763f18a2cc300682cf49129cdc0821871bd37ba5f8",
-    "tracker-secondary-2e65b381d55a83334cbd": "546939891e20af081487e823b73939ae4e062240ab97d0d7ccd4a2aa9f79d7f1",
-    "tracker-secondary-db99d3cb482773fba6e6": "63fda1d7f9928d363bfc645aa79f9b2f495ac98a9bebdcf322a379682af0b5ba",
-    "tracker-secondary-ed815f5110b82710a2cb": "6dba410e423c14b9bbef0c3a1c76c8c6c19ca0bba66ce77bc6f0298be363b91d",
-    "tracker-secondary-e8622e9ea4df7d1e07a1": "91fc66a5ee581ffaf1b4426249de9192d7cbc069b3a54cea0fed8892ffb0d8a3",
-    "tracker-secondary-ab5308402d68853bb85e": "f66e3ea7b2dce5b25dfa6a0ed74fb861204bcbbed383d3e8a78f78ac29bd6867",
-    "tracker-secondary-b72a164d4f920fed0165": "c8ec7253571b17a562d38172bde16e23c5d687a9fc80684241e695a8fae88118",
-    "tracker-secondary-a9780abcce5a72725168": "90f6e11fdf0fc81ce481ffd4a48201feff2d2a9a57813a732b88f83b9e6efd00",
-    "tracker-secondary-40dcd33f1769a8a24f73": "7320130b5b37c06aaddec7ffb188f6d40d51f5fa17e60e0a55e3615f428f04c4",
-    "tracker-secondary-cd730204c7377919f800": "6de9d4b623799f2007f67a1eb48f875509dcbf8dea940d20953203554ce97e11",
-    "community-1973027": "54e60368bc6d758421fe8be439f2b350307a57f372d19f800bbf94c7d67792e7",
-    "help-6cf10c45333639af3157": "0c07b3d72baf37f10c77ee9fd36733bbbb2d7788658799cab24774cf5e2fee85",
-    "community-1973335": "67aa9588dd252876f98d2fd19819f7a9bcc8d7687bd96de576b044af732f1d70",
-    "community-1973554": "5ec481022785562f5947ede7a4494084e4bd98a5cb42b88b562aeba8a641a720",
-    "community-1973653": "bb0b4353689eb5c5940d69e67052de14abd98da6df137954cb4041efc3dcb077",
-    "community-1973810": "f4df12505f9c4f3c436974d0dd5d844f5030d1ceaea190c17b6004b689b009ec",
-    "help-53d21a5d3a3cd3777864": "089fc0290049798c287b792ac2d09275fa3b848de8f2d88f90c96c3fe18e69fd",
-    "community-1974198": "18cdf835acfa3f2fd068c3f237d8d6a1d73c23947a161680c7cdcf2e75f6de70",
-    "community-1974231": "73069d037796d8c6de3851d55e89822440cc4cb4e4e0ae8664978ea524543782",
-    "community-1974303": "6b2f28030d41b11a8cf0d724fb6626aa130b92f3d1bd281f5f72d23f37deb99a",
-    "tracker-secondary-1e99153fde3e187f8614": "181f8ac7b8269e0e7bf5d3b7bc68c6cfb8d979cfdbc3f6b0711f6c5757511111",
-    "tracker-secondary-f70141be8f5263663839": "30a6ad8509c072115e4cfd57cd4e5ca016901d784090086ca71e16a2ecb9665b",
-    "tracker-secondary-d783639553861107359c": "ef7e9b8c1a7a95250937bd50e34e47045671346620bbf060111a4f067832f15e",
-    "tracker-secondary-f305c9b861e6b9d2edd7": "067165bf468fddfca96be1227017b1ccfd557bcdf8a9ff7409a0ecfeb9fce808",
-    "tracker-secondary-ca681ee34ec180cb779c": "cb7459a433172977d44d8d308d5272f4bbd8c22c650537ea1c4566956cf0ce0d",
-    "community-1974458": "b8822a3984457cc5cabea218bd16674707f24bfda2a14bc2a3bf819274cab1bd",
-    "tracker-secondary-d085ac2fecd3c49c5083": "51774ab13cc1f1aca47e9cc94c78f634fe78849315f4e14359d0280c20d448cf",
-    "tracker-secondary-f1813ce7673cfa452a4a": "3f67cf80fdcf27527bd1ff6b722434b8b40b8e66f44033c708b9da23f7389c9e",
-    "tracker-secondary-43828597183947315449": "d72a7fd916b254493719416108df9796c6b8046cb7f8eea14b5e6271cfb3e9f4",
-    "tracker-secondary-672f97ef5584a53b6a7f": "49ee0c647388780380d6b570b8b968e6ccddf34b2082ffb0c01bc28fd4ea3fd8",
-    "help-156ce12c4024a365d311": "41097f4a3ce890d0b0c1f92c8fd04e0ff8a5b1b64e743dc12081edbc1f0dfe6b",
-    "tracker-secondary-52e0dcca321fb1c4afe0": "920a3fb06a85e67fa17da88184e9d47d596dbe5ad607f7d58c0852e0908b3042",
-    "community-1974613": "75abfc9b7cecdf419d1a3b11c3322fa7b35f870f35fd0552add5ca99c4933974",
-    "community-1974628": "c697f49cca2a79193bb29b1bdaddfa39f718cdc770babf57fa1bf475388ef57e",
     "tracker-secondary-b59dbd35a68d13fb1fa3": "edbeb2d1c736111941f839763f18a2cc300682cf49129cdc0821871bd37ba5f8",
     "tracker-secondary-b96b181286be82007d4a": "546939891e20af081487e823b73939ae4e062240ab97d0d7ccd4a2aa9f79d7f1",
     "tracker-secondary-23c23c2ae36da5e5a078": "63fda1d7f9928d363bfc645aa79f9b2f495ac98a9bebdcf322a379682af0b5ba",
@@ -1093,10 +1060,10 @@
     "community-2059876": "6552508fddb5ecb781733336b293294c91bb8d2cf3ed6514733142ea97f02c3e",
     "community-2060179": "41bc24b5ccfeff8b149abf69d11fd94562159c2193f04b2a7f0b5427cbf94127",
     "community-2060174": "e49483c092337efc50fd1a76875aa185d319b2310ae96370b20fc4313b4f24dd",
-    "community-2060333": "320ba793a2da7292fc48d178e68b019eba61f3907c3962180d65b2fc0ac08d2f",
+    "community-2060333": "e7b33e3ab2db50167b1951a7b008876157e8dcd2aa6cf92b4226f92e9886f39f",
     "community-2060679": "1365a83bf3f4058a03d6b349ec6965cee9e322f4e2d930f62331f5b81e2055e1",
     "community-2061015": "8b0d90a43f53b354664ed6327a8478d06f3922a98ac18b8309c1f0105680d9f3",
-    "community-2061321": "a0386cb6091a7de539a18897464225abfa941b39fb40a27a1e3e19fd38c0a266",
+    "community-2061321": "586006999e27576be3c098e49211aa9ddbc29de6aa151cdc0a1a3fcb2d052282",
     "community-2062176": "683bae403a5de967d20e5e417c5a5d6fc6ed00bfcdbfda01825e052251237740",
     "community-2062799": "10c0734cfd8c1980e55e38bd002ea1537523f550b26bb3a27025bdbb4e54963c",
     "community-2063095": "911daa9ae68c78b4e803da1ef9be6258a67ece736df0e1ef71fef38081c4d6f2",
@@ -1107,24 +1074,24 @@
     "community-2063743": "c4c15b6ba0f1d1082932a3aabc0b17efe9c86a286c6637420eb99ed9cc860e22",
     "community-2064015": "4ab3699415c0ad5ea41e3a9606b64f14394bbd13571ff756d6606814bd75f483",
     "community-2064123": "8b836e13c36aa5b5509ff173106a5d833c88c34e340f79198aa9a1c3cc686a65",
-    "community-2064161": "e2980be07969d924ebf7dbf40ce6518f0420c4de6378e8a25d9b1225aaf2774e",
+    "community-2064161": "5687ba9629740498a5c724fcadb07d4952fc01f7d46a5cf45c81d675e1aea27c",
     "community-2064251": "ab0aaf0c3a097a7d5bd8e984802afdbccfab0680f4df09173f9cc1fab6b0045e",
     "community-2064396": "a9e2bcedf9e1d0fa001c2041dd7ae48b5a8264bb9b2c193a35ba3874bde910b6",
     "community-2064426": "55120ac38fc8cb266ab6358f5f6b2d9f6a8c44e21d3400d0296a61381e4ae535",
     "community-2064472": "e92417a70c82972b1143f3427539586d56dcd22ef436b5e87b03dd2d74d8be72",
     "community-2064697": "06a6a96b18a70e91e5c6eaab52095b28bed3392b1faa4a7ecad1bf43c7b2f58e",
-    "community-2064911": "1f48f3415c91925e792b996a5ce34b7a50437c4abf193d911a0b4fb556611eec",
+    "community-2064911": "7f51bc342b3159f7052ea31f9e04985b15d5794aac13657c37df458d10afdf77",
     "community-2065214": "b3b75378b05f986be073a4faa55005d72ba6bc3606afc5e0b07017b257901029",
     "community-2065386": "ce2314faaeecd0688dab372e4f1ecc85e340252c8c69a39c2963aa845fad3c81",
     "community-2065537": "0c0f4c4c45af504dfd8d77b8fc38479683d975812c8340a988e4746e22e5e273",
     "community-2065627": "7f908e9c7e738f929ef9ec5b915ecf8079b825532acf763c35555de257bcccbc",
     "community-2066160": "e86f3aefd066347b6fa4cf70a5e488d2139c92c8057734be34da7e14245b814a",
     "community-2066762": "f6cbea443fd5d89b87d4b2425cfe227301e95bdecc52e7fe032e1d670e8338f3",
-    "community-2066757": "f9854cedcf4d331714da3687204360983ca3f08a8177e5c3aa90a32b5dcb505b",
+    "community-2066757": "c90586d6e83d6bb053b1b8c4cc172713b3b95a385350ed40c134277e4228ba2b",
     "community-2058638": "e775e1c9000a0753599ee69732009679f828dba355c504187d1f54ab98a7c7a1",
     "community-2067067": "27cec87b4a6e01331e1cd89c356144653071af6354f3da3410563872fca8b0a8",
-    "community-2067181": "b9f3380bea32e8c57cb6653b2c0046296029e7b6bfdc89f8949fe4c4c41c1868",
-    "community-2067458": "1e045ed81d2a3fd9046d4e781711a1aa4faef5eb166fead401a13ea4e9694c22",
+    "community-2067181": "a3c0435a0b9639d2096e815f50bb078fc5d68b75051f68d20a861eb5ead87a49",
+    "community-2067458": "04ab96f0bb40b6bf096c2224e172d10284a85fd4056e013cd350d37c7d8e3d7a",
     "community-2067645": "f9b215ee79d90865fece43cbcded726ed20ad688f2782bd37b3786f962e306d8",
     "community-2067708": "7235feec6e3def7c3946739b6ccd7927abcf5005c9dab10c055b9113a89aec9c",
     "community-2067779": "31946136ab595e551ad01f00ab00409c2a65dd64f3aceca7c11e2a0633c0aa7b",
@@ -1134,7 +1101,7 @@
     "community-2068956": "c7849cdd1774f5645530aea96cad1ff00b381443bddf30910279e89df7a0c846",
     "community-2069282": "591a14bbbde12a916413390bb2d4ac34bfc3e9e4a123952df34684f62c5f02b7",
     "community-2069207": "7db30fc6abaeaa9031f6ba157eb641920ce07f5052ab6801816858126b0de9c7",
-    "community-2069198": "4b082956257a731191042ccd0fc449480db18c6f748a00c2064258a2ee0ea001",
+    "community-2069198": "98ef3572598f4c2e44a08a5c0406ff8c0a570404d1be93fa417c4cea5635df24",
     "community-2069467": "b5a6467ff303d193c7bc1e60643fbfc153062a3732527fdfb12f2f077e9e9a18",
     "community-2069574": "4fc27fdcf7f559ceae7080fc90112402c890dc59eb8df2af04095ed01513893f",
     "community-2069589": "76300ea834ec5c2f7bb240fc59c04c52c063e442676ad547f3692ef0ca87c1db",
@@ -1165,7 +1132,45 @@
     "community-2073890": "feb730e0586cc7e762d99a7997638af6fdd12a3dcaec90ccdf64ebf9d34c7631",
     "community-2074219": "1059a359be2cead908d6966e4e14387eadb55467c852306b1ee1821d63132e52",
     "help-a01c70257f7518f22331": "19378d0b8e31974cebb022770a4aa9a9185f9e4507c04b9b28fdc42549dc6236",
-    "community-2074522": "ba29d9a8af4b9f94538b9fc5c7bc9eb67472e95d25e81e811d88843333e6661d"
+    "community-2074522": "ba29d9a8af4b9f94538b9fc5c7bc9eb67472e95d25e81e811d88843333e6661d",
+    "claude-status-055wycc52769": "2e1402cc846728572fb6414c5ebd14f9998c5c8d8559a2160e84864929415789",
+    "claude-status-8ykxrypwcqfh": "afa58953424811ff7118d171fcb8b76a64eba949766cd845703ad6d1aedf9776",
+    "claude-status-qmz74bwzcvtb": "835c327ca5e9e3c0fb3477539f97104c264dd69978028b3f6399b6a6c3d909b8",
+    "claude-status-1nnyzdbn2qkg": "8bc8353b0b8be4d8cef73d422cce37e169644bc96a74f767f1bddb0adfac2b70",
+    "claude-status-l3390gw3zj8k": "595aff58131dc315461c7506c2a7cb1f2e610090fa3c13a05cc638487ee044f5",
+    "claude-status-lkt8xyfbql3f": "8d533885d1932257ac878f96d9b51e398577f45a7492bf4fca9e3d555dda5dcc",
+    "claude-status-c56sq7q6flhm": "2c8dbd671fcc7c31743fe7daac536d9943accf56c3682c3e1d1578d10890235e",
+    "claude-status-p4pg9q0fk9t0": "ec683c1381b99c9512df92aad1d24c9ce00270768e190320633c8ad5402abcc4",
+    "claude-status-h01v76lvx6j4": "9f62f47b5726167feb7900f8678d937785fa1ed287e053ae6518fa3445379727",
+    "claude-status-psnbtphy46b0": "8824dd1a1079d4b4fcf76f85d7256551c9b0868894afed0e9fba0739369bd639",
+    "claude-status-svgmzqzwyzxk": "bdbbf5b240c0826eda5b74aff6e895c87f7ca921f4ddadc36229eace2d0656c6",
+    "claude-status-bp7mz04t4xb8": "c8c9c6919138650bb149dd1db7da8066fa68c466651022b8c7cff122c2fa89e4",
+    "claude-news-5dbf80efab1a07384d10": "ed10b149c6001fc035aab907d12a1a997413d23380cac38d1bce50a0431c33f5",
+    "claude-news-d44f6fc84e6274bbe3da": "7c9c71857c514772e6218f3539fc95877f37a658caf2a7ad5ca60779a1fc8384",
+    "claude-news-9f45172e79a0ef89571d": "8b908130c743b85b843ed930fda465c2748cc4858fd28e3a33ad53071cdba95e",
+    "claude-news-679a6df9f788a238df09": "5242c330d3ea88cae304d6ebe3ccda1d037b0f385f69a188bc2e67b9ea560f0d",
+    "claude-news-cec664ed8f1521a9f95b": "c48d573289d7d13c1717f2c5978771fd589eacafae88bead28d9a3d26cb9f995",
+    "claude-news-3048c3697ae6e6f27c44": "efe3998d7bdaa0b68303d43247c5425912ec0a1171e9eacc6faa4eaa49f1da57",
+    "claude-news-962be7f3f9979746fba2": "0543973a096c610900c867c22a66ce03831d48383bb9cb6d416668bf171b16a5",
+    "claude-news-e2d79a2f442ebfbebedb": "25c7493beafd5ae0704e774b454eb677275aa687576c2c109d9b48bbd13f45d9",
+    "claude-news-e3869e569cd2ffab9deb": "ee93241a9cac2c90efacd01b2338c8a6d5c51b79a5bac6c438d245e5f62c0dab",
+    "claude-news-ffed4729e9a09a61da39": "799d41f1cbc435bf9a35fc5cf83f74610df12108a9f498e6ba22661d70e14019",
+    "claude-news-0ad41c8edc904b8b2856": "98285b4c37f625ad98937135a657584cab31bcefcffe71bd59f2119fc965c17c",
+    "claude-news-2cf56a0efdc74a55a2bf": "dbd7cb7ec06a0d15905587416bf06564e6c52bcc5b10c6fb50e21c86df44da0e",
+    "claude-news-8b5d561d7e007ebea78a": "27d7d8159a3de69d9f30dc9b9418391e2cd57b2e993285691a32f2f3c9e1e03c",
+    "claude-news-2324cad272300665f378": "104146ddc1bb71fb85486fde12c86ab2fa198564a679168340fcf00f36350c37",
+    "claude-news-e2fa4eb774320f43c4ca": "a31352dc64c886458b265e4643e85c6f55e2538fa1e7ee791a0c8fa3c0025f93",
+    "claude-news-a60927c0fbd62649557b": "6e62bc05d2fb6341ad81a66eb6cbc47e5192f66962525d3022dcf4e794dcc2d7",
+    "claude-news-cbbaf548e4bd040f860c": "316802c84c89f7fc9c5250814b4bf87f4ac0e2469283f2c0a8b20d70d25f9ca2",
+    "claude-news-d4e674cb4bd7749600a6": "55765302cc305219ed67474a319eaa21eef6c6959832a462983408e41abc3952",
+    "claude-news-aeb1b614027bf440b64c": "c957b05726256e1ed1faf676b754aca47c307fe9c6fe1dda81137ba97c33ec3a",
+    "claude-news-177956916e8d6826bb19": "55bdae373345d8f8e875711b5d5640637a3eab46b9a8e8644e6907cf82846a27",
+    "claude-help-b5b2f08860feb3777987": "2e1e821de29530368ba66f00c1472f31ba55747502ba4c07f0b26b699ba1c854",
+    "claude-help-f215fcadba1e14ab81fb": "47e0d01119e2a8e70e0c52540befb7c51d3ea227631343b04db3ba9f1143c6c7",
+    "help-543f9eb1307b366cbc52": "82a28ab08217cc65471257b83743ddd75272941211152685c82162fc6d123840",
+    "help-0008d886ca84869e3247": "6db7e8029c4531a8b320c6be6368507a642e2cd254fc4a28800bafccae98cd5d",
+    "help-aeafd988b65b0d4fbb2f": "7d82ed95f1eed886da536fe81dc6feab2158243be5dcb43e10c411cf0e857534",
+    "tracker-secondary-69ea9932192a7b81af5d": "b9fc8a965d95b699f1735b5243a5993c0630280fcf793d7127005d099022c661"
   },
   "events": [
     {
@@ -3417,12 +3422,159 @@
       "notified_statuses": [
         "banked"
       ]
+    },
+    {
+      "id": "CLAUDE-PROMO-20261221-E501A1BC",
+      "product": "claude",
+      "type": "promotion",
+      "status": "promotion",
+      "scope": "plans:pro,max,ultra,team,enterprise",
+      "confidence": 100,
+      "first_seen": "2026-12-24T02:23:11.124326+00:00",
+      "last_seen": "2026-12-24T02:23:11.124374+00:00",
+      "expected_at": "2026-12-21T19:00:00+00:00",
+      "anchor_at": "2026-12-21T19:00:00+00:00",
+      "sources": [
+        {
+          "signal_id": "claude-help-b5b2f08860feb3777987",
+          "source_kind": "claude_help",
+          "source_name": "Claude Help Center",
+          "url": "https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion",
+          "created_at": "2026-12-21T18:30:42Z",
+          "title": "Holiday 2026 usage promotion",
+          "status": "promotion",
+          "confidence": 100,
+          "evidence": "From December 21, 2026 at 11am PT to January 3, 2027 at 4pm PT, your usage goes twice as far on Pro, Max, Ultra, Team and seat-based Enterprise plans. It's a limited-time thank-you. The 2x applies by itself. Plans that started before December 21 at 10am PT also get one limit reset to use. Who gets it? People on Pro, Max or Ultra whose personal Claude account was created before December 21, 2026 at 10am PT, even if they subscribe during the offer. People with a seat on a Team or seat-based Enterprise plan whose organization was created before then, even if they join during the offer. It can take a few minutes to show. App Store and Google Play subscribers are included. Free plans, usage-based"
+        }
+      ],
+      "notified_statuses": [
+        "promotion"
+      ],
+      "summary": "Uso em dobro por tempo limitado. A aplicação é automática para contas elegíveis.",
+      "expires_at": "2027-01-04T00:00:00+00:00"
+    },
+    {
+      "id": "CLAUDE-BANKED-20261221-AD92E89C",
+      "product": "claude",
+      "type": "banked_reset",
+      "status": "banked",
+      "scope": "eligible",
+      "confidence": 100,
+      "first_seen": "2026-12-24T02:23:11.124518+00:00",
+      "last_seen": "2026-12-24T02:23:11.124559+00:00",
+      "expected_at": null,
+      "anchor_at": "2026-12-21T18:30:42+00:00",
+      "sources": [
+        {
+          "signal_id": "claude-help-b5b2f08860feb3777987",
+          "source_kind": "claude_help",
+          "source_name": "Claude Help Center",
+          "url": "https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion",
+          "created_at": "2026-12-21T18:30:42Z",
+          "title": "Holiday 2026 usage promotion",
+          "status": "banked",
+          "confidence": 100,
+          "evidence": "From December 21, 2026 at 11am PT to January 3, 2027 at 4pm PT, your usage goes twice as far on Pro, Max, Ultra, Team and seat-based Enterprise plans. It's a limited-time thank-you. The 2x applies by itself. Plans that started before December 21 at 10am PT also get one limit reset to use. Who gets it? People on Pro, Max or Ultra whose personal Claude account was created before December 21, 2026 at 10am PT, even if they subscribe during the offer. People with a seat on a Team or seat-based Enterprise plan whose organization was created before then, even if they join during the offer. It can take a few minutes to show. App Store and Google Play subscribers are included. Free plans, usage-based"
+        }
+      ],
+      "notified_statuses": [
+        "banked"
+      ],
+      "summary": "O resgate é opcional. Confira a validade em Configurações → Uso antes de usar “Reset for free”.",
+      "expires_at": "2026-12-25T07:59:00+00:00"
+    },
+    {
+      "id": "CLAUDE-PROMO-20261207-8C3C20DE",
+      "product": "claude",
+      "type": "promotion",
+      "status": "promotion",
+      "scope": "eligible",
+      "confidence": 100,
+      "first_seen": "2026-12-24T02:23:11.129053+00:00",
+      "last_seen": "2026-12-24T02:23:11.129101+00:00",
+      "expected_at": null,
+      "anchor_at": "2026-12-07T21:01:18+00:00",
+      "sources": [
+        {
+          "signal_id": "claude-help-f215fcadba1e14ab81fb",
+          "source_kind": "claude_help",
+          "source_name": "Claude Help Center",
+          "url": "https://support.claude.com/en/articles/17506494-claude-fable-5-2-launch-offers",
+          "created_at": "2026-12-07T21:01:18Z",
+          "title": "Claude Fable 5.2 launch offers",
+          "status": "promotion",
+          "confidence": 100,
+          "evidence": "To mark the launch of Claude Fable 5.2, we’re giving subscribers on eligible paid plans extra Fable usage for a limited time. Plans and seats that include Fable models get one to three Fable resets based on how long they’ve subscribed. Plans and seats that use Fable models with usage credits get Fable models included for one week, plus one Fable reset. This article explains what each plan gets, how a Fable reset works, and how to use one. These offers are available on Pro plans, Max plans, Ultra plans, standard and premium seats on Team plans, and premium seats on legacy seat-based Enterprise plans. They aren’t available on the Free plan, standard seats on legacy seat-based Enterprise plans,"
+        }
+      ],
+      "notified_statuses": [
+        "promotion"
+      ],
+      "summary": "Uso extra anunciado."
+    },
+    {
+      "id": "CLAUDE-BANKED-20261207-4CEAF990",
+      "product": "claude",
+      "type": "banked_reset",
+      "status": "banked",
+      "scope": "eligible",
+      "confidence": 100,
+      "first_seen": "2026-12-24T02:23:11.129205+00:00",
+      "last_seen": "2026-12-24T02:23:11.129242+00:00",
+      "expected_at": null,
+      "anchor_at": "2026-12-07T21:01:18+00:00",
+      "sources": [
+        {
+          "signal_id": "claude-help-f215fcadba1e14ab81fb",
+          "source_kind": "claude_help",
+          "source_name": "Claude Help Center",
+          "url": "https://support.claude.com/en/articles/17506494-claude-fable-5-2-launch-offers",
+          "created_at": "2026-12-07T21:01:18Z",
+          "title": "Claude Fable 5.2 launch offers",
+          "status": "banked",
+          "confidence": 100,
+          "evidence": "To mark the launch of Claude Fable 5.2, we’re giving subscribers on eligible paid plans extra Fable usage for a limited time. Plans and seats that include Fable models get one to three Fable resets based on how long they’ve subscribed. Plans and seats that use Fable models with usage credits get Fable models included for one week, plus one Fable reset. This article explains what each plan gets, how a Fable reset works, and how to use one. These offers are available on Pro plans, Max plans, Ultra plans, standard and premium seats on Team plans, and premium seats on legacy seat-based Enterprise plans. They aren’t available on the Free plan, standard seats on legacy seat-based Enterprise plans,"
+        }
+      ],
+      "notified_statuses": [
+        "banked"
+      ],
+      "summary": "O resgate é opcional. Confira a validade em Configurações → Uso antes de usar “Reset for free”.",
+      "expires_at": "2026-11-17T07:59:00+00:00"
+    },
+    {
+      "id": "RESET-20261219-91FB0982",
+      "product": "codex",
+      "type": "automatic_reset",
+      "status": "confirmed",
+      "scope": "unknown",
+      "confidence": 82,
+      "first_seen": "2026-12-24T02:23:24.890686+00:00",
+      "last_seen": "2026-12-24T02:23:24.890738+00:00",
+      "expected_at": null,
+      "anchor_at": "2026-12-19T22:21:00+00:00",
+      "sources": [
+        {
+          "signal_id": "tracker-secondary-69ea9932192a7b81af5d",
+          "source_kind": "tracker_secondary",
+          "source_name": "willcodexresets.com",
+          "url": "https://willcodexresets.com/",
+          "created_at": "2026-12-19T22:21:00+00:00",
+          "title": "Latest Codex regular reset announcement",
+          "status": "confirmed",
+          "confidence": 82,
+          "evidence": "reset announcement. Back to 100%. What will you do this weekend? https://t.co/gjEoQM5ZWq"
+        }
+      ],
+      "notified_statuses": [
+        "confirmed"
+      ]
     }
   ],
   "health": {
     "openai_help": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-24T02:08:23.359936+00:00",
+      "last_success": "2026-12-24T02:23:11.445726+00:00",
       "last_failure": "2026-12-23T10:08:06.627824+00:00",
       "last_error": null,
       "degraded_alert_sent": false,
@@ -3430,27 +3582,51 @@
     },
     "openai_community": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-24T02:08:33.650085+00:00",
+      "last_success": "2026-12-24T02:23:23.372761+00:00",
       "last_failure": "2026-12-24T00:08:06.192333+00:00",
       "last_error": null,
       "degraded_alert_sent": false,
       "first_failure_at": null
     },
     "codexreset": {
-      "consecutive_failures": 3665,
+      "consecutive_failures": 3666,
       "last_success": "2026-11-16T04:22:47.266105+00:00",
-      "last_failure": "2026-12-24T02:08:33.681934+00:00",
+      "last_failure": "2026-12-24T02:23:23.775075+00:00",
       "last_error": "HTTPSConnectionPool(host='codexreset.org', port=443): Max retries exceeded with url: /codex-reset-history (Caused by NameResolutionError(\"HTTPSConnection(host='codexreset.org', port=443): Failed to resolve 'codexreset.org' ([Errno -5] No address associated with hostname)\"))",
       "degraded_alert_sent": true,
       "first_failure_at": "2026-11-16T04:37:46.130785+00:00"
     },
     "willcodexresets": {
-      "consecutive_failures": 6345,
-      "last_success": "2026-10-19T15:08:13.494871+00:00",
+      "consecutive_failures": 0,
+      "last_success": "2026-12-24T02:23:24.890264+00:00",
       "last_failure": "2026-12-24T02:08:33.904182+00:00",
-      "first_failure_at": "2026-10-19T15:23:36.481153+00:00",
-      "last_error": "secondary tracker responded but latest reset announcement was not parsed",
-      "degraded_alert_sent": true
+      "first_failure_at": null,
+      "last_error": null,
+      "degraded_alert_sent": false
+    },
+    "claude_status": {
+      "consecutive_failures": 0,
+      "last_success": "2026-12-24T02:23:09.986975+00:00",
+      "last_failure": null,
+      "first_failure_at": null,
+      "last_error": null,
+      "degraded_alert_sent": false
+    },
+    "claude_changelog": {
+      "consecutive_failures": 0,
+      "last_success": "2026-12-24T02:23:10.171678+00:00",
+      "last_failure": null,
+      "first_failure_at": null,
+      "last_error": null,
+      "degraded_alert_sent": false
+    },
+    "claude_help": {
+      "consecutive_failures": 0,
+      "last_success": "2026-12-24T02:23:11.120276+00:00",
+      "last_failure": null,
+      "first_failure_at": null,
+      "last_error": null,
+      "degraded_alert_sent": false
     }
   }
 }
