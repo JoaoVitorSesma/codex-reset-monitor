@@ -69,6 +69,11 @@ def new_event_id(signal: Signal, assessment: Assessment) -> str:
 
 
 def merge_signal_into_event(state: dict, signal: Signal, assessment: Assessment) -> tuple[dict, bool, bool]:
+    """Atualiza o histórico em memória e devolve o evento e dois indicadores.
+
+    O primeiro indica criação. O segundo indica que uma previsão existente
+    foi confirmada. Um evento que já nasce confirmado só marca o primeiro.
+    """
     event = find_matching_event(state, signal, assessment)
     created = event is None
 

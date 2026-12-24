@@ -2,6 +2,18 @@
 
 Para usar ou instalar o projeto, comece no [README](../README.md). Para contribuir, use o [guia de contribuição](../CONTRIBUTING.md). O [mapa em AGENTS.md](../AGENTS.md#mapa-do-projeto) lista a responsabilidade de cada módulo.
 
+## Escolha o modo de execução
+
+Todas as opções abaixo passam por [src/run_monitor.py](../src/run_monitor.py). Para reproduzir um problema com dados públicos sem rede, comece com `python src/run_monitor.py --viewer`.
+
+| Modo | Entradas | Efeitos |
+| --- | --- | --- |
+| `--viewer` | Estado público local | Gera histórico e agenda em `build/`. |
+| `--personal` | Agenda pública e métricas privadas desta máquina | Também grava o painel e as configurações locais em `build/privado/`. Pode reutilizar uma agenda local mais recente. |
+| `--refresh` com um dos modos anteriores | Acrescenta consulta às fontes públicas | Atualiza a cópia em memória para exportação. Preserva o estado versionado e dispensa o Discord. |
+| `--calendar` | Estado público local | Grava `state/agenda.ics`, um arquivo versionado. |
+| Sem opções | Fontes públicas, estado e webhook | Pode enviar mensagens reais e gravar `state/alerts.json`. Com `TEST_DISCORD=true`, envia uma mensagem real de teste e encerra antes da coleta. |
+
 ## Da coleta até o aviso
 
 1. Leia [src/run_monitor.py](../src/run_monitor.py) para identificar o modo de execução. A [automação do GitHub](../.github/workflows/monitor.yml) usa essa entrada para coletar e exportar a agenda.
@@ -19,6 +31,15 @@ Para usar ou instalar o projeto, comece no [README](../README.md). Para contribu
 | Histórico público e filtros | [Visualizador](../src/viewer/) | [Exportação sem entrega](../tests/test_delivery.py) e teste do HTML no navegador |
 | Saldo, anotações ou painel privado | [Painel pessoal](../src/personal/) | [Coleta local](../tests/test_personal.py) e [cálculos de uso](../tests/insights.test.mjs) |
 | Horários de coleta e falha técnica | [Configuração do Worker](../cloudflare/wrangler.toml), [detecção de falhas](../cloudflare/watchdog.js) e [workflow](../.github/workflows/monitor.yml) | [Worker](../cloudflare/worker.test.js) e [configuração do agendamento](../tests/test_scheduler_config.py) |
+| Padrões de revisão e descoberta dos testes | [Comandos compartilhados](../scripts/check.py), [pytest](../pytest.ini) e [CI](../.github/workflows/tests.yml) | [Títulos de PR](../tests/test_check_title.py) e execução de `python scripts/check.py` |
+
+## Como investigar um aviso duplicado
+
+Comece com `python -m pytest -q tests/test_delivery.py tests/test_state_store.py`. Siga o mesmo exemplo de teste pelas três decisões abaixo.
+
+1. Em [`merge_signal_into_event`](../src/events.py), verifique se os sinais apontam para o mesmo evento e se houve promoção de previsão para confirmação.
+2. Em [`collect`](../src/monitor.py), confira quantos avisos ficaram pendentes após consolidar a rodada. Em `main`, verifique quando o status entra em `notified_statuses`.
+3. Em [`save_state`](../src/state_store.py), diferencie a gravação local da publicação pelo [workflow](../.github/workflows/monitor.yml). Simule a execução seguinte com o último estado que de fato persistiu. O [plano de manutenção](plans/2026-12-24-governanca-e-revisao-tecnica.md#confiabilidade-da-entrega) registra a falha parcial ainda em aberto.
 
 ## Limites entre as partes
 

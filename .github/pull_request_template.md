@@ -1,11 +1,15 @@
 ## Objetivo
 
-<!-- Descreva a necessidade. Use Conventional Commits no título e vincule o plano ou issue, se houver. -->
+<!-- Descreva o problema e o resultado esperado. Use Conventional Commits no título e vincule o plano ou issue, se houver. -->
 
 ## Mudanças
 
-<!-- Resuma o comportamento que mudou. Registre impacto em estado, dados pessoais ou produção e como reverter, quando se aplicar. -->
+<!-- Mostre o antes e o depois. Indique por qual teste ou arquivo começar a revisão. -->
 
 ## Validação
 
-<!-- Informe os comandos e os cenários testados, com seus resultados. Registre o que ficou pendente de verificação. -->
+<!-- Registre os comandos, os resultados e o cenário de falha testado. Para desempenho, inclua volume, ambiente, repetições e mediana antes e depois. -->
+
+## Riscos e pendências
+
+<!-- Se aplicável, descreva o efeito na próxima execução, nos dados privados, no estado v2 ou na agenda. Explique como reverter e o que falta verificar. Remova a seção se não houver riscos específicos. -->

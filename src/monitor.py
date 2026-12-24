@@ -110,7 +110,12 @@ def new_signals(state: dict, signals: list[Signal], seen: dict) -> Iterator[tupl
 
 
 def collect(state: dict) -> tuple[list[tuple[str, bool]], list[tuple[dict, Signal, Assessment, bool]]]:
-    """Collect and merge a full round before choosing one notification per event."""
+    """Consulta as fontes e consolida a rodada em memória antes da entrega.
+
+    Altera o estado recebido, inclusive o histórico de sinais já vistos. Retorna
+    os avisos de saúde (fonte, recuperada) e os eventos pendentes (evento, sinal,
+    avaliação, promoção de previsão). Quem chama decide se envia e salva a rodada.
+    """
     initialized = state.get("initialized", False)
     health_notifications = []
     seen = dict.fromkeys(state.get("seen_signal_fingerprints", []))

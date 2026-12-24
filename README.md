@@ -126,7 +126,7 @@ O [workflow](.github/workflows/monitor.yml) executa `python src/run_monitor.py` 
 
 ## Desenvolvimento
 
-O [guia de contribuição](CONTRIBUTING.md) define como escrever código, dividir commits e abrir PRs. Para acompanhar as próximas mudanças, consulte o [plano inicial de manutenção](docs/plans/2026-12-24-governanca-e-revisao-tecnica.md) e a [avaliação das ferramentas](docs/decisoes/2026-12-24-avaliacao-de-ferramentas.md).
+Comece pelo [índice de código e testes por tarefa](docs/arquitetura.md#onde-investigar-uma-mudança). O [guia de contribuição](CONTRIBUTING.md) orienta a escrita e a documentação do código, a medição de desempenho, os commits e a revisão de PRs. Codex e Claude Code compartilham as [instruções do projeto](AGENTS.md). Para acompanhar as próximas mudanças, consulte o [plano inicial de manutenção](docs/plans/2026-12-24-governanca-e-revisao-tecnica.md) e a [avaliação das ferramentas](docs/decisoes/2026-12-24-avaliacao-de-ferramentas.md).
 
 Use Python 3.12 para gerar o painel. Para executar a suíte completa, instale também o Node.js 24. O [guia de ferramentas por finalidade](docs/decisoes/2026-12-24-avaliacao-de-ferramentas.md#o-que-instalar-para-cada-finalidade) indica quais serviços são opcionais. Com o ambiente Python ativado, execute a mesma validação usada pelo GitHub Actions.
 

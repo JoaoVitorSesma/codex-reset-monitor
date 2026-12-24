@@ -72,6 +72,11 @@ export async function markWatchdogOutage(env, incident) {
   return true;
 }
 
+/**
+ * Avisa sobre a recuperação de um incidente registrado no KV.
+ * Retorna false se não houver recuperação a anunciar. Se o envio falhar,
+ * propaga o erro e mantém o marcador para a próxima tentativa.
+ */
 export async function maybeSendRecovery(
   env,
   run,
