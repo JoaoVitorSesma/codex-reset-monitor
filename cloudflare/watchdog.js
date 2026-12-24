@@ -5,13 +5,28 @@ const DEFAULT_STALE_MINUTES = 40;
 
 export async function sendDiscord(env, payload, fetchImpl = fetch) {
   if (!env.DISCORD_WEBHOOK_URL) throw new Error("Missing DISCORD_WEBHOOK_URL");
-  const response = await fetchImpl(env.DISCORD_WEBHOOK_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
+  let response;
+  try {
+    const url = new URL(env.DISCORD_WEBHOOK_URL);
+    if (url.protocol !== "https:") throw new Error();
+    url.searchParams.set("wait", "true");
+    response = await fetchImpl(url.href, {
+      method: "POST",
+      redirect: "error",
+      signal: AbortSignal.timeout(15000),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    // O erro de transporte pode conter o segredo no caminho da URL.
+    throw new Error("Discord watchdog alert failed: falha na comunicação");
+  }
   if (!response.ok) {
     throw new Error(`Discord watchdog alert failed: ${response.status}`);
+  }
+  const message = await response.json().catch(() => null);
+  if (typeof message?.id !== "string" || !/^[1-9]\d*$/.test(message.id)) {
+    throw new Error("Discord watchdog alert failed: entrega sem confirmação");
   }
 }
 
