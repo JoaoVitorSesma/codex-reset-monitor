@@ -4,10 +4,10 @@ from __future__ import annotations
 import re
 from urllib.parse import urljoin
 
-import requests
 from bs4 import BeautifulSoup
 
-from common import HEADERS, Signal, clean_text, parse_dt, sha
+from common import Signal, clean_text, parse_dt, sha
+from sources.http import get_public
 
 STATUS = "https://status.claude.com"
 CHANGELOG = "https://claude.com/changelog"
@@ -16,12 +16,6 @@ COLLECTIONS = (
     "/en/collections/9811145-account-management",
     "/en/collections/18031876-usage-and-limits",
 )
-
-
-def _get(url: str) -> requests.Response:
-    response = requests.get(url, headers=HEADERS, timeout=12)
-    response.raise_for_status()
-    return response
 
 
 def parse_incidents(data: dict) -> list[Signal]:
@@ -49,7 +43,7 @@ def parse_incidents(data: dict) -> list[Signal]:
 
 
 def fetch_incidents() -> list[Signal]:
-    return parse_incidents(_get(f"{STATUS}/api/v2/incidents.json").json())
+    return parse_incidents(get_public(STATUS, "/api/v2/incidents.json", timeout=12).json())
 
 
 def parse_changelog(page: str) -> list[Signal]:
@@ -73,7 +67,7 @@ def parse_changelog(page: str) -> list[Signal]:
 
 
 def fetch_changelog() -> list[Signal]:
-    return parse_changelog(_get(CHANGELOG).text)
+    return parse_changelog(get_public(CHANGELOG, timeout=12).text)
 
 
 def offer_links(page: str) -> list[str]:
@@ -110,7 +104,7 @@ def parse_offer(page: str, url: str) -> Signal:
 
 
 def fetch_offers() -> list[Signal]:
-    links = {url for path in COLLECTIONS for url in offer_links(_get(HELP + path).text)}
+    links = {url for path in COLLECTIONS for url in offer_links(get_public(HELP, path, timeout=12).text)}
     # The collections also list old offers. Prefer newer article IDs within the request budget.
     newest = sorted(links, key=lambda url: int(url.rsplit("/", 1)[1].split("-")[0]), reverse=True)
-    return [parse_offer(_get(url).text, url) for url in newest[:6]]
+    return [parse_offer(get_public(HELP, url, timeout=12).text, url) for url in newest[:6]]

@@ -14,6 +14,7 @@ from events import merge_signal_into_event
 from notifications import discord_event_payload, discord_health_payload, discord_reminder_payload, discord_test_payload
 from sources.claude import fetch_changelog, fetch_incidents, fetch_offers
 from sources.codex import fetch_codexreset, fetch_community, fetch_help, fetch_willcodexresets
+from sources.http import source_error
 from state_store import load_state, save_state
 
 
@@ -129,8 +130,9 @@ def collect(state: dict) -> tuple[list[tuple[str, bool]], list[tuple[dict, Signa
         try:
             signals = fetcher()
         except Exception as exc:
-            alert, _ = record_source_health(state, name, False, str(exc))
-            print(f"{name} indisponível: {exc}", file=sys.stderr)
+            reason = source_error(exc)
+            alert, _ = record_source_health(state, name, False, reason)
+            print(f"{name} indisponível: {reason}", file=sys.stderr)
             if alert:
                 health_notifications.append((name, False))
             continue

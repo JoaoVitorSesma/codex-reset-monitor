@@ -8,7 +8,8 @@ from time import monotonic
 import requests
 from bs4 import BeautifulSoup
 
-from common import HEADERS, Signal, clean_text, is_recent, parse_dt, sha, utc_now
+from common import Signal, clean_text, is_recent, parse_dt, sha, utc_now
+from sources.http import get_public
 
 HELP_URL = "https://help.openai.com/en/articles/20001498-how-banked-codex-resets-work"
 COMMUNITY_BASE = "https://community.openai.com"
@@ -26,8 +27,7 @@ COMMUNITY_QUERIES = [
 
 
 def fetch_help() -> list[Signal]:
-    response = requests.get(HELP_URL, headers=HEADERS, timeout=30)
-    response.raise_for_status()
+    response = get_public(HELP_URL, timeout=30)
     text = clean_text(response.text)
     sentences = re.split(r"(?<=[.!?])\s+", text)
     relevant = [
@@ -55,7 +55,6 @@ def fetch_help() -> list[Signal]:
 def fetch_community() -> list[Signal]:
     collected: dict[str, Signal] = {}
     successes = 0
-    errors: list[str] = []
     # Keep room for the other sources and delivery in the five-minute workflow.
     # Discourse search results include a blurb we can use if enrichment is slow.
     detail_deadline = monotonic() + 75
@@ -63,17 +62,10 @@ def fetch_community() -> list[Signal]:
 
     for query in COMMUNITY_QUERIES:
         try:
-            response = requests.get(
-                f"{COMMUNITY_BASE}/search.json",
-                params={"q": query},
-                headers=HEADERS,
-                timeout=10,
-            )
-            response.raise_for_status()
+            response = get_public(COMMUNITY_BASE, "/search.json", params={"q": query}, timeout=10)
             data = response.json()
             successes += 1
-        except Exception as exc:
-            errors.append(f"{query!r}: {exc}")
+        except (requests.RequestException, ValueError):
             continue
 
         topics = {str(t.get("id")): t for t in data.get("topics", [])}
@@ -83,10 +75,13 @@ def fetch_community() -> list[Signal]:
                 continue
 
             post_id = str(post.get("id"))
-            if post_id in seen_posts:
+            topic_id = str(post.get("topic_id"))
+            post_number = str(post.get("post_number", 1))
+            if post_id in seen_posts or not all(
+                re.fullmatch(r"[0-9]+", value) for value in (post_id, topic_id, post_number)
+            ):
                 continue
             seen_posts.add(post_id)
-            topic_id = str(post.get("topic_id"))
             username = post.get("username", "")
             topic = topics.get(topic_id, {})
             title = topic.get("title") or f"OpenAI Developer Community post {post_id}"
@@ -95,17 +90,11 @@ def fetch_community() -> list[Signal]:
 
             if monotonic() < detail_deadline:
                 try:
-                    full_response = requests.get(
-                        f"{COMMUNITY_BASE}/posts/{post_id}.json",
-                        headers=HEADERS,
-                        timeout=6,
-                    )
-                    if full_response.ok:
-                        full = full_response.json()
-                        raw = full.get("cooked", raw)
-                        text = clean_text(raw)
-                        username = full.get("username", username)
-                except requests.RequestException:
+                    full = get_public(COMMUNITY_BASE, f"/posts/{post_id}.json", timeout=6).json()
+                    raw = full.get("cooked", raw)
+                    text = clean_text(raw)
+                    username = full.get("username", username)
+                except (requests.RequestException, ValueError):
                     pass
 
             combined = f"{title} {text}".lower()
@@ -121,12 +110,12 @@ def fetch_community() -> list[Signal]:
                 raw=raw,
                 username=username,
                 created_at=created_at,
-                url=f"{COMMUNITY_BASE}/t/{topic_id}/{post.get('post_number', 1)}",
+                url=f"{COMMUNITY_BASE}/t/{topic_id}/{post_number}",
             )
             collected[post_id] = signal
 
     if successes == 0:
-        raise RuntimeError("all Community queries failed: " + " | ".join(errors))
+        raise requests.RequestException("Todas as consultas à comunidade falharam")
     return list(collected.values())
 
 
@@ -249,12 +238,10 @@ def parse_tracker_tibo(text: str) -> list[Signal]:
 
 
 def fetch_codexreset() -> list[Signal]:
-    history_response = requests.get(CODEXRESET_HISTORY_URL, headers=HEADERS, timeout=30)
-    history_response.raise_for_status()
+    history_response = get_public(CODEXRESET_HISTORY_URL, timeout=30)
     history_text = BeautifulSoup(history_response.text, "html.parser").get_text(" ", strip=True)
 
-    home_response = requests.get(CODEXRESET_URL, headers=HEADERS, timeout=30)
-    home_response.raise_for_status()
+    home_response = get_public(CODEXRESET_URL, timeout=30)
     home_text = BeautifulSoup(home_response.text, "html.parser").get_text(" ", strip=True)
 
     signals = parse_tracker_history(history_text)
@@ -313,8 +300,7 @@ def parse_willcodexresets(text: str) -> list[Signal]:
 
 
 def fetch_willcodexresets() -> list[Signal]:
-    response = requests.get(WILL_CODEX_RESETS_URL, headers=HEADERS, timeout=30)
-    response.raise_for_status()
+    response = get_public(WILL_CODEX_RESETS_URL, timeout=30)
     text = BeautifulSoup(response.text, "html.parser").get_text(" ", strip=True)
     signals = parse_willcodexresets(text)
     if not signals:
