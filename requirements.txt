@@ -1,5 +1,5 @@
 requests==2.34.2
 beautifulsoup4==4.13.5
 python-dateutil==2.9.0.post0
-pytest==8.4.2
+pytest==9.2.0
 tzdata==2026.6; sys_platform == "win32"
