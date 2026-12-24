@@ -37,8 +37,12 @@ jobs:
 
           secret_pattern='https://(discord\.com|discordapp\.com)/api/webhooks/[0-9]+/[A-Za-z0-9._-]{20,}|github_pat_[A-Za-z0-9_]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{20,}|AIza[0-9A-Za-z_-]{35}'
 
-          if git grep -nI -E "$secret_pattern" -- .; then
+          # A saída com a linha correspondente pode expor o próprio segredo no log.
+          if git grep -qI -E "$secret_pattern" -- .; then
             echo "::error::Possible committed credential detected. Remove it and rotate the credential before merging."
+            exit 1
+          elif [[ $? -ne 1 ]]; then
+            echo "::error::Could not check the repository for committed credentials."
             exit 1
           fi
 
