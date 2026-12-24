@@ -8,6 +8,7 @@ import {
   maybeAlertStaleRun,
   maybeSendRecovery,
   runScheduledCycle,
+  sendDiscord,
 } from "./watchdog.js";
 
 function jsonResponse(body, init = {}) {
@@ -28,6 +29,61 @@ function makeEnv(overrides = {}) {
     ...overrides,
   };
 }
+
+test("pede confirmação sem perder os parâmetros do webhook", async () => {
+  const env = makeEnv({ DISCORD_WEBHOOK_URL: "https://discord.example/test?thread_id=123&wait=false" });
+  let request;
+  await sendDiscord(env, controlledWatchdogTestPayload(), async (url, options) => {
+    request = { url: new URL(url), options };
+    return jsonResponse({ id: "1234" });
+  });
+  assert.deepEqual(request.url.searchParams.getAll("wait"), ["true"]);
+  assert.equal(request.url.searchParams.get("thread_id"), "123");
+  assert.equal(request.options.redirect, "error");
+  assert.ok(request.options.signal instanceof AbortSignal);
+  assert.deepEqual(JSON.parse(request.options.body).allowed_mentions, { parse: [] });
+});
+
+test("resposta sem confirmação não consome deduplicação nem fecha o incidente", async () => {
+  const key = "watchdog:outage-open";
+  const store = new Map([[key, "{}"]]);
+  const env = makeEnv({
+    WATCHDOG_KV: {
+      get: k => store.get(k),
+      put: (k, v) => store.set(k, v),
+      delete: k => store.delete(k),
+    },
+  });
+  const failed = { id: 1, status: "completed", conclusion: "failure" };
+  const healthy = { ...failed, conclusion: "success" };
+  for (const fetchImpl of [
+    async () => new Response(null, { status: 204 }),
+    async () => new Response("not json"),
+    async () => jsonResponse({}),
+    async () => jsonResponse({ id: " " }),
+    async () => { throw new Error(env.DISCORD_WEBHOOK_URL); },
+  ]) {
+    await assert.rejects(maybeAlertFailedRun(env, failed, { fetchImpl }), /Discord watchdog/);
+    await assert.rejects(maybeSendRecovery(env, healthy, { fetchImpl }), /Discord watchdog/);
+    assert.deepEqual([...store], [[key, "{}"]]);
+  }
+  const fetchImpl = async () => jsonResponse({ id: "1234" });
+  assert.equal(await maybeAlertFailedRun(env, failed, { fetchImpl }), true);
+  assert.equal(await maybeAlertFailedRun(env, failed, { fetchImpl }), false);
+  assert.equal(await maybeSendRecovery(env, healthy, { fetchImpl }), true);
+  assert.equal(store.has(key), false);
+});
+
+test("o endpoint de teste omite a URL do webhook em falhas de rede", async (t) => {
+  const env = makeEnv({ WATCHDOG_TEST_TOKEN: "test" });
+  t.mock.method(globalThis, "fetch", async () => { throw new Error(env.DISCORD_WEBHOOK_URL); });
+  const result = await worker.fetch(new Request("https://worker.example/watchdog-test", {
+    method: "POST",
+    headers: { Authorization: "Bearer test" },
+  }), env);
+  assert.equal(result.status, 500);
+  assert.doesNotMatch(await result.text(), /discord\.example/);
+});
 
 test("consulta e dispara o workflow configurado para a instalação", async () => {
   const env = makeEnv({
@@ -63,9 +119,9 @@ test("one outage notification when both lookup and dispatch fail across multiple
   });
   const messages = [];
   const fetchImpl = async (url, options) => {
-    if (url === env.DISCORD_WEBHOOK_URL) {
+    if (url === `${env.DISCORD_WEBHOOK_URL}?wait=true`) {
       messages.push(JSON.parse(options.body));
-      return new Response(null, { status: 204 });
+      return jsonResponse({ id: "123456789" });
     }
     return new Response("unavailable", { status: 503 });
   };
@@ -84,7 +140,7 @@ test("unavailable Discord does not block dispatch or generate a false GitHub ale
       calls.push("dispatch");
       return new Response(null, { status: 204 });
     }
-    if (url === env.DISCORD_WEBHOOK_URL) {
+    if (url === `${env.DISCORD_WEBHOOK_URL}?wait=true`) {
       calls.push(JSON.parse(options.body).content);
       return new Response("unavailable", { status: 503 });
     }
@@ -113,7 +169,7 @@ test("fresh run dispatches GitHub without Discord watchdog alert", async () => {
       return new Response(null, { status: 204 });
     }
     if (String(url).startsWith("https://discord.example/")) {
-      return new Response(null, { status: 204 });
+      return jsonResponse({ id: "123456789" });
     }
     throw new Error(`unexpected URL: ${url}`);
   };
@@ -143,7 +199,7 @@ test("stale run alerts Discord and still dispatches GitHub", async () => {
       return new Response(null, { status: 204 });
     }
     if (String(url).startsWith("https://discord.example/")) {
-      return new Response(null, { status: 204 });
+      return jsonResponse({ id: "123456789" });
     }
     throw new Error(`unexpected URL: ${url}`);
   };
@@ -167,7 +223,7 @@ test("GitHub lookup failure alerts Discord and still attempts dispatch", async (
       return new Response(null, { status: 204 });
     }
     if (String(url).startsWith("https://discord.example/")) {
-      return new Response(null, { status: 204 });
+      return jsonResponse({ id: "123456789" });
     }
     throw new Error(`unexpected URL: ${url}`);
   };
@@ -198,7 +254,7 @@ test("dispatch failure alerts Discord when lookup was healthy", async () => {
       return new Response("forbidden", { status: 403 });
     }
     if (String(url).startsWith("https://discord.example/")) {
-      return new Response(null, { status: 204 });
+      return jsonResponse({ id: "123456789" });
     }
     throw new Error(`unexpected URL: ${url}`);
   };
@@ -227,7 +283,7 @@ test("watchdog-test endpoint requires token and sends direct Discord test", asyn
   globalThis.fetch = async (url, options = {}) => {
     calls.push({ url: String(url), method: options.method || "GET", body: options.body });
     if (String(url).startsWith("https://discord.example/")) {
-      return new Response(null, { status: 204 });
+      return jsonResponse({ id: "123456789" });
     }
     throw new Error(`unexpected URL: ${url}`);
   };
@@ -297,7 +353,7 @@ test("controlled failover mode skips Cloudflare dispatch without sending a false
       });
     }
     if (String(url).startsWith("https://discord.example/")) {
-      return new Response(null, { status: 204 });
+      return jsonResponse({ id: "123456789" });
     }
     throw new Error(`unexpected URL: ${url}`);
   };
@@ -334,7 +390,7 @@ test("failed completed run alerts Discord and still dispatches next monitor", as
       return new Response(null, { status: 204 });
     }
     if (String(url).startsWith("https://discord.example/")) {
-      return new Response(null, { status: 204 });
+      return jsonResponse({ id: "123456789" });
     }
     throw new Error(`unexpected URL: ${url}`);
   };
@@ -380,7 +436,7 @@ test("failed-run alert is deduplicated by KV", async () => {
   const calls = [];
   const fetchImpl = async (url, options = {}) => {
     calls.push({ url: String(url), body: options.body });
-    return new Response(null, { status: 204 });
+    return jsonResponse({ id: "123456789" });
   };
   const env = makeEnv({ WATCHDOG_KV: kv });
   const run = {
@@ -416,7 +472,7 @@ test("failed stale run emits failure alert instead of duplicate stale alert", as
       return new Response(null, { status: 204 });
     }
     if (String(url).startsWith("https://discord.example/")) {
-      return new Response(null, { status: 204 });
+      return jsonResponse({ id: "123456789" });
     }
     throw new Error(`unexpected URL: ${url}`);
   };
@@ -455,7 +511,7 @@ test("failed-run KV marker is written only after Discord confirms delivery", asy
   const fetchImpl = async (url) => {
     assert.ok(String(url).startsWith("https://discord.example/"));
     events.push("discord");
-    return new Response(null, { status: 204 });
+    return jsonResponse({ id: "123456789" });
   };
 
   assert.equal(await maybeAlertFailedRun(env, run, { fetchImpl }), true);
@@ -500,7 +556,7 @@ test("failed-run Discord failure does not consume KV deduplication", async () =>
 
   assert.equal(
     await maybeAlertFailedRun(env, run, {
-      fetchImpl: async () => new Response(null, { status: 204 }),
+      fetchImpl: async () => jsonResponse({ id: "123456789" }),
     }),
     true,
   );
@@ -532,7 +588,7 @@ test("stale-run KV marker is written only after Discord confirms delivery", asyn
   const fetchImpl = async (url) => {
     assert.ok(String(url).startsWith("https://discord.example/"));
     events.push("discord");
-    return new Response(null, { status: 204 });
+    return jsonResponse({ id: "123456789" });
   };
 
   assert.equal(
@@ -591,7 +647,7 @@ test("stale-run Discord failure does not consume KV deduplication", async () => 
   assert.equal(
     await maybeAlertStaleRun(env, run, {
       ...options,
-      fetchImpl: async () => new Response(null, { status: 204 }),
+      fetchImpl: async () => jsonResponse({ id: "123456789" }),
     }),
     true,
   );
@@ -625,7 +681,7 @@ test("healthy cycles do not send recovery unless an earlier watchdog error was r
       return new Response(null, { status: 204 });
     }
     if (String(url).startsWith("https://discord.example/")) {
-      return new Response(null, { status: 204 });
+      return jsonResponse({ id: "123456789" });
     }
     throw new Error(`unexpected URL: ${url}`);
   };
@@ -679,7 +735,7 @@ test("watchdog sends one recovery message after a failed run returns to normal",
       return new Response(null, { status: 204 });
     }
     if (String(url).startsWith("https://discord.example/")) {
-      return new Response(null, { status: 204 });
+      return jsonResponse({ id: "123456789" });
     }
     throw new Error(`unexpected URL: ${url}`);
   };
@@ -739,7 +795,7 @@ test("watchdog does not claim recovery while the same failure is still active", 
       return new Response(null, { status: 204 });
     }
     if (String(url).startsWith("https://discord.example/")) {
-      return new Response(null, { status: 204 });
+      return jsonResponse({ id: "123456789" });
     }
     throw new Error(`unexpected URL: ${url}`);
   };
@@ -790,7 +846,7 @@ test("failed recovery delivery keeps the outage marker for a later retry", async
 
   assert.equal(
     await maybeSendRecovery(env, run, {
-      fetchImpl: async () => new Response(null, { status: 204 }),
+      fetchImpl: async () => jsonResponse({ id: "123456789" }),
     }),
     true,
   );

@@ -30,7 +30,8 @@ O Worker avisa sobre atrasos, execuções com falha e erros ao consultar ou acio
 
 - Com `WATCHDOG_KV`, o aviso de atraso ou falha de uma execução é deduplicado por seis horas. Falhas consecutivas do mesmo tipo ao consultar ou iniciar a coleta compartilham um aviso enquanto a ocorrência estiver aberta.
 - Sem o vínculo KV, o aviso de atraso sai apenas na primeira janela de 15 minutos. Outros avisos de falha podem se repetir.
-- O Worker grava o marcador após a confirmação do Discord. Se o GitHub concluir uma rodada com sucesso e aceitar o próximo disparo, o Worker envia **📡 Monitor · Agendamento restabelecido** e limpa o marcador após a confirmação dessa entrega.
+- O Worker solicita `wait=true` e exige o ID da mensagem do Discord antes de gravar o marcador no KV. Se o GitHub concluir uma rodada com sucesso e aceitar o próximo disparo, o Worker envia **📡 Monitor · Agendamento restabelecido** e limpa o marcador após a confirmação dessa entrega.
+- Uma resposta vazia, inválida ou sem ID deixa a entrega sem confirmação. O aviso permanece elegível para nova tentativa enquanto a condição persistir. Se a mensagem chegou e a resposta se perdeu, o aviso pode se repetir. A publicação do Worker é separada do merge do código.
 
 ## Testes
 
