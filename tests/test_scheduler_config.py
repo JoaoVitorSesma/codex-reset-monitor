@@ -5,6 +5,19 @@ WORKFLOW = (ROOT / ".github" / "workflows" / "monitor.yml").read_text(encoding="
 WRANGLER = (ROOT / "cloudflare" / "wrangler.toml").read_text(encoding="utf-8")
 
 
+def test_only_the_main_monitor_job_can_publish_state():
+    defaults, jobs = WORKFLOW.split("\njobs:")
+    gate, monitor = jobs.split("\n  monitor:")
+    assert "permissions: {}" in defaults
+    assert "permissions:\n      actions: read" in gate
+    assert "contents:" not in gate and "write" not in gate
+    assert "permissions:\n      contents: write" in monitor
+    assert "actions: read" not in monitor
+    assert "if: github.ref == 'refs/heads/main' && needs.gate.outputs.should_run == 'true'" in monitor
+    assert "git push origin HEAD:main" in monitor
+    assert 'GITHUB_REF = "main"' in WRANGLER
+
+
 def test_primary_and_fallback_crons_are_staggered():
     assert 'crons = ["7,22,37,52 * * * *"]' in WRANGLER
     assert 'cron: "12,27,42,57 * * * *"' in WORKFLOW
@@ -14,7 +27,7 @@ def test_primary_and_fallback_crons_are_staggered():
 def test_schedule_uses_recent_dispatch_gate():
     assert "actions: read" in WORKFLOW
     assert "FALLBACK_RECENT_SECONDS: \"600\"" in WORKFLOW
-    assert "event=workflow_dispatch&per_page=1" in WORKFLOW
+    assert "event=workflow_dispatch&branch=main&per_page=1" in WORKFLOW
     assert "needs: gate" in WORKFLOW
     assert "needs.gate.outputs.should_run == 'true'" in WORKFLOW
 
@@ -28,7 +41,7 @@ def test_failed_recent_dispatch_does_not_suppress_fallback():
 def test_fallback_gate_fails_open_if_github_lookup_breaks():
     assert "if ! latest=" in WORKFLOW
     assert "failing open and running the GitHub fallback" in WORKFLOW
-    assert '"repos/$REPOSITORY/actions/workflows/monitor.yml/runs?event=workflow_dispatch&per_page=1"' in WORKFLOW
+    assert '"repos/$REPOSITORY/actions/workflows/monitor.yml/runs?event=workflow_dispatch&branch=main&per_page=1"' in WORKFLOW
 
 
 def test_state_push_retries_use_increasing_backoff():
