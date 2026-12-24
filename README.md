@@ -113,7 +113,7 @@ O aplicativo de calendário controla a frequência de sincronização e pode ign
 ## Operação
 
 1. Configure `DISCORD_WEBHOOK_URL` como segredo do GitHub Actions. Mantenha tokens e webhooks fora do repositório.
-2. Em **Actions → Reset Monitor → Run workflow**, marque **Enviar uma notificação de teste ao Discord** para testar a entrega. O teste não registra eventos.
+2. Em **Actions → Reset Monitor → Run workflow**, selecione a branch `main` e marque **Enviar uma notificação de teste ao Discord** para testar a entrega. O teste não registra eventos. Em outras branches, o workflow pula a tarefa que acessa o webhook e publica o estado.
 3. Para o relógio externo, siga [o guia do Worker](cloudflare/README.md). O Worker e o monitor Python têm implantações independentes.
 
 O [workflow](.github/workflows/monitor.yml) executa `python src/run_monitor.py` e grava `state/alerts.json` em execuções normais. Depois usa `--calendar` para gerar `state/agenda.ics` a partir do estado público. O Cloudflare dispara a cada 15 minutos, nos minutos 07, 22, 37 e 52. O agendamento de reserva no GitHub roda cinco minutos depois e pula a coleta se houver um disparo saudável nos últimos dez minutos. O [heartbeat semanal](.github/workflows/heartbeat.yml) mantém a atividade do repositório.

@@ -11,9 +11,7 @@ on:
         default: false
         type: boolean
 
-permissions:
-  actions: read
-  contents: write
+permissions: {}
 
 concurrency:
   group: codex-reset-monitor
@@ -21,6 +19,8 @@ concurrency:
 
 jobs:
   gate:
+    permissions:
+      actions: read
     runs-on: ubuntu-latest
     timeout-minutes: 2
     outputs:
@@ -48,7 +48,7 @@ jobs:
 
           if ! latest="$(
             gh api \
-              "repos/$REPOSITORY/actions/workflows/monitor.yml/runs?event=workflow_dispatch&per_page=1" \
+              "repos/$REPOSITORY/actions/workflows/monitor.yml/runs?event=workflow_dispatch&branch=main&per_page=1" \
               --jq 'if (.workflow_runs | length) > 0 then .workflow_runs[0] | "\(.created_at)|\(.status)|\(.conclusion // "")" else "" end'
           )"; then
             echo "should_run=true" >> "$GITHUB_OUTPUT"
@@ -88,7 +88,9 @@ jobs:
 
   monitor:
     needs: gate
-    if: needs.gate.outputs.should_run == 'true'
+    if: github.ref == 'refs/heads/main' && needs.gate.outputs.should_run == 'true'
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
