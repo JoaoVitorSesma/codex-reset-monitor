@@ -125,7 +125,7 @@ O [workflow](.github/workflows/monitor.yml) executa `python src/run_monitor.py` 
 
 ## Desenvolvimento
 
-O [guia de contribuição](CONTRIBUTING.md) define como escrever código, dividir commits e abrir PRs. Para acompanhar as próximas mudanças, consulte o [plano inicial de manutenção](docs/plans/2026-12-24-governanca-e-revisao-tecnica.md).
+O [guia de contribuição](CONTRIBUTING.md) define como escrever código, dividir commits e abrir PRs. Para acompanhar as próximas mudanças, consulte o [plano inicial de manutenção](docs/plans/2026-12-24-governanca-e-revisao-tecnica.md) e a [avaliação das ferramentas](docs/decisoes/2026-12-24-avaliacao-de-ferramentas.md).
 
 Use Python 3.12 e Node.js 24. Com o ambiente Python ativado, execute a mesma validação usada pelo GitHub Actions.
 
