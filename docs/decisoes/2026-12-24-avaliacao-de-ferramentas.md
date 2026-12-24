@@ -4,6 +4,19 @@
 
 O monitor precisa coletar poucas fontes públicas a cada 15 minutos, avisar no Discord, preservar o histórico e gerar saídas que funcionem offline. O caminho de manutenção precisa funcionar no Windows e no Linux, sem exigir credenciais de produção para desenvolver ou testar.
 
+## O que instalar para cada finalidade
+
+| Finalidade | Necessário hoje | Opcional ou adiado |
+| --- | --- | --- |
+| Consultar um HTML já gerado ou importar a agenda | Navegador ou aplicativo compatível com iCalendar, respectivamente. | A pessoa que apenas consulta os arquivos dispensa o ambiente de desenvolvimento. |
+| Gerar histórico e painel no computador | Python 3.12 e [dependências do projeto](../../requirements.txt). Requests faz HTTP, Beautiful Soup extrai HTML, python-dateutil interpreta datas e tzdata fornece os fusos no Windows. O navegador executa o JavaScript incluído no HTML. | A linha de status do Claude Code é opcional. Os modos locais dispensam Discord, serviços de nuvem, API paga e modelo de IA. |
+| Desenvolver e testar | O mesmo ambiente, pytest e Node 24 com `node:test`. Hoje o pytest vem no arquivo de dependências e serve aos testes. | Codex Cloud, Claude Code e Ruff são opcionais. Bash é usado pelo script de preparo no Cloud e no CI. O Windows tem um atalho próprio. |
+| Operar alertas automáticos como neste repositório | GitHub Actions executa o monitor e atualiza o estado público. O webhook entrega alertas ao Discord. | Cloudflare Worker é o relógio externo e KV guarda marcadores de deduplicação. O GitHub tem agendamento de reserva. Wrangler serve para administrar e publicar o Worker. [Guia de operação](../../cloudflare/README.md) |
+| Criar site e app instalável | Proposta de reutilizar HTML, CSS e JavaScript com hospedagem HTTPS. IndexedDB para registros locais, manifesto para instalação e service worker para uso offline. | Adiar framework, servidor de contas e banco remoto. O site pode começar com importação local. [Instalação de PWA](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable) |
+| Criar widget na tela inicial | Proposta de um app pequeno na plataforma escolhida, com Android App Widget ou extensão WidgetKit no iOS. | Um resumo local permite testar o widget antes da sincronização. Avaliar Flutter e a linguagem Dart apenas se manter um app próprio para os dois sistemas trouxer vantagem mensurável. [Dart](https://dart.dev/overview) · [Android](https://developer.android.com/develop/ui/views/appwidgets/overview) · [Apple](https://developer.apple.com/documentation/widgetkit/keeping-a-widget-up-to-date) |
+
+**Dot** é o agente da OpenAI citado no plano. Não há dependência de Dart nem de Flutter no repositório. A [avaliação dos agentes e das métricas](2026-12-24-integracoes-e-metricas.md) separa o que é possível consultar hoje das integrações propostas.
+
 ## Decisões desta rodada
 
 | Área | Decisão e motivo | Quando rever |
