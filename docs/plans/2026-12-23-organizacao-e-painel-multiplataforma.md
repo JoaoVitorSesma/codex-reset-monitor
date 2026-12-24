@@ -11,6 +11,8 @@ execution: code
 
 **Primeira entrega recomendada** — Uma pessoa que usa o HTML local consegue levar suas anotações para uma instalação própria do site. Outra pessoa, ao abrir o mesmo endereço em um navegador novo, começa com o painel vazio. Essa entrega já tem utilidade antes de existir uma conta na nuvem.
 
+**Revisão de 24/12/2026** — Priorizar as [correções de segurança e entrega](2026-12-24-governanca-e-revisao-tecnica.md) antes de ampliar a coleta ou publicar o site. A [avaliação dos agentes](../decisoes/2026-12-24-integracoes-e-metricas.md) orienta o primeiro teste local com modelos. O widget pode ser validado no aparelho antes de decidir sobre sincronização.
+
 [Como usar hoje](#como-usar-hoje) · [Fluxograma](#fluxograma-proposto) · [Organização do código](#organização-do-código) · [Etapas](#etapas-de-implementação) · [Site próprio](#como-configurar-um-site-próprio) · [GIF do README](#roteiro-do-gif-para-o-readme)
 
 ## Ponto de partida
@@ -53,7 +55,7 @@ flowchart TD
     P["Anúncios públicos"] --> E
     E -->|Dados antigos| Q["Atualizar a leitura"]
     E -->|Leitura atual| F{"Resgatar agora?"}
-    E -->|Vínculo opcional| G["Widget · Saldo e hora da leitura"]
+    E -->|Importar resumo ou sincronizar| G["Widget · Saldo e hora da leitura"]
     F -->|Aguardar| H["Agendar lembrete"]
     F -->|Se elegível| I["Resgatar no produto e anotar a hora"]
     I --> J(["Registrar o novo saldo e comparar"])
@@ -79,7 +81,7 @@ A proposta conserva o comando de entrada e extrai responsabilidades conforme cad
 | --- | --- | --- |
 | Execução | `src/run_monitor.py` e `src/monitor.py` | Preservar as opções atuais. Deixar a coordenação da rodada em `monitor.py`. |
 | Anúncios | `src/sources/`, `src/common.py` e `src/classification.py` | Manter extração por produto e regras de classificação independentes de rede e tela. |
-| Estado e entrega | Extrair de `src/monitor.py` para `src/events.py`, `src/state_store.py` e `src/discord.py` | Agrupar sinais e promover previsões, ler e gravar o estado v2, entregar avisos. Manter textos e cores em `src/notifications.py`. |
+| Estado e entrega | Módulos já separados no PR nº 21 em `src/events.py`, `src/state_store.py` e `src/discord.py` | Agrupar sinais e promover previsões, ler e gravar o estado v2, entregar avisos. Manter textos e cores em `src/notifications.py`. |
 | Saídas públicas | `src/agenda.py`, `src/viewer/`, `cloudflare/` e `.github/workflows/` | Preservar histórico, calendário, agendamento e verificação de saúde. Gerar um arquivo público reduzido para o site. |
 | Dados pessoais | `src/personal/usage.py`, `src/personal/claude_status.py` e novo `src/personal/export.py` | Ler sessões somente por escolha local e exportar métricas permitidas. O coletor roda no computador da pessoa. |
 | Interface comum | Extrair de `src/personal/dashboard.js` para `web/`, com `insights.mjs`, `storage.mjs`, `forms.mjs` e `dashboard.mjs` | Reutilizar uma única implementação de cálculos, armazenamento, validação e telas. O gerador Python incorpora esses mesmos recursos ao HTML offline. |
@@ -106,8 +108,8 @@ Criar **Meu painel → Configurações**. No primeiro acesso, oferecer **Começa
 
 | Registro | Conteúdo mínimo e validação |
 | --- | --- |
-| Leitura | Produto, janela de 5 h ou 7 dias, origem, hora e percentual usado de 0 a 100. Converter saldo restante uma só vez. Renovação opcional posterior à leitura. |
-| Atividade | Dia, fuso de agregação, produto e contagens de entrada nova, cache lido e saída. Substituir agregados da mesma origem e dia ao reimportar. |
+| Leitura | Produto, franquia ou grupo compartilhado, janela, origem, hora, unidade e valor. Preservar as janelas atuais de 5 h e 7 dias. Em percentuais de 0 a 100, converter saldo restante uma só vez. Manter créditos avulsos em separado. Renovação opcional posterior à leitura. |
+| Atividade | Dia, fuso, origem, produto, modelo observado quando disponível, entrada nova, cache lido e saída. Informar tipo e quantidade de interações apenas se a fonte permitir. Ao reimportar um dia completo da mesma origem e produto, substituir juntos os grupos desse dia. |
 | Cobrança | Identificador, data, produto, moeda e valor positivo em centavos. Manter reais e dólares em totais próprios. |
 | Resgate | Identificador da oferta, produto, vencimento se conhecido e hora de uso quando registrado. Duas ofertas podem vencer na mesma hora. |
 | Preferências | Produtos visíveis, franquia compartilhada, fuso, janela favorita, limite de aviso e antecedência de lembretes. |
@@ -118,6 +120,14 @@ No painel local, **Exportar meus dados** reúne as métricas geradas pelo Python
 
 **Critério de saída** — A prévia lista inclusões, repetições e conflitos. Reimportar o mesmo arquivo produz os mesmos totais. Um conflito exige escolha entre as versões. Erro de formato ou cancelamento preserva o conjunto anterior. Testar também 0% real, leitura ausente e arquivo de versão desconhecida em `tests/test_personal.py` e `tests/import.test.mjs`.
 
+#### Primeiro teste de uso por modelo
+
+1. Com respostas fictícias do Claude Code, agrupar cada resposta uma única vez no coletor local. Preservar o total diário atual. Incluir apenas o nome público do modelo reconhecido, sem copiar mensagens ou identificadores privados. Registrar **Modelo não informado** para dados antigos ou ambíguos.
+2. Em **Atividade e gastos**, oferecer filtros por modelo e origem, contagem de dias com atividade, tokens por dia e quantidade de respostas únicas quando mensurável. Mostrar a parcela com modelo identificado. Comparar semanas apenas com cobertura equivalente. Para o Codex, exigir evidência do modelo efetivo em cada medição antes de distribuir os tokens.
+3. Reproduzir o [exemplo de dois modelos](../decisoes/2026-12-24-integracoes-e-metricas.md#como-conferir-os-números) no HTML local e depois da importação. Com 17 e 8 tokens, esperar 25 no total, inclusive ao reimportar e ao trocar um modelo por desconhecido. Assegurar que as franquias compartilhadas aparecem uma única vez.
+
+Testar a agenda com Dot, Duet e Muse em separado. Para cada um, verificar a visibilidade de um evento público fictício, mudança de horário e duplicação de avisos. Não condicionar o painel local ao acesso a essas contas.
+
 ### 3. Entregar o dashboard interativo como site
 
 Depende das etapas 1 e 2. Gerar em `build/site/` uma interface responsiva com dados públicos e um perfil vazio. Incluir os fluxos abaixo e preservar o HTML local para quem trabalha offline.
@@ -125,7 +135,7 @@ Depende das etapas 1 e 2. Gerar em `build/site/` uma interface responsiva com da
 Criar um modo `--site` em `src/run_monitor.py` que monte a pasta publicável do zero a partir de uma lista de arquivos permitidos. Gerar o resumo público com `public_row` e `public_dates`. A cada alteração de eventos, atualizar o JSON e a agenda da instalação. Em caso de falha, conservar a última cópia válida e exibir a data da coleta. A geração do site deve funcionar em um ambiente sem sessões pessoais ou webhook.
 
 - **Visão geral** com saldo por produto e janela, valor anterior, origem, hora da leitura e próximo prazo. Se as franquias forem compartilhadas, exibir uma única medida conjunta.
-- **Detalhes** com filtros de hoje, 7 e 30 dias, gráfico diário navegável por teclado, valores em texto, gastos por moeda e comparação antes e depois.
+- **Detalhes** com os filtros por modelo e origem do painel local, períodos de hoje, 7 e 30 dias, gráfico diário navegável por teclado, valores em texto, gastos por moeda e comparação antes e depois.
 - **Agenda** com filtros por produto e evento, fonte, prazo pessoal e ação para baixar o calendário. Distinguir previsão, confirmação, resgate, promoção e renovação por rótulo, ícone e cor.
 - **Quando resgatar** com o motivo da sugestão. Usar 85% como valor inicial ajustável. Considerar a renovação próxima e a validade do benefício. Uma leitura vencida pede atualização. Uma janela sem dados mostra **Registrar percentual**.
 
@@ -137,24 +147,13 @@ Após a etapa 3, adicionar manifesto, ícones e suporte offline em `web/manifest
 
 Guardar no cache da aplicação apenas a interface e recursos públicos. Em modo offline, mostrar o último horário conhecido e permitir registrar uso localmente. Se o app abrir em um espaço de armazenamento novo, oferecer a importação da etapa 2.
 
+Atualizar os anúncios ao abrir a tela e por uma ação **Atualizar anúncios**. Indicar o horário da coleta pública e o da última leitura pessoal separadamente. O agendamento público de 15 minutos não atualiza as sessões do computador. Para incorporar atividade nova, exportar e importar novamente os dados da etapa 2. A [sincronização periódica no navegador](https://developer.mozilla.org/en-US/docs/Web/API/PeriodicSyncManager) tem suporte limitado.
+
 **Critério de saída** — Instalar, reabrir sem rede, registrar uma leitura, voltar à rede e atualizar a versão preservando os registros. Conferir funcionamento pelo navegador onde a instalação estiver indisponível. Usar `tests/e2e/offline.spec.mjs` e um aparelho real.
 
-### 5. Sincronizar um resumo privado entre dispositivos
+### 5. Criar o widget para a tela inicial
 
-Depois da etapa 3, permitir **Vincular dispositivo** por escolha da pessoa. Esta etapa pode ocorrer em paralelo à instalação do app. A primeira versão sincroniza somente o resumo necessário ao widget. Históricos completos e gastos ficam no dispositivo de origem.
-
-1. A pessoa autentica o perfil no serviço privado e escolhe quais produtos compartilhar. O celular confirma o vínculo com um código de uso único e validade curta.
-2. Ao salvar ou importar uma leitura, enviar ao serviço privado a identificação da franquia, janela, percentual, hora da leitura, renovação e prazo selecionado. O serviço identifica o proprietário pela sessão autenticada. A interface indica a última sincronização bem-sucedida.
-3. Manter a leitura mais recente por perfil, franquia e janela. Reenvios do mesmo registro são idempotentes. Rejeitar substituição por leitura antiga. Empates divergentes pedem revisão no painel.
-4. Permitir revogar o vínculo e apagar o resumo remoto. O aparelho deve limpar sua cópia ao receber a revogação. Enquanto estiver desconectado, aplicar a validade local à última leitura.
-
-O site, o app e o widget vinculados leem o mesmo resumo. Uma nova leitura no formulário pode substituir o valor remoto quando for mais recente. Se o computador estiver desligado, exibir a hora real da última medição. Uma sincronização bem-sucedida, por si só, não renova a validade do saldo.
-
-**Critério de saída** — Simular dois usuários, tentativa de acesso cruzado, repetição, envio fora de ordem, perda de rede e revogação. Ao retomar a conexão, o aparelho recebe a versão válida. Cobrir em `sync/tests/summary.test.mjs` e `tests/e2e/link-device.spec.mjs`. Escolher hospedagem e autenticação antes desta etapa, conforme custo e suporte à exclusão dos dados.
-
-### 6. Criar o widget para a tela inicial
-
-Usar o resumo da etapa 5 em um app nativo pequeno, com o painel web para as ações detalhadas. Escolher primeiro o sistema do aparelho de teste. Em Android, preparar um App Widget. Em iOS, usar WidgetKit. Validar o primeiro sistema antes de iniciar o segundo. [Widgets Android](https://developer.android.com/develop/ui/views/appwidgets/overview) · [WidgetKit](https://developer.apple.com/documentation/widgetkit/timeline)
+Escolher o sistema do aparelho de teste. Em Android, preparar um App Widget. Em iOS, usar uma extensão WidgetKit. Primeiro testar com dados fictícios. Depois, no app nativo, importar um resumo exportado pelo painel com produto, franquia, janela, valor, unidade, hora da leitura, renovação e prazo escolhido. Compartilhar esse resumo localmente com o widget. A instalação da PWA, por si só, não estabelece essa troca. [Widgets Android](https://developer.android.com/develop/ui/views/appwidgets/overview) · [WidgetKit](https://developer.apple.com/documentation/widgetkit/keeping-a-widget-up-to-date)
 
 **Exemplo do tamanho compacto**, com dados fictícios da segunda leitura de Ana.
 
@@ -167,7 +166,22 @@ Leitura das 14h15
 
 A pessoa adiciona o widget pela tela inicial, escolhe produto e janela e decide se deseja exibir o percentual. Um toque abre o detalhe correspondente. A versão maior pode mostrar o limite semanal e o prazo de resgate. Se a renovação passar sem nova leitura, mostrar **Atualize o saldo**. O sistema operacional define a oportunidade de atualização. O calendário e o Discord continuam responsáveis pelos lembretes de prazo.
 
-**Critério de saída** — Em aparelho real, testar primeiro uso sem dados, tamanho pequeno e grande, toque, mudança de janela, modo privado, vínculo revogado e leitura vencida. Registrar os cenários em `docs/testes/widget.md` e automatizar o resumo na suíte da plataforma escolhida.
+O [agendamento periódico padrão do Android](https://developer.android.com/develop/ui/views/appwidgets/advanced) tem intervalo mínimo de 30 minutos. O [WidgetKit](https://developer.apple.com/documentation/widgetkit/keeping-a-widget-up-to-date) distribui as atualizações conforme o uso. Evitar prometer um horário fixo.
+
+**Critério de saída** — Em aparelho real, testar primeiro uso sem dados, tamanho pequeno e grande, toque, mudança de janela, modo privado, remoção do resumo e leitura vencida. Conferir a atualização após nova importação e o comportamento sem rede. Registrar os cenários em `docs/testes/widget.md` e automatizar o resumo na suíte da plataforma escolhida.
+
+### 6. Sincronizar um resumo privado entre dispositivos, se necessário
+
+Se a atualização manual se mostrar insuficiente, permitir **Vincular dispositivo** por escolha da pessoa. A primeira versão sincroniza somente o resumo necessário ao widget. Históricos completos e gastos ficam no dispositivo de origem.
+
+1. A pessoa autentica o perfil no serviço privado e escolhe quais produtos compartilhar. O celular confirma o vínculo com um código de uso único e validade curta.
+2. Ao salvar ou importar uma leitura, enviar ao serviço privado somente os campos do resumo da etapa 5. O serviço identifica o proprietário pela sessão autenticada. A interface indica a última sincronização bem-sucedida.
+3. Manter a leitura mais recente por perfil, franquia e janela. Reenvios do mesmo registro são idempotentes. Rejeitar substituição por leitura antiga. Empates divergentes pedem revisão no painel.
+4. Permitir revogar o vínculo e apagar o resumo remoto. O aparelho deve limpar sua cópia ao receber a revogação. Enquanto estiver desconectado, aplicar a validade local à última leitura.
+
+O site, o app e o widget vinculados leem o mesmo resumo. Uma nova leitura no formulário pode substituir o valor remoto quando for mais recente. Se o computador estiver desligado, exibir a hora real da última medição. Uma sincronização bem-sucedida, por si só, não renova a validade do saldo.
+
+**Critério de saída** — Simular dois usuários, tentativa de acesso cruzado, repetição, envio fora de ordem, perda de rede e revogação. Ao retomar a conexão, o aparelho recebe a versão válida. Cobrir em `sync/tests/summary.test.mjs` e `tests/e2e/link-device.spec.mjs`. Escolher hospedagem e autenticação antes desta etapa, conforme custo e suporte à exclusão dos dados.
 
 ## Como configurar um site próprio
 
@@ -179,7 +193,7 @@ Este é o roteiro de instalação a entregar com a etapa 3. Os comandos de publi
 | Responsável pela publicação | Com o ambiente Python ativado, o comando proposto é `python src/run_monitor.py --site`. Publicar **somente `build/site/`** em um domínio HTTPS. Verificar em navegador novo que o site mostra anúncios públicos e um perfil vazio. |
 | Pessoa que vai usar | Abrir o endereço, escolher **Começar vazio** ou **Importar meus dados**, selecionar os serviços, indicar se há franquia compartilhada e ajustar as preferências. |
 | Quem já usa o HTML local | Exportar no navegador e caminho originais, abrir o novo site, selecionar o JSON privado, conferir a prévia e confirmar. Comparar a última leitura e os totais antes de descartar a cópia anterior. |
-| Quem quer usar no celular | Acessar o endereço no telefone. Instalar o app quando disponível. Para o widget, vincular o aparelho, selecionar o produto e conferir a hora do resumo recebido. |
+| Quem quer usar no celular | Acessar o endereço no telefone. Instalar o app quando disponível. Para o widget, importar o resumo no app nativo ou vincular o aparelho, selecionar o produto e conferir a hora da leitura. |
 
 **Exemplo de personalização** — Ana chama a instalação de “Meu consumo”, escolhe Claude e ChatGPT, define Brasília como fuso e pede aviso aos 80%. Com 82% usados, a orientação de uso alto já aparece no perfil dela. Outra pessoa mantém os 85% iniciais. O site deve aplicar o limite escolhido ao indicador, ao texto e à recomendação.
 
@@ -208,7 +222,8 @@ Preparar a primeira animação quando o fluxo web da etapa 3 estiver estável. I
 
 - **Primeira entrega pública, etapas 1 a 3.** A pessoa consegue configurar o próprio site, trazer anotações e entender saldo e prazos. Incluir o guia, o GIF inicial e a alternativa estática. Em caso de falha na migração, usar o arquivo original e a cópia de segurança.
 - **Segunda entrega, etapa 4.** A pessoa consegue instalar o app e consultar o painel offline. A versão no navegador permanece disponível.
-- **Terceira entrega, etapas 5 e 6.** O celular autorizado recebe o resumo e mostra sua validade. Validar custo e privacidade do serviço e escolher Android ou iOS antes do primeiro teste em aparelho. A integração direta com Dot ou Dart continua como opção futura para a agenda.
+- **Terceira entrega, etapa 5.** O widget exibe o resumo local e sua validade em um aparelho real. Escolher Android ou iOS antes de implementar o primeiro protótipo.
+- **Sincronização opcional, etapa 6.** Validar custo, isolamento entre perfis, revogação e exclusão antes de disponibilizar a atualização entre dispositivos.
 
 A cada alteração de código, executar as verificações do [guia de manutenção](../../AGENTS.md#validação). Incluir as novas suítes na automação à medida que forem criadas. Usar relógio fixo, dados simulados e diretórios temporários. Conferir o pacote publicado em busca de dados pessoais e garantir que os fluxos de demonstração não enviem avisos reais.
 

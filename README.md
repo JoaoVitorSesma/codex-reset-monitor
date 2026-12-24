@@ -5,12 +5,13 @@ Monitor de anúncios públicos sobre resets extraordinários, promoções e alte
 | Se você quer… | Comece aqui |
 | --- | --- |
 | Ver percentuais de uso, saldo e próximos prazos | [Meu uso](#meu-uso) |
+| Saber quais agentes e modelos podem informar o consumo | [Agentes e métricas por modelo](#agentes-e-métricas-por-modelo) |
 | Consultar anúncios públicos de Codex e Claude | [Abrir o histórico](#abrir-o-histórico) |
 | Importar os prazos para o celular | [Calendário e lembretes](#calendário-e-lembretes) |
 | Configurar ou operar o monitor | [Operação](#operação) |
 | Localizar código ou preparar uma contribuição | [Arquitetura](docs/arquitetura.md) e [guia de contribuição](CONTRIBUTING.md) |
 | Fazer alterações pelo Codex Cloud ou Claude Code | [Desenvolvimento](#desenvolvimento) |
-| Entender a evolução para site, app e widget | [Plano de organização e fluxograma de uso](docs/plans/2026-12-23-organizacao-e-painel-multiplataforma.md) |
+| Entender a evolução para site, app e widget | [O que está planejado](#site-app-e-widget) |
 
 ## Como ler um aviso
 
@@ -127,7 +128,7 @@ O [workflow](.github/workflows/monitor.yml) executa `python src/run_monitor.py` 
 
 O [guia de contribuição](CONTRIBUTING.md) define como escrever código, dividir commits e abrir PRs. Para acompanhar as próximas mudanças, consulte o [plano inicial de manutenção](docs/plans/2026-12-24-governanca-e-revisao-tecnica.md) e a [avaliação das ferramentas](docs/decisoes/2026-12-24-avaliacao-de-ferramentas.md).
 
-Use Python 3.12 e Node.js 24. Com o ambiente Python ativado, execute a mesma validação usada pelo GitHub Actions.
+Use Python 3.12 para gerar o painel. Para executar a suíte completa, instale também o Node.js 24. O [guia de ferramentas por finalidade](docs/decisoes/2026-12-24-avaliacao-de-ferramentas.md#o-que-instalar-para-cada-finalidade) indica quais serviços são opcionais. Com o ambiente Python ativado, execute a mesma validação usada pelo GitHub Actions.
 
 ```sh
 python scripts/check.py
@@ -149,10 +150,16 @@ O preparo precisa de acesso ao índice de pacotes Python. Depois, os testes e a 
 
 Abra o Claude Code na raiz do projeto com `claude`. O [CLAUDE.md](CLAUDE.md) importa o [AGENTS.md](AGENTS.md), que reúne o mapa do projeto, as regras de classificação e os comandos de teste. [Guia do Claude Code](https://code.claude.com/docs/en/memory)
 
-## Avaliação futura do Dot ou Dart
+## Agentes e métricas por modelo
 
-A agenda iCalendar permite testar a utilidade dos lembretes sem dar acesso à conta. Para uma integração direta, identificar qual ferramenta será usada, verificar se recebe eventos ou fornece dados e avaliar permissões, privacidade e custo. Um teste inicial pode usar um evento simulado e medir o risco de duplicar avisos. Não há conexão direta com Dot ou Dart nesta versão.
+Hoje, **Meu uso** mostra tokens por produto e dia neste computador. Para conferir a atividade da conta, use [`/usage daily` no Codex](https://learn.chatgpt.com/docs/developer-commands?surface=cli). Para conferir os tokens da sessão por modelo, use [`/usage` no Claude Code](https://code.claude.com/docs/en/costs). Uma conta pode incluir atividade de outros aparelhos.
 
-## Widget para celular
+O [Dot da OpenAI](https://help.openai.com/en/articles/20001530-getting-started-with-your-dot), o [Claude Duet da Anthropic](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet) e o [Muse da Meta](https://www.meta.com/help/superintelligence/1687253048996149/) permitem consultar calendários conectados. Para testar um lembrete, importe um evento da [agenda pública](#calendário-e-lembretes) em um calendário que o agente já possa ler e confira o horário. O monitor não recebe dados de uso por essa conexão.
 
-O widget está em planejamento. A primeira etapa é sincronizar, de forma privada, o percentual de cada janela, o horário da leitura e a próxima renovação. A interface do celular pode exibir esses dados e abrir o painel completo. Por enquanto, os prazos públicos podem ser consultados no celular importando a agenda iCalendar.
+A [avaliação de sete agentes](docs/decisoes/2026-12-24-integracoes-e-metricas.md) detalha os limites compartilhados e as fontes disponíveis. O plano prevê filtros por modelo, dias com atividade e contagem de respostas ou chamadas quando a fonte permitir. Ainda não há coleta direta de Dot, Duet ou Muse.
+
+## Site, app e widget
+
+Hoje você pode abrir o HTML local e importar prazos no calendário do celular. Para a próxima versão, a proposta é reutilizar a interface no site e no app instalável pelo navegador (PWA). O widget da tela inicial precisará de um componente próprio para Android ou iOS. O projeto dispensa Dart e Flutter.
+
+O [plano multiplataforma](docs/plans/2026-12-23-organizacao-e-painel-multiplataforma.md) começa pela proteção das anotações e pela importação local. O site deve abrir com o perfil vazio. O widget deve mostrar a hora da última leitura e avisar quando o saldo estiver desatualizado. A sincronização entre aparelhos será opcional.
