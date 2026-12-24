@@ -1045,7 +1045,7 @@
     "community-2060333": "320ba793a2da7292fc48d178e68b019eba61f3907c3962180d65b2fc0ac08d2f",
     "community-2060679": "1365a83bf3f4058a03d6b349ec6965cee9e322f4e2d930f62331f5b81e2055e1",
     "community-2061015": "8b0d90a43f53b354664ed6327a8478d06f3922a98ac18b8309c1f0105680d9f3",
-    "community-2061321": "a0386cb6091a7de539a18897464225abfa941b39fb40a27a1e3e19fd38c0a266",
+    "community-2061321": "586006999e27576be3c098e49211aa9ddbc29de6aa151cdc0a1a3fcb2d052282",
     "community-2062176": "683bae403a5de967d20e5e417c5a5d6fc6ed00bfcdbfda01825e052251237740",
     "community-2062799": "10c0734cfd8c1980e55e38bd002ea1537523f550b26bb3a27025bdbb4e54963c",
     "community-2063095": "911daa9ae68c78b4e803da1ef9be6258a67ece736df0e1ef71fef38081c4d6f2",
@@ -3574,31 +3574,31 @@
   "health": {
     "openai_help": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-24T04:08:39.171912+00:00",
+      "last_success": "2026-12-24T04:23:10.915757+00:00",
       "last_failure": "2026-12-23T10:08:06.627824+00:00",
       "last_error": null,
       "degraded_alert_sent": false,
       "first_failure_at": null
     },
     "openai_community": {
-      "consecutive_failures": 1,
-      "last_success": "2026-12-24T03:53:32.737938+00:00",
+      "consecutive_failures": 0,
+      "last_success": "2026-12-24T04:23:16.996862+00:00",
       "last_failure": "2026-12-24T04:08:40.177396+00:00",
-      "last_error": "all Community queries failed: 'codex reset order:latest': 429 Client Error: Too Many Requests for url: https://community.openai.com/search.json?q=codex+reset+order%3Alatest | 'banked reset codex order:latest': 429 Client Error: Too Many Requests for url: https://community.openai.com/search.json?q=banked+reset+codex+order%3Alatest | 'global reset codex order:latest': 429 Client Error: Too Many Requests for url: https://community.openai.com/search.json?q=global+reset+codex+order%3Alatest | '\"reset incoming\" codex order:latest': 429 Client Error: Too Many Requests for url: https://community.openai.com/search.json?q=%22reset+incoming%22+codex+order%3Alatest | '\"usage limits\" codex order:latest': 429 Client Error: Too Many Requests for url: https://community.openai.com/search.json?q=%22usage+limits%22+codex+order%3Alatest",
+      "last_error": null,
       "degraded_alert_sent": false,
-      "first_failure_at": "2026-12-24T04:08:40.177396+00:00"
+      "first_failure_at": null
     },
     "codexreset": {
-      "consecutive_failures": 3673,
+      "consecutive_failures": 3674,
       "last_success": "2026-11-16T04:22:47.266105+00:00",
-      "last_failure": "2026-12-24T04:08:40.206020+00:00",
+      "last_failure": "2026-12-24T04:23:17.471343+00:00",
       "last_error": "HTTPSConnectionPool(host='codexreset.org', port=443): Max retries exceeded with url: /codex-reset-history (Caused by NameResolutionError(\"HTTPSConnection(host='codexreset.org', port=443): Failed to resolve 'codexreset.org' ([Errno -5] No address associated with hostname)\"))",
       "degraded_alert_sent": true,
       "first_failure_at": "2026-11-16T04:37:46.130785+00:00"
     },
     "willcodexresets": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-24T04:08:41.317120+00:00",
+      "last_success": "2026-12-24T04:23:18.630086+00:00",
       "last_failure": "2026-12-24T02:08:33.904182+00:00",
       "first_failure_at": null,
       "last_error": null,
@@ -3606,7 +3606,7 @@
     },
     "claude_status": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-24T04:08:37.825999+00:00",
+      "last_success": "2026-12-24T04:23:08.839659+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
@@ -3614,7 +3614,7 @@
     },
     "claude_changelog": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-24T04:08:38.037491+00:00",
+      "last_success": "2026-12-24T04:23:09.092880+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
@@ -3622,7 +3622,7 @@
     },
     "claude_help": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-24T04:08:38.918697+00:00",
+      "last_success": "2026-12-24T04:23:10.561155+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
