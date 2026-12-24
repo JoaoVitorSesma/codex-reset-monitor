@@ -13,6 +13,13 @@ Use o [guia de contribuição](CONTRIBUTING.md) para padrões de código, commit
 
 Mantenha as instruções comuns aqui. [CLAUDE.md](CLAUDE.md) importa este arquivo para evitar versões divergentes.
 
+## Autoria de commits
+
+- Ao criar um commit, preserve a identidade Git da pessoa responsável. Nunca atribua `Author`, `Committer`, `Co-authored-by` ou `Signed-off-by` a modelos, assistentes ou agentes de IA. Preserve os créditos legítimos de outras pessoas.
+- Antes de confirmar, confira localmente `git var GIT_AUTHOR_IDENT` e `git var GIT_COMMITTER_IDENT`. Se a identidade faltar ou for de uma IA, interrompa o commit e avise a pessoa responsável. Não invente uma identidade, altere a configuração do Git ou use `--author` para contornar a regra.
+- Antes do envio, revise os metadados e a mensagem com `git log -1 --format=fuller`. Confira também a mensagem de squash. Omita créditos automáticos de IA e links de sessão nos commits e PRs. Não copie e-mails ou links privados para logs de revisão.
+- O bot dos workflows de coleta e heartbeat identifica a automação do projeto. Preserve essa identidade nas atualizações automáticas de `state/`. Menções técnicas aos produtos monitorados continuam válidas.
+
 ## Mapa do projeto
 
 | Caminho | Responsabilidade |
