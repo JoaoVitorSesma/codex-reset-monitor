@@ -23,7 +23,7 @@ export async function latestRun(env, fetchImpl = fetch) {
     `https://api.github.com/repos/${repository}/actions/workflows/${workflow}/runs?per_page=1`;
   const response = await fetchImpl(url, { headers: githubHeaders(env) });
   if (!response.ok) {
-    throw new Error(`GitHub runs lookup failed: ${response.status} ${await response.text()}`);
+    throw new Error(`GitHub runs lookup failed: ${response.status}`);
   }
   const data = await response.json();
   return data.workflow_runs?.[0] || null;
@@ -51,27 +51,35 @@ export async function dispatchMonitor(env, fetchImpl = fetch) {
   });
 
   if (!response.ok) {
-    throw new Error(`GitHub workflow dispatch failed: ${response.status} ${await response.text()}`);
+    throw new Error(`GitHub workflow dispatch failed: ${response.status}`);
   }
 }
 
 export async function sendDiscord(env, payload, fetchImpl = fetch) {
-  if (!env.DISCORD_WEBHOOK_URL) return;
+  if (!env.DISCORD_WEBHOOK_URL) throw new Error("Missing DISCORD_WEBHOOK_URL");
   const response = await fetchImpl(env.DISCORD_WEBHOOK_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
   if (!response.ok) {
-    throw new Error(`Discord watchdog alert failed: ${response.status} ${await response.text()}`);
+    throw new Error(`Discord watchdog alert failed: ${response.status}`);
   }
 }
 
-function watchdogAlertPayload({ title, description, fields = [], color = 0xE74C3C }) {
+function brt(value) {
+  if (!value || Number.isNaN(Date.parse(value))) return "Não informado";
+  return new Intl.DateTimeFormat("pt-BR", {
+    timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short",
+  }).format(new Date(value)) + " BRT";
+}
+
+function watchdogAlertPayload({ title, description, fields = [], color }) {
   return {
-    username: "Codex Reset Monitor",
+    username: "Reset Monitor",
+    allowed_mentions: { parse: [] },
+    content: title,
     embeds: [{
-      title,
       description,
       color,
       fields,
@@ -82,18 +90,9 @@ function watchdogAlertPayload({ title, description, fields = [], color = 0xE74C3
 
 export function controlledWatchdogTestPayload() {
   return watchdogAlertPayload({
-    title: "🧪 CODEX WATCHDOG — TESTE CONTROLADO",
-    description:
-      "Teste manual do caminho direto Cloudflare → Discord. " +
-      "Nenhuma falha real foi detectada e nenhum estado do monitor foi alterado.",
-    color: 0x3498DB,
-    fields: [
-      {
-        name: "Objetivo",
-        value: "Validar que o watchdog externo consegue avisar o Discord mesmo sem depender do GitHub Actions.",
-        inline: false,
-      },
-    ],
+    title: "🧪 Monitor · Teste do Cloudflare",
+    description: "O Discord recebeu o teste direto do Cloudflare. Nenhuma falha real foi detectada.",
+    color: 0x94A3B8,
   });
 }
 
@@ -143,11 +142,9 @@ export async function maybeSendRecovery(
   }
 
   await sendDiscord(env, watchdogAlertPayload({
-    title: "✅ CODEX WATCHDOG — FUNCIONAMENTO RESTABELECIDO",
-    description:
-      "Após o alerta anterior, o monitor voltou ao funcionamento padrão. " +
-      "A execução mais recente terminou com sucesso e o Cloudflare conseguiu disparar o próximo ciclo normalmente.",
-    color: 0x2ECC71,
+    title: "📡 Monitor · Agendamento restabelecido",
+    description: "O GitHub concluiu a última execução e o Cloudflare iniciou a próxima. Nenhuma ação necessária.",
+    color: 0x14B8C8,
     fields: [
       {
         name: "Falha anterior",
@@ -160,11 +157,6 @@ export async function maybeSendRecovery(
           ? `#${run.run_number || run.id} — ${run.html_url}`
           : String(run.run_number || run.id || "desconhecida"),
         inline: false,
-      },
-      {
-        name: "Resultado",
-        value: run.conclusion || run.status || "success",
-        inline: true,
       },
     ],
   }), fetchImpl);
@@ -195,18 +187,17 @@ export async function maybeAlertStaleRun(
   }
 
   await sendDiscord(env, watchdogAlertPayload({
-    title: "🔴 CODEX MONITOR — EXECUÇÃO ATRASADA",
-    description:
-      "O relógio externo detectou que o workflow principal não executa dentro da janela esperada. " +
-      "O Cloudflare continuará tentando dispará-lo.",
+    title: "⌛ Monitor · Coleta atrasada",
+    description: "Confira a fila do GitHub Actions. O Cloudflare continuará tentando iniciar a coleta.",
+    color: 0xBC6A38,
     fields: [
       {
         name: "Última execução observada",
-        value: run.created_at,
+        value: brt(run.created_at),
         inline: false,
       },
       {
-        name: "Atraso aproximado",
+        name: "Tempo desde a execução",
         value: `~${Math.floor(ageMinutes)} min`,
         inline: true,
       },
@@ -242,13 +233,12 @@ export async function maybeAlertFailedRun(
   }
 
   await sendDiscord(env, watchdogAlertPayload({
-    title: "🔴 CODEX MONITOR — WORKFLOW FALHOU",
-    description:
-      "O GitHub Actions recebeu uma execução recente do monitor, mas ela terminou sem sucesso. " +
-      "O Cloudflare continuará tentando iniciar novas execuções normalmente.",
+    title: "🛑 Monitor · Falha na execução",
+    description: "Avisos podem atrasar. Abra a execução no GitHub Actions e verifique a etapa com erro.",
+    color: 0xE43F42,
     fields: [
       {
-        name: "Run",
+        name: "Execução",
         value: run.html_url ? `#${run.run_number || run.id} — ${run.html_url}` : String(run.run_number || run.id),
         inline: false,
       },
@@ -259,7 +249,7 @@ export async function maybeAlertFailedRun(
       },
       {
         name: "Criado em",
-        value: run.created_at || "desconhecido",
+        value: brt(run.created_at),
         inline: true,
       },
     ],
@@ -272,103 +262,83 @@ export async function maybeAlertFailedRun(
   return true;
 }
 
+async function reportServiceFailure(env, type, alert, fetchImpl) {
+  const raw = await env.WATCHDOG_KV?.get(WATCHDOG_OUTAGE_KEY);
+  if (raw) {
+    try {
+      if (JSON.parse(raw).type === type) return;
+    } catch {
+      // Replace a damaged marker only after successful delivery.
+    }
+  }
+  await sendDiscord(env, watchdogAlertPayload(alert), fetchImpl);
+  await markWatchdogOutage(env, { type, title: alert.title });
+}
+
+async function checkLastRun(env, run, fetchImpl, nowMs) {
+  const conclusion = String(run?.conclusion || "").toLowerCase();
+  if (run?.status === "completed" && conclusion && !["success", "skipped"].includes(conclusion)) {
+    if (await maybeAlertFailedRun(env, run, { fetchImpl })) {
+      await markWatchdogOutage(env, {
+        type: "workflow_failure", title: "Falha na execução", run_id: run.id, conclusion,
+      });
+    }
+  } else if (isRunStale(env, run, nowMs)) {
+    if (await maybeAlertStaleRun(env, run, { nowMs, fetchImpl })) {
+      await markWatchdogOutage(env, {
+        type: "stale_run", title: "Coleta atrasada", run_id: run.id,
+      });
+    }
+  } else if (isCompletedHealthyRun(run)) {
+    return run;
+  }
+  return null;
+}
+
 export async function runScheduledCycle(
   env,
   { fetchImpl = fetch, nowMs = Date.now() } = {},
 ) {
+  // A delivery or KV error must not be misreported as a GitHub lookup failure
+  // or prevent the next scheduled collection.
   let lookupFailed = false;
-  let issueDetected = false;
-  let latestObservedRun = null;
-  let latestRunHealthy = false;
-
-  try {
-    const run = await latestRun(env, fetchImpl);
-    latestObservedRun = run;
-
-    const conclusion = String(run?.conclusion || "").toLowerCase();
-    const failedRun =
-      run?.status === "completed" &&
-      conclusion &&
-      conclusion !== "success" &&
-      conclusion !== "skipped";
-    const staleRun = isRunStale(env, run, nowMs);
-
-    if (failedRun) {
-      issueDetected = true;
-      const failedAlertSent = await maybeAlertFailedRun(env, run, { fetchImpl });
-      if (failedAlertSent) {
-        await markWatchdogOutage(env, {
-          type: "workflow_failure",
-          title: "CODEX MONITOR — WORKFLOW FALHOU",
-          run_id: run.id,
-          conclusion,
-        });
-      }
-    } else if (staleRun) {
-      issueDetected = true;
-      const staleAlertSent = await maybeAlertStaleRun(env, run, { nowMs, fetchImpl });
-      if (staleAlertSent) {
-        await markWatchdogOutage(env, {
-          type: "stale_run",
-          title: "CODEX MONITOR — EXECUÇÃO ATRASADA",
-          run_id: run.id,
-        });
-      }
-    } else {
-      latestRunHealthy = isCompletedHealthyRun(run);
-    }
-  } catch (error) {
+  const run = await latestRun(env, fetchImpl).catch(() => {
     lookupFailed = true;
-    issueDetected = true;
-    await sendDiscord(env, watchdogAlertPayload({
-      title: "🔴 CODEX WATCHDOG — GITHUB INDISPONÍVEL",
-      description:
-        "O Cloudflare não conseguiu consultar o estado recente do GitHub Actions. " +
-        "O disparo do workflow ainda será tentado.",
-      fields: [{
-        name: "Erro",
-        value: String(error?.message || error).slice(0, 900),
-        inline: false,
-      }],
-    }), fetchImpl);
-    await markWatchdogOutage(env, {
-      type: "github_lookup_failure",
-      title: "CODEX WATCHDOG — GITHUB INDISPONÍVEL",
-    });
+    return null;
+  });
+  let healthyRun;
+  let notificationError;
+  try {
+    healthyRun = await checkLastRun(env, run, fetchImpl, nowMs);
+  } catch (error) {
+    notificationError = error;
   }
 
   if (env.FAILOVER_TEST_MODE === "skip_dispatch") {
-    console.log("Controlled failover test mode: skipping this Cloudflare workflow_dispatch.");
+    if (notificationError) throw notificationError;
     return { skipped_dispatch: true };
   }
 
   try {
     await dispatchMonitor(env, fetchImpl);
   } catch (error) {
-    issueDetected = true;
-    if (!lookupFailed) {
-      await sendDiscord(env, watchdogAlertPayload({
-        title: "🔴 CODEX WATCHDOG — FALHA AO DISPARAR WORKFLOW",
-        description:
-          "O Cloudflare tentou iniciar o monitor no GitHub Actions, mas o workflow_dispatch falhou.",
-        fields: [{
-          name: "Erro",
-          value: String(error?.message || error).slice(0, 900),
-          inline: false,
-        }],
-      }), fetchImpl);
-      await markWatchdogOutage(env, {
-        type: "dispatch_failure",
-        title: "CODEX WATCHDOG — FALHA AO DISPARAR WORKFLOW",
-      });
-    }
+    await reportServiceFailure(env, "dispatch_failure", {
+      title: "⛔ Monitor · Falha ao iniciar a coleta",
+      description: "Verifique o acesso do Cloudflare ao GitHub Actions. O agendamento reserva segue ativo.",
+      color: 0xB32955,
+    }, fetchImpl);
     throw error;
   }
 
-  if (!issueDetected && latestRunHealthy) {
-    await maybeSendRecovery(env, latestObservedRun, { fetchImpl });
+  if (notificationError) throw notificationError;
+  if (lookupFailed) {
+    await reportServiceFailure(env, "github_lookup_failure", {
+      title: "🔎 Monitor · Falha ao consultar o GitHub",
+      description: "O Cloudflare solicitou a próxima coleta. Confira no GitHub Actions se ela foi executada.",
+      color: 0xA76451,
+    }, fetchImpl);
   }
-
+  if (healthyRun) await maybeSendRecovery(env, healthyRun, { fetchImpl });
   return { skipped_dispatch: false };
 }
 

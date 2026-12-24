@@ -1,186 +1,139 @@
-# Codex Reset Monitor
+# Reset Monitor · Codex e Claude
 
-Monitor público e gratuito para detectar anúncios relevantes de reset de uso do OpenAI Codex e enviar alertas para um canal privado do Discord.
+Monitor de anúncios públicos sobre resets extraordinários, promoções e alterações nos limites de uso. Envia alertas pelo Discord e gera histórico e agenda. O painel privado opcional cruza esses horários com métricas locais do Codex, Claude Code e registros manuais. Funciona sem login do monitor, API paga ou LLM.
 
-## Alertas
+| Se você quer… | Comece aqui |
+| --- | --- |
+| Ver percentuais de uso, saldo e próximos prazos | [Meu uso](#meu-uso) |
+| Consultar anúncios públicos de Codex e Claude | [Abrir o histórico](#abrir-o-histórico) |
+| Importar os prazos para o celular | [Calendário e lembretes](#calendário-e-lembretes) |
+| Configurar ou manter o monitor | [Operação](#operação) e [AGENTS.md](AGENTS.md) |
 
-- 🟢 **RESET CODEX AUTOMÁTICO CONFIRMADO** — reset global/automático concluído e sustentado por evidência forte.
-- 🟡 **RESET CODEX AUTOMÁTICO MUITO PROVÁVEL** — anúncio futuro forte, normalmente com escopo e/ou horário identificável.
-- 🟣 **BANKED RESET CODEX — AÇÃO MANUAL** — crédito de reset que precisa ser resgatado manualmente em `Settings → Usage`.
-- ⚪ Rumores, perguntas de usuários, previsões puramente estatísticas e sinais fracos são ignorados.
+## Como ler um aviso
 
-## Arquitetura V3
+A primeira linha informa o produto, o que ocorreu e a próxima ação. No anúncio original, o título do bloco abre a fonte. O horário vem em Brasília. Uma previsão continua identificada como previsão mesmo após o horário anunciado.
 
-```text
-Cloudflare Cron (:07, :22, :37, :52) ──→ workflow_dispatch
-                    │
-                    ▼
-GitHub Actions ← GitHub fallback probe (:12, :27, :42, :57)
-                    │
-                    └─ skips itself when a recent healthy dispatch exists
-        ↓
-┌───────────────────────────────┐
-│ OpenAI Help Center            │
-│ OpenAI Developer Community    │
-│ codexreset.org (redundância)  │
-│ Tibo via tracker público      │
-└───────────────────────────────┘
-        ↓
-normalização + confiança por fonte
-        ↓
-interpretação determinística
-(tipo / tempo / escopo / certeza)
-        ↓
-conversão de horários PT/PST/PDT → BRT
-        ↓
-event engine + deduplicação entre fontes
-        ↓
-🟡 provável → 🟢 confirmado
-        ↓
-Discord Webhook → #codex-alerts
+| Sinal | Cor | O que fazer |
+| --- | --- | --- |
+| ✅ Reset confirmado | Verde | A renovação é automática. Confira o saldo se necessário. |
+| ⏳ Reset previsto | Amarelo | Aguarde a confirmação. |
+| ✋ Resgate manual | Roxo | Abra Configurações → Uso e confira a validade antes de resgatar. |
+| 🎁 Promoção de uso | Rosa | Confira o benefício, os planos e o período na fonte. |
+| 📊 Mudança de limite | Azul | Confira o que mudou no seu plano. |
+
+Por exemplo, `⏳ Codex · Reset previsto · Aguarde a confirmação · Planos pagos` e `✋ Claude · Resgate manual · Confira em Configurações → Uso · Contas elegíveis` indicam ações diferentes mesmo sem cor. Uma promoção com uso extra e um resgate independente pode gerar dois avisos.
+
+Avisos técnicos começam com **Monitor** ou **Reset Monitor**. Laranja indica cobertura parcial, tons de vermelho e marrom sinalizam problemas de execução ou agendamento, ciano indica recuperação e cinza identifica testes.
+
+## Abrir o histórico
+
+Use Python 3.12 na raiz do projeto. No Windows com PowerShell, execute
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe src/run_monitor.py --viewer --refresh
 ```
 
-A V3 não usa X API paga e não usa LLM/API externa. O objetivo é manter o sistema sob nosso controle e com custo recorrente esperado de **R$ 0**.
+No Linux ou macOS, crie o ambiente com `python3.12 -m venv .venv` e substitua `.\.venv\Scripts\python.exe` por `.venv/bin/python`.
 
-A camada Cloudflare é o relógio externo principal e independente do scheduler do GitHub. O Worker em `cloudflare/` dispara o workflow nos minutos `:07`, `:22`, `:37` e `:52`. O cron nativo do GitHub fica deslocado cinco minutos, em `:12`, `:27`, `:42` e `:57`, e atua apenas como fallback: antes de executar o monitor, verifica se houve um `workflow_dispatch` saudável nos últimos 10 minutos. Se houve, encerra sem repetir a varredura; se não houve, ou se o dispatch recente falhou, executa o monitor normalmente.
+Abra **`build/historico.html`** no navegador. Selecione **Claude**, **Codex** ou **Todos** e filtre pelo tipo de evento. Clique na linha para ver horários e abrir o anúncio original.
 
-## Fontes e confiança
+- `--viewer` lê apenas [o histórico versionado](state/alerts.json). Em um clone anterior à inclusão do Claude, essa cópia pode ter só Codex.
+- `--viewer --refresh` também consulta as fontes públicas em memória. A página mostra a coleta mais recente e indica fontes indisponíveis. Repita o comando para atualizar a cópia.
+- Os dois modos funcionam sem webhook. Nenhum envia mensagens ou altera o estado do monitor. O HTML funciona offline, exceto pelos links externos.
 
-O monitor atribui níveis de confiança diferentes às fontes. OpenAI Help Center e sinais diretamente ligados à equipe OpenAI/Codex recebem maior peso. `codexreset.org` e `willcodexresets.com` funcionam como fontes secundárias independentes de redundância/corroboração e não substituem as fontes da OpenAI.
+**Data da fonte** pode representar a publicação, a última atualização do artigo ou o registro disponível no rastreador. **Detectado pelo monitor** mostra quando o evento foi visto pela primeira vez. O horário efetivo do reset só aparece se houver evidência. A página usa o fuso `America/Sao_Paulo` e preserva datas de calendário quando a fonte omite o horário.
 
-Antes da classificação, a V3 normaliza pontuação Unicode e contrações comuns. Assim, formas equivalentes como `we’ll reset`, `we'll reset` e `we will reset` chegam ao classificador com a mesma intenção. A decisão também combina ação + temporalidade + escopo, em vez de depender somente de frases exatas.
+## O que entra no monitor
 
-O classificador também separa explicitamente:
+| Produto | Fontes | Critérios |
+| --- | --- | --- |
+| Codex | [Ajuda da OpenAI](https://help.openai.com/en/articles/20001498-how-banked-codex-resets-work), [Comunidade](https://community.openai.com/), [codexreset.org](https://codexreset.org/) e [willcodexresets.com](https://willcodexresets.com/) | Declarações diretas, anúncios atribuídos à equipe e histórico de resets. Os rastreadores são fontes secundárias. |
+| Claude | [Claude Status](https://status.claude.com/api/v2/incidents.json), [Changelog](https://claude.com/changelog), [Conta](https://support.claude.com/en/collections/9811145-account-management) e [Uso e limites](https://support.claude.com/en/collections/18031876-usage-and-limits) | Atualizações explícitas sobre resets, mudanças de limites e artigos de ofertas descobertos nas coleções de ajuda. |
 
-- reset automático concluído;
-- reset automático futuro;
-- banked reset;
-- escopo global/compartilhado;
-- linguagem especulativa ou negativa.
+As regras interpretam textos em inglês. Perguntas, definições, resolução genérica de incidentes e janelas recorrentes de uso são filtradas. A cobertura depende das fontes e da linguagem dos anúncios. Uma campanha publicada apenas nas redes sociais pode passar despercebida. A classificação de um anúncio público não comprova a elegibilidade da sua conta.
 
-A classificação é determinística e possui testes de regressão.
+Para consultar o saldo pessoal e o próximo reset individual do Claude, use [Configurações → Uso](https://claude.ai/settings/usage). Veja também a [orientação oficial de resgate](https://support.claude.com/en/articles/17007452-what-is-a-limit-reset). A automação pública não acessa os arquivos pessoais.
 
-## Event engine e deduplicação
+## Meu uso
 
-Em vez de tratar cada URL como um alerta independente, a V3 agrupa sinais compatíveis no mesmo evento lógico. Assim, um anúncio do Tibo, uma reprodução na Community e uma confirmação no tracker podem virar um único evento.
+Após instalar as dependências, execute na raiz e abra **`build/privado/uso.html`**.
 
-Exemplo:
-
-```text
-RESET-20260908-XXXXXXXX
-├── Tibo / tracker
-├── OpenAI Community
-└── codexreset.org
+```powershell
+.\.venv\Scripts\python.exe src/run_monitor.py --personal --refresh
 ```
 
-Um evento pode evoluir de 🟡 para 🟢 sem ser confundido com um reset diferente. Banked resets permanecem em uma categoria separada e nunca são promovidos para reset automático sem evidência explícita independente.
+No Windows, dê dois cliques em **`abrir-painel.cmd`** para atualizar as métricas locais e abrir o painel. O atalho usa `--personal` sem rede. Para conferir anúncios novos também, use `.\abrir-painel.cmd --refresh`. O painel é uma fotografia da última geração. A contagem regressiva avança a cada minuto. Execute de novo para incorporar novas leituras e recarregue a página se já estiver aberta.
 
-## Horários em BRT
+| Aba | Dados disponíveis |
+| --- | --- |
+| Codex | Percentuais e próxima renovação das janelas de cinco horas e semanal, quando registrados em `~/.codex/sessions`. Os totais de tokens separam entrada nova, cache lido e saída. |
+| Claude | Tokens em `~/.claude/projects`, agrupados por resposta para evitar duplicações. A entrada inclui gravações em cache. Os limites vêm da linha de status opcional ou do registro manual. |
+| ChatGPT | Digite a leitura de **Configurações → Uso**. Se sua conta tiver [franquia compartilhada](https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-shared-usage-limits), marque essa opção para exibir as leituras conjuntas do Codex. A divisão do consumo entre os dois aplicativos permanece desconhecida. |
 
-A V3 interpreta horários concretos em PT/PST/PDT, como `6pm PST`, além de janelas relativas simples, como `within the next hour`.
+Para ativar a [linha de status do Claude Code](https://code.claude.com/docs/en/statusline) apenas na sessão desejada, gere o painel e inicie o Claude na raiz com `claude --settings ./build/privado/claude-settings.json`. Ao receber `rate_limits`, a integração grava somente percentuais, janela e horários em `build/privado/claude.jsonl`. Ela preserva a configuração global. O uso da janela de contexto é uma medida diferente do consumo da franquia.
 
-Os alertas do Discord usam rótulos diferentes para evitar apresentar uma previsão como se fosse um fato confirmado:
+Em **Registrar uso ou gasto**, informe uso consumido ou saldo restante, data, janela e renovação opcional. Em **Atividade e gastos**, selecione hoje, 7 ou 30 dias. O total de tokens representa apenas respostas encontradas neste computador. Informe cobranças reais para acompanhar gastos em reais ou dólares, separados por moeda. Assinatura, cache e créditos impedem calcular a fatura apenas pelo volume de tokens.
 
-- 🟡 eventos futuros exibem **Horário previsto do reset** e, quando aplicável, **Tempo restante**;
-- 🟢 eventos concluídos exibem **Horário do reset** quando a fonte fornece um timestamp confiável;
-- quando só existe um horário previamente anunciado, ele aparece como **Horário anunciado do reset**;
-- quando a fonte não informa um horário utilizável, o monitor mostra explicitamente **Não informado pela fonte** em vez de estimar;
-- todos os alertas exibem **Detectado pelo monitor**, permitindo distinguir o momento do evento do momento em que o watcher o encontrou.
+### Quando aproveitar o resgate
 
-Todos esses horários são apresentados em **BRT (America/Sao_Paulo)**.
+1. Confira na conta a validade e quais limites o benefício cobre. Cadastre um prazo pessoal quando o anúncio omitir o horário. O painel sinaliza uso alto a partir de 85%, uma sugestão para reavaliar a necessidade de continuar.
+2. Se a janela mais usada renova em até uma hora, considere esperar. Uma previsão pública nas próximas duas horas pede confirmação. Dê prioridade ao prazo do próprio resgate se vencer antes. Leituras de cinco horas com mais de cinco horas, semanais com um dia ou mais e janelas já vencidas ficam fora da recomendação.
+3. Registre o percentual antes de resgatar no produto. Clique em **Já resgatei** no prazo para ocultá-lo no painel privado e salvar a hora, ou registre **Resgate que já usei**. O monitor nunca executa resgates. Excluir a anotação vinculada restaura um prazo ainda válido.
+4. Registre outra leitura após o resgate. **Antes e depois dos resets** mostra a variação do saldo em pontos percentuais quando existem leituras da mesma janela até seis horas de cada lado. Por exemplo, passar de 92% usados para 5% indica ganho líquido de 87 pontos. A atividade no intervalo e eventos simultâneos impedem atribuir toda a diferença ao reset.
 
-## Monitoramento da saúde das fontes
+**Privacidade.** A exportação pessoal lê arquivos locais dos últimos 30 dias, que podem incluir sessões de contas diferentes no mesmo perfil do computador. O HTML contém métricas privadas. O formulário salva anotações e preferências no armazenamento local do navegador, associado ao caminho do arquivo. Trocar de navegador ou remover esses dados pode apagar as anotações. Preserve `build/privado/` fora do Git e não compartilhe o HTML. Mensagens, IDs de sessão, cookies e credenciais não fazem parte da exportação. Discord, histórico público e agenda pública não incluem métricas pessoais.
 
-O monitor mantém estado por fonte e atualiza `last_success` em toda execução bem-sucedida. Uma falha isolada não gera ruído. O alerta de cobertura degradada ocorre após **3 falhas consecutivas** ou quando a primeira falha persiste por aproximadamente **45 minutos**. Quando a fonte volta a responder, é enviado um aviso de recuperação.
+## Calendário e lembretes
 
-O Worker externo também atua como watchdog do próprio GitHub Actions: se a execução principal ficar atrasada além da janela configurada, ele pode alertar diretamente no Discord e continuar tentando disparar o workflow. A V3.1 também trata falhas na consulta do GitHub e falhas no próprio `workflow_dispatch`: nesses casos, o Cloudflare tenta avisar o Discord diretamente, sem depender do GitHub Actions para entregar o alerta.
+Os modos `--viewer` e `--personal` geram **`build/agenda.ics`**. Importe o arquivo para copiar os eventos públicos uma vez. **Adicionar ao calendário** baixa um único evento, inclusive para renovações e vencimentos pessoais. O arquivo individual contém o tipo, produto e horários, sem uso ou valores pagos. A importação não acompanha alterações posteriores.
 
-Isso diferencia:
+| Evento | Calendário | Discord do monitor público |
+| --- | --- | --- |
+| Reset previsto com horário | Provisório, aviso 1 h antes | Anúncio e lembrete na última hora, se a previsão continuar válida |
+| Reset confirmado | Registro dos últimos 30 dias quando há horário efetivo, sem alarme retroativo | Confirmação na detecção, inclusive após previsão |
+| Resgate manual e fim de promoção | Alarmes 24 h e 1 h antes. Para resgates que vencem antes das 8h em Brasília, também 12 h antes | Lembretes nas últimas 24 h e na última hora |
+| Renovação individual | Somente no arquivo individual, aviso 1 h antes | Nenhum |
+
+Os lembretes saem na primeira rodada dentro de cada intervalo. O anúncio inicial substitui o lembrete do mesmo intervalo. Um prazo de resgate pode terminar antes da promoção. A agenda exige horário explícito para criar o evento. Um aviso público não considera se você já resgatou ou se sua conta é elegível.
+
+Para acompanhar atualizações, depois que o fluxo atualizado rodar em um repositório público, assine o endereço abaixo em um calendário que aceite URLs iCalendar. Ajuste proprietário, repositório e branch em forks.
 
 ```text
-nenhum reset novo ✅
+https://raw.githubusercontent.com/JoaoVitorSesma/codex-reset-monitor/main/state/agenda.ics
 ```
 
-de:
+O aplicativo de calendário controla a frequência de sincronização e pode ignorar os alarmes do arquivo. Confira os lembretes após importar. A entrega de alertas urgentes depende também da execução do monitor no Discord.
 
-```text
-uma fonte deixou de funcionar ⚠️
+## Operação
+
+1. Configure `DISCORD_WEBHOOK_URL` como segredo do GitHub Actions. Mantenha tokens e webhooks fora do repositório.
+2. Em **Actions → Codex Reset Monitor → Run workflow**, marque **Send a Discord test notification** para testar somente a entrega. O teste não registra eventos.
+3. Para o relógio externo, siga [o guia do Worker](cloudflare/README.md). O Worker e o monitor Python têm implantações independentes.
+
+O [workflow](.github/workflows/monitor.yml) executa `python src/run_monitor.py` e grava `state/alerts.json` em execuções normais. Depois usa `--calendar` para gerar `state/agenda.ics` a partir do estado público. O Cloudflare dispara a cada 15 minutos, nos minutos 07, 22, 37 e 52. O agendamento de reserva no GitHub roda cinco minutos depois e pula a coleta se houver um disparo saudável nos últimos dez minutos. O [heartbeat semanal](.github/workflows/heartbeat.yml) mantém a atividade do repositório.
+
+- A primeira leitura de um estado novo é silenciosa. Ao atualizar uma instalação existente, cada fonte do Claude também importa seu histórico em silêncio na primeira coleta bem-sucedida.
+- Eventos legados pertencem ao Codex. Produto e tipo separam os registros. Resets compatíveis podem ser agrupados em uma janela de 18 horas. A mesma publicação do Claude pode receber uma confirmação posterior. Campanhas distintas têm identidades próprias.
+- A rodada inteira é consolidada antes do envio. Uma confirmação nova pode atualizar uma previsão anterior. A mesma confirmação não deve disparar vários avisos por ter sido encontrada em fontes diferentes.
+- O estado guarda até 250 eventos, evidências, estados notificados e saúde por fonte. Se a entrega falhar antes da persistência, a rodada pode ser repetida.
+- A indisponibilidade de uma fonte gera aviso após três falhas consecutivas ou 45 minutos desde a primeira. Uma recuperação só gera aviso após um alerta de falha.
+
+## Desenvolvimento
+
+Consulte [AGENTS.md](AGENTS.md) para a estrutura do código, regras de classificação e testes. No ambiente Python ativado e com Node.js disponível, execute
+
+```sh
+python -m pytest -q
+node --check cloudflare/worker.js
+node --test cloudflare/worker.test.js tests/insights.test.mjs
 ```
 
-## Testes
+## Avaliação futura do Dot ou Dart
 
-O workflow `Tests` executa `pytest` automaticamente em pushes de branches de feature/fix e em Pull Requests para `main`.
+A agenda iCalendar permite testar a utilidade dos lembretes sem dar acesso à conta. Para uma integração direta, identificar qual ferramenta será usada, verificar se recebe eventos ou fornece dados e avaliar permissões, privacidade e custo. Um teste inicial pode usar um evento simulado e medir o risco de duplicar avisos. Não há conexão direta com Dot ou Dart nesta versão.
 
-Os testes atuais cobrem:
+## Widget para celular
 
-- reset global concluído → 🟢;
-- reset futuro → 🟡;
-- banked reset → 🟣;
-- perguntas/ruído → ignorar;
-- conversão PT/PST/PDT → BRT;
-- horário efetivo do reset quando fornecido pelo ledger;
-- horário previsto em alertas futuros;
-- fallback `Não informado pela fonte` quando não existe horário confiável;
-- horário de detecção do watcher;
-- deduplicação e upgrade 🟡 → 🟢;
-- parser resiliente do ledger secundário;
-- segundo tracker independente;
-- normalização de `we’ll` / `we'll` / `we will`;
-- regressão do reset perdido de 26/09/2026;
-- exemplos/documentação do Help Center não virarem falsos alertas;
-- alerta de saúde por falhas consecutivas ou tempo degradado;
-- sintaxe do Worker Cloudflare;
-- watchdog Cloudflare com run saudável, run atrasado, falha de consulta ao GitHub e falha de `workflow_dispatch`;
-- endpoint protegido de teste direto Cloudflare → Discord.
-
-## Frequência, scheduler externo e custo
-
-O Cloudflare mantém o gatilho principal a cada **15 minutos**, nos minutos `:07`, `:22`, `:37` e `:52`. O fallback do GitHub roda cinco minutos depois, em `:12`, `:27`, `:42` e `:57`, mas só executa a varredura quando não existe um `workflow_dispatch` saudável nos últimos **10 minutos**. Isso evita duas coletas praticamente idênticas quando o Cloudflare está funcionando e preserva a redundância quando o gatilho externo falha.
-
-Como o repositório é público e usa runner GitHub-hosted padrão (`ubuntu-latest`), o monitor não consome a franquia mensal destinada a runners padrão de repositórios privados. O Worker foi projetado para caber no uso gratuito esperado deste monitor.
-
-Para ativar o relógio externo, siga `cloudflare/README.md`. Os segredos necessários ficam apenas no Cloudflare: um fine-grained GitHub token limitado ao repositório e o webhook já existente do Discord. O mesmo guia inclui um teste controlado e autenticado do caminho direto Cloudflare → Discord; ele não altera o estado do monitor nem cria um incidente falso.
-
-## Heartbeat
-
-O workflow `Repository Heartbeat` roda uma vez por semana, aos domingos às 03:17 UTC, e atualiza `state/heartbeat.txt`. Isso mantém atividade periódica no repositório e reduz o risco de workflows agendados serem desativados após longos períodos sem atividade.
-
-## Segurança
-
-O webhook do Discord não fica no código. Ele existe apenas como GitHub Actions Secret:
-
-`DISCORD_WEBHOOK_URL`
-
-Nunca publique ou faça commit da URL do webhook. Se ela vazar, revogue o webhook no Discord e crie outro.
-
-Como o repositório é público, revise cuidadosamente qualquer Pull Request externo antes de incorporá-lo à `main`, principalmente alterações em `.github/workflows/` ou em código que tenha acesso a secrets.
-
-O repositório também possui um `.gitignore` voltado a impedir commits acidentais de arquivos locais sensíveis, como `.env`, `.dev.vars`, estado local do Wrangler e chaves privadas. O workflow `Tests` faz uma verificação adicional dos arquivos versionados e falha se encontrar formatos comuns de credenciais reais, como webhooks do Discord, tokens GitHub, chaves OpenAI, AWS, Slack ou Google. Valores fictícios usados nos testes continuam permitidos.
-
-Essas proteções reduzem o risco de novos vazamentos, mas não substituem rotação imediata caso uma credencial real seja publicada algum dia.
-
-## Teste manual do Discord
-
-1. Abra **Actions**.
-2. Selecione **Codex Reset Monitor**.
-3. Clique em **Run workflow**.
-4. Marque `Send a Discord test notification`.
-5. Execute.
-
-A V3 envia uma mensagem iniciada por `🧪 CODEX MONITOR V3 — TESTE`.
-
-## Estado persistente
-
-`state/alerts.json` armazena:
-
-- eventos lógicos;
-- fontes/evidências associadas;
-- status já notificados;
-- fingerprints para deduplicação;
-- saúde das fontes.
-
-Na primeira execução normal após a migração V1 → V3, o monitor cria uma **baseline silenciosa** para não enviar novamente eventos históricos já existentes.
-
-## Limites atuais
-
-O monitor acompanha anúncios públicos e não lê a porcentagem da quota da conta pessoal. A leitura direta da quota individual seria uma evolução separada, provavelmente com um componente local autenticado no dispositivo do usuário.
+O widget está em planejamento. A primeira etapa é sincronizar, de forma privada, o percentual de cada janela, o horário da leitura e a próxima renovação. A interface do celular pode exibir esses dados e abrir o painel completo. Por enquanto, os prazos públicos podem ser consultados no celular importando a agenda iCalendar.

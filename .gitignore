@@ -24,6 +24,7 @@ __pycache__/
 .coverage
 coverage/
 htmlcov/
+build/
 
 # Logs, temporary files and local backups
 *.log
