@@ -24,6 +24,12 @@ Para verificar código Python com o Ruff instalado, rode o lint local a partir d
 ruff check src tests scripts
 ```
 
+## Atualizar GitHub Actions
+
+Use o SHA completo do commit e anote a versão em comentário na mesma linha. Confira o repositório oficial da Action, o destino da tag, a assinatura do commit e as notas da versão. Atualize todas as referências da mesma Action no mesmo PR. O [teste de referências](tests/test_action_pins.py) verifica o formato usado nos workflows do projeto. A revisão confirma a procedência do commit. [Guia de segurança do GitHub](https://docs.github.com/en/actions/reference/security/secure-use)
+
+Mantenha `persist-credentials: false` nas tarefas que apenas leem o repositório. O monitor e o heartbeat usam as credenciais do checkout para publicar o estado. Após o merge, confira o próximo ciclo de cada workflow alterado.
+
 ## Documentar o código
 
 Escreva novas explicações em português do Brasil. Use uma docstring em Python ou um comentário JSDoc em JavaScript quando a assinatura deixar dúvidas sobre o resultado, as unidades, a alteração dos argumentos ou o comportamento em caso de erro. Comece com uma frase curta. Explique uma decisão delicada junto ao trecho que depende dela. Evite repetir a assinatura ou traduzir código linha por linha. [Convenções de docstrings](https://peps.python.org/pep-0257/)
