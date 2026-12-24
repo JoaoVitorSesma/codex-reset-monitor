@@ -3575,7 +3575,7 @@
   "health": {
     "openai_help": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-24T15:38:12.942517+00:00",
+      "last_success": "2026-12-24T15:53:09.168408+00:00",
       "last_failure": "2026-12-23T10:08:06.627824+00:00",
       "last_error": null,
       "degraded_alert_sent": false,
@@ -3583,23 +3583,23 @@
     },
     "openai_community": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-24T15:38:15.372208+00:00",
+      "last_success": "2026-12-24T15:53:19.088260+00:00",
       "last_failure": "2026-12-24T14:53:13.979488+00:00",
       "last_error": null,
       "degraded_alert_sent": false,
       "first_failure_at": null
     },
     "codexreset": {
-      "consecutive_failures": 3719,
+      "consecutive_failures": 3720,
       "last_success": "2026-11-16T04:22:47.266105+00:00",
-      "last_failure": "2026-12-24T15:38:15.689098+00:00",
+      "last_failure": "2026-12-24T15:53:19.421425+00:00",
       "last_error": "HTTPSConnectionPool(host='codexreset.org', port=443): Max retries exceeded with url: /codex-reset-history (Caused by NameResolutionError(\"HTTPSConnection(host='codexreset.org', port=443): Failed to resolve 'codexreset.org' ([Errno -5] No address associated with hostname)\"))",
       "degraded_alert_sent": true,
       "first_failure_at": "2026-11-16T04:37:46.130785+00:00"
     },
     "willcodexresets": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-24T15:38:16.689954+00:00",
+      "last_success": "2026-12-24T15:53:19.635007+00:00",
       "last_failure": "2026-12-24T02:08:33.904182+00:00",
       "first_failure_at": null,
       "last_error": null,
@@ -3607,7 +3607,7 @@
     },
     "claude_status": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-24T15:38:09.735041+00:00",
+      "last_success": "2026-12-24T15:53:06.948877+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
@@ -3615,7 +3615,7 @@
     },
     "claude_changelog": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-24T15:38:09.933194+00:00",
+      "last_success": "2026-12-24T15:53:07.378817+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
@@ -3623,7 +3623,7 @@
     },
     "claude_help": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-24T15:38:12.365672+00:00",
+      "last_success": "2026-12-24T15:53:08.541474+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
