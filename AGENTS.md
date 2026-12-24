@@ -2,6 +2,8 @@
 
 Este projeto acompanha anúncios públicos de Codex e Claude. Mantenha avisos, comandos de ajuda e documentação de uso em português do Brasil. Os coletores leem anúncios em inglês.
 
+Use o [guia de contribuição](CONTRIBUTING.md) para padrões de código, commits e PRs. O [roteiro de leitura](docs/arquitetura.md) indica a entrada e os testes para cada tipo de mudança.
+
 ## Mapa do projeto
 
 | Caminho | Responsabilidade |

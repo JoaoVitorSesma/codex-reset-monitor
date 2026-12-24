@@ -7,7 +7,8 @@ Monitor de anúncios públicos sobre resets extraordinários, promoções e alte
 | Ver percentuais de uso, saldo e próximos prazos | [Meu uso](#meu-uso) |
 | Consultar anúncios públicos de Codex e Claude | [Abrir o histórico](#abrir-o-histórico) |
 | Importar os prazos para o celular | [Calendário e lembretes](#calendário-e-lembretes) |
-| Configurar ou manter o monitor | [Operação](#operação) e [AGENTS.md](AGENTS.md) |
+| Configurar ou operar o monitor | [Operação](#operação) |
+| Localizar código ou preparar uma contribuição | [Arquitetura](docs/arquitetura.md) e [guia de contribuição](CONTRIBUTING.md) |
 | Fazer alterações pelo Codex Cloud ou Claude Code | [Desenvolvimento](#desenvolvimento) |
 | Entender a evolução para site, app e widget | [Plano de organização e fluxograma de uso](docs/plans/2026-12-23-organizacao-e-painel-multiplataforma.md) |
 
@@ -123,6 +124,8 @@ O [workflow](.github/workflows/monitor.yml) executa `python src/run_monitor.py` 
 - A indisponibilidade de uma fonte gera aviso após três falhas consecutivas ou 45 minutos desde a primeira. Uma recuperação só gera aviso após um alerta de falha.
 
 ## Desenvolvimento
+
+O [guia de contribuição](CONTRIBUTING.md) define como escrever código, dividir commits e abrir PRs. Para acompanhar as próximas mudanças, consulte o [plano inicial de manutenção](docs/plans/2026-12-24-governanca-e-revisao-tecnica.md).
 
 Use Python 3.12 e Node.js 24. Com o ambiente Python ativado, execute a mesma validação usada pelo GitHub Actions.
 
