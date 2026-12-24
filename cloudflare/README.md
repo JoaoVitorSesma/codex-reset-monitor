@@ -26,6 +26,8 @@ No Windows, se precisar usar o cofre do sistema para o login, execute `npx wrang
 
 ## Alertas técnicos
 
+As consultas e os disparos autenticados no GitHub têm limite de 15 segundos por requisição e recusam redirecionamentos. Em caso de falha, a raiz do Worker e a rota de teste devolvem uma mensagem fixa, sem repassar detalhes de exceções. A rota `/watchdog-test` só aceita POST com o token de teste configurado e válido.
+
 O Worker avisa sobre atrasos, execuções com falha e erros ao consultar ou acionar o GitHub. Quando consulta e disparo falham juntos, o erro de disparo tem prioridade. Uma falha de envio ao Discord mantém a ocorrência elegível para outra tentativa.
 
 - Com `WATCHDOG_KV`, o aviso de atraso ou falha de uma execução é deduplicado por seis horas. Falhas consecutivas do mesmo tipo ao consultar ou iniciar a coleta compartilham um aviso enquanto a ocorrência estiver aberta.

@@ -85,6 +85,49 @@ test("o endpoint de teste omite a URL do webhook em falhas de rede", async (t) =
   assert.doesNotMatch(await result.text(), /discord\.example/);
 });
 
+test("o teste do Worker recusa método, configuração e credencial inválidos antes de usar a rede", async (t) => {
+  const network = t.mock.method(globalThis, "fetch", async () => assert.fail("unexpected fetch"));
+  for (const [method, token, authorization, status] of [
+    ["GET", "test", "Bearer test", 405],
+    ["POST", undefined, "Bearer undefined", 404],
+    ["POST", "", "Bearer", 404],
+    ["POST", "test", "Basic test", 401],
+    ["POST", "test", "Bearer wrong", 401],
+  ]) {
+    const result = await worker.fetch(new Request("https://worker.example/watchdog-test", {
+      method, headers: { Authorization: authorization },
+    }), makeEnv({ WATCHDOG_TEST_TOKEN: token }));
+    assert.equal(result.status, status);
+    if (status === 405) assert.equal(result.headers.get("Allow"), "POST");
+    assert.equal((await result.json()).ok, false);
+  }
+  assert.equal(network.mock.callCount(), 0);
+});
+
+test("a consulta pública omite erros internos da API do GitHub", async (t) => {
+  const env = makeEnv();
+  t.mock.method(globalThis, "fetch", async () => { throw new Error(env.GITHUB_TOKEN); });
+  const result = await worker.fetch(new Request("https://worker.example/"), env);
+  assert.equal(result.status, 500);
+  const body = await result.json();
+  assert.equal(body.ok, false);
+  assert.equal(JSON.stringify(body).includes(env.GITHUB_TOKEN), false);
+});
+
+test("consulta e disparo autenticados bloqueiam redirecionamentos e limitam a espera", async () => {
+  const requests = [];
+  await runScheduledCycle(makeEnv(), { fetchImpl: async (url, options) => {
+    requests.push([url, options]);
+    return options.method === "POST" ? new Response(null, { status: 204 }) : jsonResponse({ workflow_runs: [] });
+  } });
+  assert.equal(requests.length, 2);
+  for (const [url, options] of requests) {
+    assert.equal(new URL(url).origin, "https://api.github.com");
+    assert.equal(options.redirect, "error");
+    assert.ok(options.signal instanceof AbortSignal);
+  }
+});
+
 test("consulta e dispara o workflow configurado para a instalação", async () => {
   const env = makeEnv({
     GITHUB_REPOSITORY: "equipe/fork",
