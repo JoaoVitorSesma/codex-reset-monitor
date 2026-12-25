@@ -1,8 +1,18 @@
+import tomllib
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = (ROOT / ".github" / "workflows" / "monitor.yml").read_text(encoding="utf-8")
 WRANGLER = (ROOT / "cloudflare" / "wrangler.toml").read_text(encoding="utf-8")
+
+
+def test_worker_supports_rejecting_redirects_for_github_and_discord():
+    config = tomllib.loads(WRANGLER)
+    flags = config.get("compatibility_flags", [])
+    compatibility_date = date.fromisoformat(str(config["compatibility_date"]))
+    assert "no_fetch_redirect_error" not in flags
+    assert "fetch_redirect_error" in flags or compatibility_date >= date(2026, 12, 22)
 
 
 def test_only_the_main_monitor_job_can_publish_state():
