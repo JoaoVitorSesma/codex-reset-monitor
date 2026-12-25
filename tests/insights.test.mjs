@@ -61,6 +61,31 @@ test("marking a redemption only hides that deadline in the personal view", () =>
   assert.deepEqual(upcomingDates(windows, dates, now).map(d => d.kind), ["promotion","banked","cycle"]);
 });
 
+test("a redemption follows one offer across deadline changes and does not cross products", () => {
+  const offer = {id:"a", kind:"banked", product:"codex", at:now+600};
+  const other = {...offer, id:"b", manual:true};
+  const claude = {...offer, product:"claude"};
+  const used = {kind:"redeemed", product:"codex", at:now, deadline:offer.at, offerId:"a"};
+  const list = rows => upcomingDates([], rows, now).map(item => item.product + item.id);
+  assert.deepEqual(list([offer, other, offer]), ["codexa","codexb"]);
+  assert.deepEqual(list([offer, other, claude, used]), ["codexb","claudea"]);
+  assert.deepEqual(list([{...offer, at:now+800}, used]), []);
+  assert.deepEqual(list([offer, {...used, at:now+40}]), ["codexa"]);
+});
+
+test("an ambiguous legacy redemption leaves both choices visible without hiding promotions", () => {
+  const offer = {id:"a", kind:"banked", product:"codex", at:now+600};
+  const other = {...offer, id:"b"};
+  const promo = {...offer, kind:"promotion"};
+  const legacy = {kind:"redeemed", product:"codex", at:now, deadline:offer.at};
+  const dates = upcomingDates([], [offer, other, legacy, promo], now);
+  assert.deepEqual(dates.map(d => d.kind), ["banked","banked","promotion"]);
+  assert.ok(dates[0].ambiguous && dates[1].ambiguous);
+  assert.deepEqual(upcomingDates([], [offer, legacy], now), []);
+  assert.equal(upcomingDates([], [offer, other, legacy, {...legacy,offerId:"a"}], now)[0].id, "b");
+  assert.equal("ambiguous" in offer, false);
+});
+
 test("day range includes today's readings and excludes older data across a year boundary", () => {
   const result = dailyTotals({"2026-12-29":[500,0,0], "2026-12-31":[4,1,2], "2027-01-01":[2,0,2]},
                              "2027-01-01", 3);
