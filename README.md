@@ -84,6 +84,8 @@ Para ativar a [linha de status do Claude Code](https://code.claude.com/docs/en/s
 
 Em **Registrar uso ou gasto**, informe uso consumido ou saldo restante, data, janela e renovação opcional. Em **Atividade e gastos**, selecione hoje, 7 ou 30 dias. O total de tokens representa apenas respostas encontradas neste computador. Informe cobranças reais para acompanhar gastos em reais ou dólares, separados por moeda. Assinatura, cache e créditos impedem calcular a fatura apenas pelo volume de tokens.
 
+Se as anotações não puderem ser lidas, o painel bloqueia a gravação para preservar o conteúdo anterior. Se outra aba alterou os registros, recarregue o painel antes de tentar novamente. Uma falha ao salvar mantém o formulário aberto. As chaves locais e o caminho do HTML permanecem os mesmos.
+
 ### Quando aproveitar o resgate
 
 1. Confira na conta a validade e quais limites o benefício cobre. Cadastre um prazo pessoal quando o anúncio omitir o horário. O painel sinaliza uso alto a partir de 85%, uma sugestão para reavaliar a necessidade de continuar.

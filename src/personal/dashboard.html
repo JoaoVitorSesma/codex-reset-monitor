@@ -22,6 +22,7 @@
   <p id="source"></p>
   <label id="sharedOption" hidden><input type="checkbox" id="shared"> Minha conta compartilha a franquia com o Codex. Mostrar as leituras do Codex nesta aba.</label>
   <p id="notice" role="status"></p>
+  <p id="storageError" role="alert"></p>
   <div class="layout">
     <section>
       <h2>Consumo do limite</h2>
@@ -90,12 +91,14 @@
     </fieldset>
     <label><span id="dateLabel"></span><input name="moment" type="datetime-local" step="1" required></label>
     <p class="muted" id="formHint"></p>
+    <p id="formError" role="alert"></p>
     <button class="primary">Salvar registro</button>
   </form>
 </dialog>
 <script id="data" type="application/json">/*DATA*/</script>
 <script type="module">
 /*insights.mjs*/
+/*storage.mjs*/
 /*dashboard.js*/
 </script>
 </html>

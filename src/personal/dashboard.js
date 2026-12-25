@@ -19,19 +19,18 @@ const labels = {
   mixed:"Eventos simultâneos",
 };
 const colors = {likely:"#b98310", banked:"#773ec4", promotion:"#da2377", cycle:"#5365a4"};
-const storageKey = "reset-monitor:entries:v1";
 const sharedKey = "reset-monitor:shared:v1";
-let entries = [];
+let journal;
 let product = "codex";
 const form = $("#record"), fields = form.elements;
 let selectedDeadline;
 try {
+  journal = readJournal(localStorage);
   $("#shared").checked = localStorage.getItem(sharedKey) === "true";
-  entries = JSON.parse(localStorage.getItem(storageKey) || "[]");
-  if (!Array.isArray(entries)) throw new Error();
 } catch {
-  entries = [];
-  $("#notice").textContent = "Não foi possível ler os registros manuais deste navegador.";
+  $("#storageError").textContent = "Não foi possível ler os dados locais. A gravação de registros está bloqueada para preservar os dados. Confira o armazenamento e recarregue o painel.";
+  journal = null;
+  $("#shared").disabled = true;
 }
 
 function put(parent, tag, text, className = "") {
@@ -44,16 +43,17 @@ function put(parent, tag, text, className = "") {
 
 function save(next) {
   try {
-    localStorage.setItem(storageKey, JSON.stringify(next));
+    journal = writeJournal(localStorage, journal, next);
   } catch {
-    $("#notice").dataset.success = "false";
-    $("#notice").textContent = "Leitura não salva. O armazenamento local está indisponível.";
-    return;
+    const target = $("dialog").open ? $("#formError") : $("#storageError");
+    target.textContent = "Alteração não salva. Confira o armazenamento ou recarregue se editou em outra aba.";
+    return false;
   }
-  entries = next;
+  $("#storageError").textContent = "";
   $("#notice").dataset.success = "true";
   $("#notice").textContent = "Registros locais atualizados.";
   render();
+  return true;
 }
 
 function downloadDate(item) {
@@ -186,6 +186,7 @@ function showChanges(readings, markers, now) {
 
 function render(clockOnly = false) {
   const now = seconds();
+  const entries = journal?.entries ?? [];
   const manual = entries.filter(e => e.product === product).sort((a,b) => b.at - a.at);
   $("#sharedOption").hidden = product !== "chatgpt";
   const shared = product === "chatgpt" && $("#shared").checked;
@@ -206,7 +207,8 @@ function render(clockOnly = false) {
   showChanges(readings, markers, now);
   const list = $("#entries");
   list.replaceChildren();
-  if (!manual.length) put(list,"p","Nenhum registro manual para " + names[product] + ".");
+  if (!journal) put(list,"p","Registros locais indisponíveis.");
+  else if (!manual.length) put(list,"p","Nenhum registro manual para " + names[product] + ".");
   for (const e of manual) {
     const desc = e.kind === "cost" ? money(e.cents, e.currency) : e.kind === "reading" ?
       periods[e.period] + " · " + pct(e.used) + " usados" : labels[e.kind];
@@ -233,7 +235,12 @@ function updateForm() {
 }
 
 function openForm(kind, period = "5h", deadline = null) {
+  if (!journal) {
+    $("#storageError").scrollIntoView({block:"center"});
+    return;
+  }
   form.reset();
+  $("#formError").textContent = "";
   selectedDeadline = deadline;
   fields.kind.value = kind;
   fields.period.value = period;
@@ -247,7 +254,7 @@ form.onsubmit = event => {
   event.preventDefault();
   const raw = Object.fromEntries(new FormData(form));
   const at = Date.parse(raw.moment + "-03:00") / 1000;
-  const item = {kind:raw.kind, at, product, manual:true};
+  const item = {kind:raw.kind, at, product, manual:true, id:"local-" + crypto.randomUUID().replaceAll("-", "")};
   const invalid = message => {fields.moment.setCustomValidity(message); fields.moment.reportValidity();};
   if (item.kind === "banked" ? at <= seconds() : at > seconds()) {
     return invalid(item.kind === "banked" ? "Informe um prazo futuro." : "Informe o horário atual ou passado.");
@@ -255,7 +262,7 @@ form.onsubmit = event => {
   if (raw.kind === "reading") {
     item.period = raw.period;
     item.used = raw.measure === "used" ? Number(raw.percentage) : Number((100 - Number(raw.percentage)).toFixed(2));
-    item.reset = raw.renewal ? Date.parse(raw.renewal + ":00-03:00") / 1000 : null;
+    item.reset = raw.renewal ? Date.parse(raw.renewal + "-03:00") / 1000 : null;
     if (item.reset && item.reset <= at) return invalid("A renovação deve ser posterior à leitura.");
   } else if (raw.kind === "cost") {
     item.cents = Math.round(Number(raw.amount)*100);
@@ -263,8 +270,7 @@ form.onsubmit = event => {
   } else if (raw.kind === "redeemed" && selectedDeadline) {
     item.deadline = selectedDeadline;
   }
-  $("dialog").close();
-  save([...entries,item]);
+  if (save([...journal.entries,item])) $("dialog").close();
 };
 $("#add").onclick = () => openForm("reading");
 $("#addCost").onclick = () => openForm("cost");
