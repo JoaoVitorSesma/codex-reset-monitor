@@ -1,12 +1,16 @@
+import base64
+import hashlib
 import json
 import os
 import sys
 from datetime import timedelta
 from pathlib import Path
 
+import pytest
 from bs4 import BeautifulSoup
 
 import monitor
+import personal
 import run_monitor
 import state_store
 from common import parse_dt
@@ -111,6 +115,13 @@ def test_private_mode_is_opt_in_and_never_publishes_metrics(tmp_path, monkeypatc
     data = json.loads(BeautifulSoup(page, "html.parser").select_one("#data").string)
     assert data["readings"][0]["used"] == 37.1234
     assert "SENSITIVE" not in page
+    soup = BeautifulSoup(page, "html.parser")
+    policy = soup.find("meta", attrs={"http-equiv": "Content-Security-Policy"})["content"]
+    script = soup.select_one('script[type="module"]').string.encode("utf-8")
+    digest = base64.b64encode(hashlib.sha256(script).digest()).decode("ascii")
+    assert f"script-src 'sha256-{digest}'" in policy
+    for directive in ("default-src", "connect-src", "form-action", "base-uri"):
+        assert f"{directive} 'none'" in policy
     assert not state_store.STATE_PATH.exists()
     assert not Path("state/agenda.ics").exists()
 
@@ -121,6 +132,35 @@ def test_private_mode_is_opt_in_and_never_publishes_metrics(tmp_path, monkeypatc
     for path in ("build/historico.html", "build/agenda.json", "build/agenda.ics", "state/agenda.ics"):
         assert "37.1234" not in Path(path).read_text(encoding="utf-8")
     assert not state_store.STATE_PATH.exists()
+
+
+def test_public_agenda_cannot_replace_local_metrics(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    agenda = {"dates": [], "updated": STAMP, "partial": False, "readings": ["NOT_PUBLIC"], "tokens": {}}
+    page = personal.write_dashboard(agenda, NOW).read_text(encoding="utf-8")
+    data = json.loads(BeautifulSoup(page, "html.parser").select_one("#data").string)
+    assert data["readings"] == []
+    assert data["tokens"] == {"codex": {}, "claude": {}}
+    assert "NOT_PUBLIC" not in page
+
+
+@pytest.mark.parametrize("change", [
+    {"id": "NOT_PUBLIC"}, {"extra": "NOT_PUBLIC"}, {"kind": "other"}, {"product": "other"},
+    {"at": 10**30}, {"updated": False}, {"at": "invalid"},
+])
+def test_invalid_cached_date_is_rebuilt_before_calendar_or_dashboard(tmp_path, monkeypatch, change):
+    monkeypatch.chdir(tmp_path)
+    current = {"events": []}
+    export_local(current, NOW, reuse_latest=False)
+    date = {"id": "a" * 24, "product": "codex", "kind": "banked", "at": STAMP + 60, "updated": STAMP}
+    cache = {"dates": [{**date, **change}], "partial": False, "updated": STAMP}
+    path = Path("build/agenda.json")
+    path.write_text(json.dumps(cache), encoding="utf-8")
+    _, fresh = export_local(current, NOW, reuse_latest=True)
+    assert fresh == {"dates": [], "partial": False, "updated": 0}
+    assert json.loads(path.read_text(encoding="utf-8")) == fresh
+    assert b"BEGIN:VEVENT" not in Path("build/agenda.ics").read_bytes()
 
 
 def test_offline_export_uses_recent_public_dates_and_drops_expired_alerts(tmp_path, monkeypatch):

@@ -95,6 +95,8 @@ Se as anotações não puderem ser lidas, o painel bloqueia a gravação para pr
 
 **Privacidade.** A exportação pessoal lê arquivos locais dos últimos 30 dias, que podem incluir sessões de contas diferentes no mesmo perfil do computador. O HTML contém métricas privadas. O formulário salva anotações e preferências no armazenamento local do navegador, associado ao caminho do arquivo. Trocar de navegador ou remover esses dados pode apagar as anotações. Preserve `build/privado/` fora do Git e não compartilhe o HTML. Mensagens, IDs de sessão, cookies e credenciais não fazem parte da exportação. Discord, histórico público e agenda pública não incluem métricas pessoais.
 
+O painel privado funciona offline. A [política do HTML local](docs/decisoes/2026-12-25-privacidade-painel.md) bloqueia conexões iniciadas por scripts e restringe a execução ao módulo gerado pelo projeto. A agenda em cache precisa seguir o formato público esperado. Se estiver inválida, o painel refaz a agenda com o estado público disponível. Para receber a proteção, gere novamente o painel no caminho habitual.
+
 ## Calendário e lembretes
 
 Os modos `--viewer` e `--personal` geram **`build/agenda.ics`**. Importe o arquivo para copiar os eventos públicos uma vez. **Adicionar ao calendário** baixa um único evento, inclusive para renovações e vencimentos pessoais. O arquivo individual contém o tipo, produto e horários, sem uso ou valores pagos. A importação não acompanha alterações posteriores.

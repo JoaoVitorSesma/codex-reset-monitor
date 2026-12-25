@@ -2,11 +2,12 @@
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from agenda import public_dates, write_calendar
+from agenda import LABELS, public_dates, write_calendar
 from common import display_brt, parse_dt
 from notifications import PRODUCTS, SOURCE_NAMES, STYLES, audience, event_time, explanation
 
@@ -56,6 +57,28 @@ def write_viewer(state: dict, path: Path = Path("build/historico.html")) -> Path
     return path
 
 
+def _valid_agenda(data: object) -> bool:
+    """Confere o cache antes de usá-lo no painel e no calendário público."""
+    def timestamp(value: object) -> bool:
+        # O fim do evento fica cinco minutos depois do início em UTC.
+        return type(value) is int and 0 <= value <= 253402300799 - 300
+
+    if not isinstance(data, dict) or data.keys() != {"dates", "updated", "partial"}:
+        return False
+    if not timestamp(data["updated"]) or type(data["partial"]) is not bool or not isinstance(data["dates"], list):
+        return False
+    for item in data["dates"]:
+        if not isinstance(item, dict) or item.keys() != {"id", "product", "kind", "at", "updated"}:
+            return False
+        if not isinstance(item["id"], str) or not re.fullmatch(r"[0-9a-f]{24}", item["id"]):
+            return False
+        if item["product"] not in PRODUCTS or item["kind"] not in LABELS:
+            return False
+        if not timestamp(item["at"]) or not timestamp(item["updated"]):
+            return False
+    return True
+
+
 def export_local(state: dict, now: datetime, reuse_latest: bool) -> tuple[Path, dict]:
     """Keep the public HTML and its dates together between offline dashboard updates."""
     public = Path("build/historico.html")
@@ -67,9 +90,9 @@ def export_local(state: dict, now: datetime, reuse_latest: bool) -> tuple[Path, 
     if reuse_latest and saved.exists() and public.exists():
         try:
             cached = json.loads(saved.read_text(encoding="utf-8"))
-            if cached["updated"] > updated:
+            if _valid_agenda(cached) and cached["updated"] > updated:
                 agenda = cached
-        except (OSError, ValueError, TypeError, KeyError):
+        except (OSError, ValueError, TypeError, RecursionError):
             pass  # Regenerate a missing or interrupted export from the public state.
     if agenda is None:
         agenda = {
