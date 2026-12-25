@@ -3616,23 +3616,23 @@
   "health": {
     "openai_help": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-25T12:08:24.705845+00:00",
+      "last_success": "2026-12-25T12:23:11.526383+00:00",
       "last_failure": "2026-12-23T10:08:06.627824+00:00",
       "last_error": null,
       "degraded_alert_sent": false,
       "first_failure_at": null
     },
     "openai_community": {
-      "consecutive_failures": 0,
+      "consecutive_failures": 1,
       "last_success": "2026-12-25T12:08:34.562591+00:00",
-      "last_failure": "2026-12-25T10:53:28.008580+00:00",
-      "last_error": null,
+      "last_failure": "2026-12-25T12:23:12.085151+00:00",
+      "last_error": "falha de comunicação",
       "degraded_alert_sent": false,
-      "first_failure_at": null
+      "first_failure_at": "2026-12-25T12:23:12.085151+00:00"
     },
     "willcodexresets": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-25T12:08:35.580078+00:00",
+      "last_success": "2026-12-25T12:23:12.450791+00:00",
       "last_failure": "2026-12-24T02:08:33.904182+00:00",
       "first_failure_at": null,
       "last_error": null,
@@ -3640,7 +3640,7 @@
     },
     "claude_status": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-25T12:08:22.993705+00:00",
+      "last_success": "2026-12-25T12:23:09.244188+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
@@ -3648,7 +3648,7 @@
     },
     "claude_changelog": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-25T12:08:23.159249+00:00",
+      "last_success": "2026-12-25T12:23:09.490156+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
@@ -3656,7 +3656,7 @@
     },
     "claude_help": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-25T12:08:24.107839+00:00",
+      "last_success": "2026-12-25T12:23:11.181579+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
@@ -3664,7 +3664,7 @@
     },
     "resetnote": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-25T12:08:36.494969+00:00",
+      "last_success": "2026-12-25T12:23:13.291448+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
