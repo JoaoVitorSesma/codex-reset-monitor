@@ -86,6 +86,14 @@ Em **Registrar uso ou gasto**, informe uso consumido ou saldo restante, data, ja
 
 Se as anotações não puderem ser lidas, o painel bloqueia a gravação para preservar o conteúdo anterior. Se outra aba alterou os registros, recarregue o painel antes de tentar novamente. Uma falha ao salvar mantém o formulário aberto. As chaves locais e o caminho do HTML permanecem os mesmos.
 
+### Como proteger e restaurar anotações
+
+1. No painel privado, abra **Cópia de segurança das anotações** e escolha **Baixar cópia** antes de trocar de navegador ou mover o HTML.
+2. No outro perfil, abra o painel e escolha **Importar cópia**. Confira os registros novos por produto, os repetidos e os conflitos. Até aqui o navegador ainda não gravou nada.
+3. Escolha **Adicionar novos registros** ou **Cancelar**. A importação mantém os registros locais em caso de conflito e ignora identificadores já presentes. O mesmo arquivo pode ser lido novamente sem duplicar os gastos.
+
+O JSON de até 5 MiB contém somente leituras manuais, cobranças, prazos e resgates de todos os produtos. A preferência de franquia compartilhada e as métricas automáticas ficam de fora. O arquivo não é criptografado. Guarde-o fora do repositório e importe apenas cópias de confiança. [Formato e limites](docs/decisoes/2026-12-25-copia-anotacoes.md).
+
 ### Quando aproveitar o resgate
 
 1. Confira na conta a validade e quais limites o benefício cobre. Cadastre um prazo pessoal quando o anúncio omitir o horário. O painel sinaliza uso alto a partir de 85%, uma sugestão para reavaliar a necessidade de continuar.

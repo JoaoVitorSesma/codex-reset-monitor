@@ -67,6 +67,12 @@ aside p { margin-top: .15rem; }
 details { border-top: 1px solid var(--line); padding: .85rem 0; }
 summary { font-weight: 650; }
 details p { margin: .75rem 0; }
+.backupActions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.backupActions .secondary { margin-top: 0; }
+.backupActions button:disabled { opacity: .6; cursor: default; }
+#preview { background: var(--light); border-radius: .75rem; padding: 1rem; }
+#summary { margin-top: 0; }
+#conflict { color: #82311d; }
 code { overflow-wrap: anywhere; }
 dialog { width: min(92%, 29rem); border: 0; border-radius: .75rem; padding: 1.35rem; color: inherit; }
 dialog::backdrop { background: #10152c66; }
