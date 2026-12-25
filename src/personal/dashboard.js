@@ -123,12 +123,12 @@ $("#notesFile").onchange = async event => {
     const previous = journal;
     const {additions, repeated, conflicts, exportedAt} = previewJournal(text, previous);
     backupStatus.textContent = "Cópia de " + date(exportedAt) + " BRT";
-    $("#summary").textContent = "Novos: " + additions.length + " · Repetidos: " + repeated + " · Conflitos: " + conflicts;
+    $("#summary").textContent = "Novos: " + additions.length + " · Repetidos: " + repeated + " · Conflitos: " + conflicts.length;
     $("#breakdown").textContent = Object.entries(names).flatMap(([key, name]) => {
       const count = additions.filter(row => row.product === key).length;
       return count ? [name + " (" + count + ")"] : [];
     }).join(" · ");
-    $("#conflict").hidden = !conflicts;
+    $("#conflict").hidden = !conflicts.length;
     $("#applyNotes").hidden = !additions.length;
     $("#cancelNotes").textContent = additions.length ? "Cancelar" : "Fechar";
     $("#preview").hidden = false;
