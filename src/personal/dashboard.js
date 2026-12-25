@@ -80,71 +80,6 @@ function downloadDate(item) {
 }
 
 const maxBackupBytes = 5 * 1024 * 1024;
-const backupStatus = $("#backupStatus");
-$("#exportNotes").disabled = $("#chooseNotes").disabled = !journal;
-if (!journal) backupStatus.textContent = "As anotações deste navegador não estão disponíveis.";
-
-$("#exportNotes").onclick = () => {
-  try {
-    const current = readJournal(localStorage);
-    if (!current.entries.length) {
-      backupStatus.textContent = "Nenhuma anotação para exportar.";
-      return;
-    }
-    const file = new Blob([exportJournal(current, seconds())], {type:"application/json"});
-    if (file.size > maxBackupBytes) {
-      backupStatus.textContent = "A cópia ultrapassa o limite de 5 MiB.";
-      return;
-    }
-    downloadFile(file, "reset-monitor-anotacoes-" + isoDay(seconds()) + ".json");
-    backupStatus.textContent = "Download solicitado. Registros na cópia: " + current.entries.length + ".";
-  } catch {
-    backupStatus.textContent = "Não foi possível gerar a cópia. Confira os registros e tente novamente.";
-  }
-};
-
-function closePreview(message) {
-  $("#preview").hidden = true;
-  $("#applyNotes").onclick = null;
-  backupStatus.textContent = message;
-}
-
-$("#cancelNotes").onclick = () => closePreview("Importação cancelada. Nenhum registro alterado.");
-$("#chooseNotes").onclick = () => $("#notesFile").click();
-$("#notesFile").onchange = async event => {
-  const file = event.target.files[0];
-  if (!file) return;
-  event.target.value = "";
-  closePreview("Conferindo a cópia…");
-  $("#chooseNotes").disabled = true;
-  try {
-    if (file.size > maxBackupBytes) throw new Error();
-    const text = new TextDecoder("utf-8", {fatal:true}).decode(await file.arrayBuffer());
-    const previous = journal;
-    const {additions, repeated, conflicts, exportedAt} = previewJournal(text, previous);
-    backupStatus.textContent = "Cópia de " + date(exportedAt) + " BRT";
-    $("#summary").textContent = "Novos: " + additions.length + " · Repetidos: " + repeated + " · Conflitos: " + conflicts.length;
-    $("#breakdown").textContent = Object.entries(names).flatMap(([key, name]) => {
-      const count = additions.filter(row => row.product === key).length;
-      return count ? [name + " (" + count + ")"] : [];
-    }).join(" · ");
-    $("#conflict").hidden = !conflicts.length;
-    $("#applyNotes").hidden = !additions.length;
-    $("#cancelNotes").textContent = additions.length ? "Cancelar" : "Fechar";
-    $("#preview").hidden = false;
-    $("#applyNotes").onclick = () => {
-      if (journal !== previous || !save([...previous.entries, ...additions])) {
-        closePreview("Não foi possível importar. Confira o espaço disponível e recarregue o painel.");
-        return;
-      }
-      closePreview("Importação concluída. Registros adicionados: " + additions.length + ".");
-    };
-  } catch {
-    closePreview("Cópia inválida ou incompatível. Escolha um JSON do painel de até 5 MiB. Nenhuma alteração feita.");
-  } finally {
-    $("#chooseNotes").disabled = false;
-  }
-};
 
 function showWindows(windows, now) {
   const panel = $("#windows");
@@ -361,6 +296,7 @@ $("#add").onclick = () => openForm("reading");
 $("#addCost").onclick = () => openForm("cost");
 $("#close").onclick = () => $("dialog").close();
 setupTransfers();
+setupNotes();
 const buttons = document.querySelectorAll("nav button");
 for (const button of buttons) button.onclick = () => {
   product = button.value;

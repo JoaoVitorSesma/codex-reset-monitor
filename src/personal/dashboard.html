@@ -116,12 +116,36 @@
       <button id="chooseNotes" class="secondary">Importar cópia</button>
       <input type="file" id="notesFile" accept=".json,application/json" hidden>
     </div>
-    <p class="muted">A importação é local. Confira a prévia antes de adicionar registros. Limite de 5 MiB.</p>
+    <p class="muted">A importação é local. Confira a prévia antes de aplicar as mudanças. Limite de 5 MiB.</p>
     <p id="backupStatus" role="status"></p>
     <div id="preview" hidden>
       <p id="summary"></p>
-      <p id="breakdown" class="muted"></p>
-      <p id="conflict" hidden>Os registros em conflito permanecerão como estão neste navegador.</p>
+      <p id="newNotes" class="muted">Novos por produto · <span id="breakdown"></span></p>
+      <div id="conflict" hidden>
+        <h3>Qual versão você quer manter?</h3>
+        <p class="muted">Cada par representa uma anotação. Escolha uma versão por par. Os horários estão em Brasília.</p>
+        <fieldset>
+          <legend id="conflictNumber" aria-live="polite"></legend>
+          <div class="versions">
+            <label>
+              <input type="radio" name="noteVersion" value="local">
+              <span><strong>Manter a versão local</strong><span id="localNote"></span></span>
+            </label>
+            <label>
+              <input type="radio" name="noteVersion" value="incoming">
+              <span><strong>Usar a versão do arquivo</strong><span id="incomingNote"></span></span>
+            </label>
+          </div>
+        </fieldset>
+        <div class="backupActions" id="conflictNav">
+          <button id="previousNote">← Anterior</button>
+          <button id="nextNote">Próximo →</button>
+        </div>
+        <p id="noteProgress" role="status"></p>
+        <p id="replaceNotes" hidden>Ao aplicar, cada versão escolhida do arquivo substituirá a anotação local.
+          <button class="link" id="saveBefore">Baixar cópia atual</button>
+        </p>
+      </div>
       <div class="backupActions">
         <button id="applyNotes" class="primary">Adicionar novos registros</button>
         <button id="cancelNotes">Cancelar</button>
@@ -166,6 +190,7 @@
 /*storage.mjs*/
 /*portability.mjs*/
 /*transfer.js*/
+/*notes.js*/
 /*dashboard.js*/
 </script>
 </html>

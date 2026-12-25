@@ -98,7 +98,11 @@ O arquivo `reset-monitor-uso-*.json` é privado, sem criptografia e limitado a 5
 
 1. No painel privado, abra **Cópia de segurança das anotações** e escolha **Baixar cópia** antes de trocar de navegador ou mover o HTML.
 2. No outro perfil, abra o painel e escolha **Importar cópia**. Confira os registros novos por produto, os repetidos e os conflitos. Até aqui o navegador ainda não gravou nada.
-3. Escolha **Adicionar novos registros** ou **Cancelar**. A importação mantém os registros locais em caso de conflito e ignora identificadores já presentes. O mesmo arquivo pode ser lido novamente sem duplicar os gastos.
+3. Se só houver registros novos e repetidos, escolha **Adicionar novos registros**. O painel ignora as repetições. Se tudo já estiver salvo, basta fechar a prévia.
+4. Se uma anotação tiver o mesmo identificador e conteúdo diferente, compare o par e escolha **Manter a versão local** ou **Usar a versão do arquivo**. Use **Anterior** e **Próximo** para revisar todos os conflitos. Nenhuma opção vem marcada.
+5. Confira quantas anotações serão incluídas e substituídas. Antes de substituir, use **Baixar cópia atual** para guardar a versão anterior. Escolha **Aplicar escolhas** para salvar tudo de uma vez ou **Cancelar** para descartar a importação.
+
+Reimportar o mesmo arquivo preserva as cobranças já incluídas. Se você manteve uma versão local diferente, o painel voltará a pedir uma escolha para ela. Para recuperar uma versão anterior, importe a cópia guardada e escolha a versão do arquivo para a anotação desejada. A importação preserva os registros ausentes da cópia.
 
 O JSON de até 5 MiB contém somente leituras manuais, cobranças, prazos e resgates de todos os produtos. A preferência de franquia compartilhada e as métricas automáticas ficam de fora. O arquivo não é criptografado. Guarde-o fora do repositório e importe apenas cópias de confiança. [Formato e limites](docs/decisoes/2026-12-25-copia-anotacoes.md).
 

@@ -8,9 +8,17 @@ O arquivo é um JSON UTF-8 com formato `reset-monitor:manual`, versão numérica
 
 ## Restauração
 
-A prévia conta as inclusões por produto. A comparação usa o identificador do registro, pois duas transações iguais podem ser legítimas. Um mesmo ID com conteúdo diferente é um conflito. O painel mantém a versão local e permite adicionar somente registros novos. Cópias produzidas de forma independente podem ter IDs diferentes para o mesmo lançamento. Confira a prévia antes de confirmar.
+A prévia conta as inclusões por produto. A comparação usa o identificador do registro, pois duas transações iguais podem ser legítimas. Cópias produzidas de forma independente podem ter IDs diferentes para o mesmo lançamento. Confira a prévia antes de confirmar.
 
-A aplicação grava a lista em uma única chamada após conferir a versão local. Falha ao ler, cancelamento e erro ao gravar preservam a versão anterior. Os [testes de importação](../../tests/import.test.mjs) cobrem reimportação, conflito e arquivos inválidos.
+## Escolha entre versões
+
+Um mesmo ID com conteúdo diferente é um conflito. A ordem dos campos e a diferença entre renovação ausente e nula não alteram o significado de uma leitura. O horário de exportação informa quando a cópia foi gerada. Ele não identifica qual anotação foi editada por último. Manter as duas versões com IDs novos poderia duplicar gastos e resgates.
+
+A [prévia](../../src/personal/notes.js) apresenta um par por vez e exige uma escolha por ID, sem opção inicial. A pessoa pode revisar as escolhas, baixar uma cópia das anotações atuais e cancelar antes de confirmar. A versão escolhida é usada por inteiro, inclusive o vínculo da oferta. Substituições mantêm a posição e o ID. Inclusões entram no fim. Registros locais ausentes do arquivo permanecem intactos.
+
+O [armazenamento](../../src/personal/storage.mjs) confere se o conteúdo local ainda corresponde ao da prévia antes de gravar a lista em uma única chamada. Se nada mudar, mantém até a representação original das anotações antigas sem ID. Uma escolha ausente, um arquivo inválido, uma edição detectada em outra aba ou uma falha ao salvar interrompe a importação. A conferência não oferece bloqueio entre abas que gravem simultaneamente.
+
+Os [testes de importação](../../tests/import.test.mjs) cobrem escolhas mistas, zero real, reimportação, resgates simultâneos e falhas. Para desfazer uma substituição, importe a cópia anterior e escolha a versão do arquivo. Registros novos podem ser excluídos individualmente. Rever a regra antes de sincronizar edições ou exclusões entre dispositivos.
 
 ## Limites
 
