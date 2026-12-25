@@ -3575,31 +3575,31 @@
   "health": {
     "openai_help": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-25T02:53:07.573671+00:00",
+      "last_success": "2026-12-25T03:08:17.495009+00:00",
       "last_failure": "2026-12-23T10:08:06.627824+00:00",
       "last_error": null,
       "degraded_alert_sent": false,
       "first_failure_at": null
     },
     "openai_community": {
-      "consecutive_failures": 0,
+      "consecutive_failures": 1,
       "last_success": "2026-12-25T02:53:19.283838+00:00",
-      "last_failure": "2026-12-24T21:08:22.861036+00:00",
-      "last_error": null,
+      "last_failure": "2026-12-25T03:08:17.683658+00:00",
+      "last_error": "falha de comunicação",
       "degraded_alert_sent": false,
-      "first_failure_at": null
+      "first_failure_at": "2026-12-25T03:08:17.683658+00:00"
     },
     "codexreset": {
-      "consecutive_failures": 3764,
+      "consecutive_failures": 3765,
       "last_success": "2026-11-16T04:22:47.266105+00:00",
-      "last_failure": "2026-12-25T02:53:19.797529+00:00",
+      "last_failure": "2026-12-25T03:08:17.742913+00:00",
       "last_error": "falha de comunicação",
       "degraded_alert_sent": true,
       "first_failure_at": "2026-11-16T04:37:46.130785+00:00"
     },
     "willcodexresets": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-25T02:53:20.690422+00:00",
+      "last_success": "2026-12-25T03:08:18.596890+00:00",
       "last_failure": "2026-12-24T02:08:33.904182+00:00",
       "first_failure_at": null,
       "last_error": null,
@@ -3607,7 +3607,7 @@
     },
     "claude_status": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-25T02:53:06.176451+00:00",
+      "last_success": "2026-12-25T03:08:14.989622+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
@@ -3615,7 +3615,7 @@
     },
     "claude_changelog": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-25T02:53:06.399342+00:00",
+      "last_success": "2026-12-25T03:08:15.172822+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
@@ -3623,7 +3623,7 @@
     },
     "claude_help": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-25T02:53:07.285007+00:00",
+      "last_success": "2026-12-25T03:08:16.973352+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
