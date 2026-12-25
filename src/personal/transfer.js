@@ -18,9 +18,10 @@ function syncProfileControls() {
     (incompleteUsage(metrics) ? " · Leitura parcial" : "");
 }
 
-function updateProfile(next) {
+async function updateProfile(next) {
   try {
-    profile = saveProfile(localStorage, profile, next);
+    const previous = profile;
+    profile = await accessStorage(usageKey, "readwrite", store => saveProfile(store, previous, next));
   } catch {
     syncProfileControls();
     $("#profileError").textContent = "Alteração não salva. Confira o espaço disponível ou recarregue se editou em outra aba.";
@@ -101,16 +102,19 @@ function previewTransfer(file) {
   selectionChanged();
   $("#usagePreview").hidden = false;
   transferMessage("");
-  $("#applyUsage").onclick = () => {
+  $("#applyUsage").onclick = async () => {
     const next = withImport(previous, file, {metrics:takeMetrics.checked, preferences:takePreferences.checked});
-    if (updateProfile(next)) closeUsagePreview("Seleção aplicada neste navegador.");
+    $("#transfer").inert = true;
+    const saved = await updateProfile(next);
+    $("#transfer").inert = false;
+    if (saved) closeUsagePreview("Seleção aplicada neste navegador.");
     else closeUsagePreview("Não foi possível salvar. Os dados anteriores foram preservados.", true);
   };
 }
 
-function setupTransfers() {
+async function setupTransfers() {
   try {
-    profile = readProfile(localStorage);
+    profile = await accessStorage(usageKey, "readonly", readProfile);
   } catch {
     $("#profileError").textContent = "Não foi possível ler as métricas importadas ou preferências. Recarregue antes de gravar.";
     for (const el of document.querySelectorAll("#transfer button, #shared, #range")) el.disabled = true;
