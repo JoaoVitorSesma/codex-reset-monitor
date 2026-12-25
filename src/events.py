@@ -31,8 +31,21 @@ def compatible_scope(a: str, b: str) -> bool:
 
 def find_matching_event(state: dict, signal: Signal, assessment: Assessment) -> dict | None:
     anchor = event_anchor(signal, assessment)
+    # O mesmo GUID pode receber confirmação dias depois, quando já há outro
+    # evento mais próximo do horário da atualização.
+    if signal.source_kind == "resetnote":
+        for event in reversed(state.get("events", [])):
+            if event.get("product", "codex") != signal.product or event.get("type") != assessment.type:
+                continue
+            if any(src.get("signal_id") == signal.id for src in event.get("sources", [])):
+                return event
+
     for event in reversed(state.get("events", [])):
         if event.get("product", "codex") != signal.product or event.get("type") != assessment.type:
+            continue
+        if signal.source_kind == "resetnote" and any(
+            src.get("source_kind") == "resetnote" for src in event.get("sources", [])
+        ):
             continue
         if signal.product == "claude" or assessment.type in {"promotion", "limit_change"}:
             # A campaign or an incident can last days. Distinct announcements

@@ -19,6 +19,7 @@ SOURCE_TRUST = {
     "community": 35,
     "tracker": 85,
     "tracker_secondary": 82,
+    "resetnote": 82,
     "tracker_tibo": 95,
     "claude_status": 100,
     "claude_changelog": 100,
@@ -427,7 +428,33 @@ def assess_benefits(signal: Signal) -> list[Assessment]:
     return benefits
 
 
+def assess_resetnote(signal: Signal) -> Assessment:
+    """Exige evidência na descrição. Há títulos de conclusão baseados só em relatos."""
+    title = re.sub(r"^day [0-9]+ · ", "", normalize_language(signal.title))
+    description = normalize_language(signal.text)
+    trust = source_trust(signal)
+    scope = extract_scope(description)
+    if title in {"reset complete", "reset applied", "reset completion confirmed"} and re.fullmatch(
+        r"confirmed by (?:the |an )?official (?:reset )?completion (?:post|announcement)"
+        r"|tibo confirmed the (?:previous )?(?:global )?reset (?:was|is) complete"
+        r"|confirmed by tibo's completion post(?: and user reports[^?]*)?"
+        r"|confirmed by a follow-up post saying it had fully rolled out",
+        description.split(".", 1)[0],
+    ):
+        return Assessment("automatic_reset", "confirmed", scope, trust, "completed", "explicit")
+    if title == "reset announced" and description.startswith("a follow-up reply says it applies the next day."):
+        return Assessment("automatic_reset", "likely", scope, trust, "future", "explicit")
+    if title in {"banked reset", "banked reset granted"} and description.startswith((
+        "official confirmation that the banked reset has been granted.",
+        "an announcement about a banked reset for later use.",
+    )):
+        return Assessment("banked_reset", "banked", scope, trust, "announced", "explicit")
+    return Assessment(None, None, scope, trust, "ambiguous", "non-announcement")
+
+
 def assess_signal(signal: Signal) -> Assessment:
+    if signal.source_kind == "resetnote":
+        return assess_resetnote(signal)
     text = normalize_language(f"{signal.title} {signal.text}".strip())
     if signal.source_kind in {"claude_status", "help", "tracker_tibo"}:
         text = normalize_language(signal.text)

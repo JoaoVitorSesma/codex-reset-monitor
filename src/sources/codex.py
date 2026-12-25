@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import re
-from datetime import datetime, timedelta
+from datetime import timedelta, timezone
+from email.utils import parsedate_to_datetime
 from time import monotonic
+from xml.etree import ElementTree
 
 import requests
 from bs4 import BeautifulSoup
@@ -13,9 +15,8 @@ from sources.http import get_public
 
 HELP_URL = "https://help.openai.com/en/articles/20001498-how-banked-codex-resets-work"
 COMMUNITY_BASE = "https://community.openai.com"
-CODEXRESET_URL = "https://codexreset.org/"
-CODEXRESET_HISTORY_URL = "https://codexreset.org/codex-reset-history"
 WILL_CODEX_RESETS_URL = "https://willcodexresets.com/"
+RESETNOTE_BASE = "https://codexreset.postharness.com/en/"
 
 COMMUNITY_QUERIES = [
     "codex reset order:latest",
@@ -119,136 +120,53 @@ def fetch_community() -> list[Signal]:
     return list(collected.values())
 
 
-def _tracker_signal(kind: str, title: str, created: datetime, body: str, raw: str) -> Signal:
-    status_word = "confirmed" if kind in {"forced reset", "compensation"} else "banked"
-    signal_text = f"{status_word} {kind}. {title}. {body}"
-    return Signal(
-        id=f"tracker-{sha(raw)[:20]}",
-        source_kind="tracker",
-        source_name="codexreset.org",
-        title=title,
-        text=signal_text,
-        raw=raw,
-        username="codexreset.org",
-        created_at=created.isoformat(),
-        url=CODEXRESET_HISTORY_URL,
-    )
+def parse_resetnote(content: bytes) -> list[Signal]:
+    """Lê o RSS em inglês. A data é a da publicação, não a da renovação."""
+    if len(content) > 256 * 1024:
+        raise ValueError("RSS do ResetNote acima do limite")
+    xml = content.decode("utf-8-sig")
+    # O feed não precisa de DTD, entidades personalizadas nem outras codificações.
+    if "<!DOCTYPE" in xml or "<!ENTITY" in xml or "\x00" in xml:
+        raise ValueError("Declaração XML não permitida")
+    try:
+        root = ElementTree.fromstring(xml)
+    except ElementTree.ParseError:
+        raise ValueError("RSS do ResetNote inválido") from None
 
+    channel = root.find("channel")
+    if (
+        root.tag != "rss" or channel is None
+        or channel.findtext("link") != RESETNOTE_BASE
+        or channel.findtext("title") != "ResetNote: Codex reset history"
+    ):
+        raise ValueError("Canal inesperado do ResetNote")
 
-def parse_tracker_history_loose(text: str) -> list[Signal]:
-    """Fallback parser resilient to tracker heading/markup changes."""
-    normalized = re.sub(r"\s+", " ", text)
-    date_pattern = re.compile(
-        r"(?P<date>[A-Z][a-z]{2,8} \d{1,2}, \d{4} at \d{1,2}:\d{2} [AP]M UTC)",
-        flags=re.I,
-    )
-    signals: list[Signal] = []
-    seen_dates: set[str] = set()
-
-    for match in date_pattern.finditer(normalized):
-        created = parse_dt(match.group("date"))
-        if not created or created < utc_now() - timedelta(days=21):
+    now = utc_now()
+    signals = []
+    for item in channel.findall("item"):
+        guid = item.findtext("guid", "").strip()
+        link = f"{RESETNOTE_BASE}#r-{guid}"
+        if not re.fullmatch(r"[0-9]{1,24}", guid) or item.findtext("link") != link:
+            raise ValueError("Referência inválida do ResetNote")
+        title = item.findtext("title", "").strip()
+        description = item.findtext("description", "").strip()
+        posted = parsedate_to_datetime(item.findtext("pubDate", ""))
+        if not title or not description or posted.tzinfo is None:
+            raise ValueError("Registro incompleto do ResetNote")
+        if not now - timedelta(days=21) <= posted <= now:
             continue
-
-        before = normalized[max(0, match.start() - 320):match.start()]
-        after = normalized[match.end():match.end() + 1500]
-        context = f"{before} {after}"
-        lower = context.lower()
-
-        if "reset" not in lower or "codex" not in lower:
-            continue
-
-        nearby_before = before[-260:].lower()
-        nearby_after = after[:600].lower()
-        if "banked reset" in nearby_before or "banked reset" in nearby_after:
-            kind = "banked reset"
-        elif "compensation" in nearby_before or "compensation" in nearby_after:
-            kind = "compensation"
-        else:
-            kind = "forced reset"
-
-        title_match = re.search(
-            r"(Global Codex[^.]{0,120}(?:reset|compensation)|[^.]{0,80}banked reset|[^.]{0,80}hard reset)",
-            before[-260:] + " " + after[:260],
-            flags=re.I,
-        )
-        title = clean_text(title_match.group(1)) if title_match else (
-            "Codex banked reset" if kind == "banked reset" else "Global Codex quota reset"
-        )
-        body = clean_text(after)[:1800]
-        date_key = created.isoformat()
-        if date_key in seen_dates:
-            continue
-        seen_dates.add(date_key)
-        raw = f"{kind} {title} {match.group('date')} {body}"
-        signals.append(_tracker_signal(kind, title, created, body, raw))
-
-    return signals[:12]
-
-
-def parse_tracker_history(text: str) -> list[Signal]:
-    normalized = re.sub(r"\s+", " ", text)
-    entry_pattern = re.compile(
-        r"(?P<kind>forced reset|banked reset|compensation)\s+"
-        r"(?P<title>(?:Global Codex[^.]{0,100}reset|[^.]{0,100}banked reset|[^.]{0,100}hard reset|[^.]{0,100}reset))\s+"
-        r"(?P<date>[A-Z][a-z]+ \d{1,2}, \d{4} at \d{1,2}:\d{2} [AP]M UTC)\s+"
-        r"(?P<body>.*?)(?=(?:forced reset|banked reset|compensation)\s+|\Z)",
-        flags=re.I,
-    )
-
-    signals: list[Signal] = []
-    for match in list(entry_pattern.finditer(normalized))[:12]:
-        created = parse_dt(match.group("date"))
-        if not created or created < utc_now() - timedelta(days=21):
-            continue
-        kind = match.group("kind").lower()
-        title = clean_text(match.group("title"))
-        body = clean_text(match.group("body"))[:1800]
-        signals.append(_tracker_signal(kind, title, created, body, match.group(0)))
-
-    return signals or parse_tracker_history_loose(text)
-
-def parse_tracker_tibo(text: str) -> list[Signal]:
-    normalized = re.sub(r"\s+", " ", text)
-    matches = re.finditer(r"Tibo Sottiaux\s*@thsottiaux(?P<body>.{0,1400})", normalized, flags=re.I)
-    signals: list[Signal] = []
-    for match in matches:
-        body = match.group("body")
-        body = re.split(
-            r"(?:OpenAI\s*@OpenAI|Romain Huet\s*@|Greg Brockman\s*@|Sam Altman\s*@|Codex reset timeline)",
-            body,
-            maxsplit=1,
-            flags=re.I,
-        )[0]
-        body = clean_text(body)
-        if not re.search(r"reset|limit|usage|credit|tokens?", body, re.I):
+        # Uma previsão para o dia seguinte pode chegar atrasada no RSS manual.
+        if title.lower().endswith("reset announced") and now - posted > timedelta(days=2):
             continue
         signals.append(Signal(
-            id=f"tracker-tibo-{sha(body)[:20]}",
-            source_kind="tracker_tibo",
-            source_name="Tibo via codexreset.org",
-            title="Latest monitored Tibo signal",
-            text=body,
-            raw=body,
-            username="thsottiaux",
-            created_at="",  # This excerpt has no reliable publication timestamp.
-            url=CODEXRESET_URL,
+            id=f"resetnote-{guid}", source_kind="resetnote", source_name="ResetNote",
+            title=title, text=description, url=link, created_at=posted.astimezone(timezone.utc).isoformat(),
         ))
-    return signals[:3]
-
-
-def fetch_codexreset() -> list[Signal]:
-    history_response = get_public(CODEXRESET_HISTORY_URL, timeout=30)
-    history_text = BeautifulSoup(history_response.text, "html.parser").get_text(" ", strip=True)
-
-    home_response = get_public(CODEXRESET_URL, timeout=30)
-    home_text = BeautifulSoup(home_response.text, "html.parser").get_text(" ", strip=True)
-
-    signals = parse_tracker_history(history_text)
-    signals.extend(parse_tracker_tibo(home_text))
-    if not signals:
-        raise RuntimeError("tracker responded but no supported reset/Tibo signals were parsed")
     return signals
+
+
+def fetch_resetnote() -> list[Signal]:
+    return parse_resetnote(get_public(RESETNOTE_BASE, "rss.xml", timeout=15).content)
 
 
 def parse_willcodexresets(text: str) -> list[Signal]:

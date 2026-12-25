@@ -51,6 +51,8 @@ def load_state() -> dict:
     for key, value in default.items():
         raw.setdefault(key, value)
 
+    # O coletor antigo foi retirado. Seus eventos e evidências seguem no histórico.
+    raw["health"].pop("codexreset", None)
     raw["events"] = [
         event
         for event in raw.get("events", [])
