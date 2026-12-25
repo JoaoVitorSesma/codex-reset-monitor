@@ -57,9 +57,14 @@ function checkMetrics(metrics) {
   }
 }
 
+// No HTML local, "partial" se refere à agenda pública. Só "skipped" mede falhas de leitura.
+export function incompleteUsage(source) {
+  return Object.hasOwn(source, "skipped") ? source.skipped > 0 : source.partial;
+}
+
 export function exportUsage(source, settings, now) {
   const metrics = source && {
-    generated:source.generated, partial:source.partial === true || source.skipped > 0,
+    generated:source.generated, partial:incompleteUsage(source),
     tokens:{codex:source.tokens.codex, claude:source.tokens.claude},
     readings:source.readings.map(({product, period, at, used, reset}) => ({product, period, at, used, reset})),
   };

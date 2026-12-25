@@ -25,6 +25,8 @@ test("the export projects numeric fields, not notes, browser data, names or iden
   const json = exportUsage(more, {...prefs,secret:"PRIVATE"}, now);
   assert.doesNotMatch(json, /PRIVATE|session|dates|path|secret|skipped/);
   assert.equal(JSON.parse(json).metrics.partial, true);
+  assert.equal(JSON.parse(exportUsage({...local,partial:true},null,now)).metrics.partial, false);
+  assert.equal(JSON.parse(exportUsage(JSON.parse(json).metrics,null,now)).metrics.partial, true);
   assert.equal(JSON.parse(exportUsage(null,prefs,now)).metrics, null);
   assert.equal(JSON.parse(exportUsage(local,null,now)).preferences, null);
   assert.throws(() => exportUsage(null,null,now));
@@ -89,4 +91,16 @@ test("one invalid field or duplicate rejects the entire file", () => {
     {tokens:{codex:{},claude:{},private:{}}},
   ]) bad.push({metrics:{...metrics,...change}});
   for (const change of bad) assert.throws(() => previewUsage(JSON.stringify({...JSON.parse(text),...change})));
+});
+
+test("a snapshot includes exactly the last 30 Brasília dates even across midnight UTC", () => {
+  const generated = Date.parse("2026-12-26T02:59:59Z") / 1000;
+  const first = Date.parse("2026-11-26T03:00:00Z") / 1000;
+  const row = {...reading,at:first,reset:null};
+  const tokens = {codex:{"2026-11-26":[0,0,0],[today]:[1,2,3]}, claude:{}};
+  const source = {...local,generated,tokens,readings:[row]};
+  const copy = previewUsage(exportUsage(source,null,generated));
+  assert.deepEqual(copy.metrics.tokens,tokens);
+  assert.throws(() => exportUsage({...source,generated:generated+1},null,generated+1));
+  assert.throws(() => exportUsage({...source,readings:[{...row,at:first-1}]},null,generated));
 });

@@ -116,8 +116,11 @@ def test_private_mode_is_opt_in_and_never_publishes_metrics(tmp_path, monkeypatc
     assert data["readings"][0]["used"] == 37.1234
     assert "SENSITIVE" not in page
     soup = BeautifulSoup(page, "html.parser")
+    assert soup.select_one("#usagePreview").has_attr("hidden")
+    assert all(not field.has_attr("checked") for field in soup.select("#usagePreview input"))
     policy = soup.find("meta", attrs={"http-equiv": "Content-Security-Policy"})["content"]
     script = soup.select_one('script[type="module"]').string.encode("utf-8")
+    assert b"function setupTransfers(" in script and b"function previewUsage(" in script
     digest = base64.b64encode(hashlib.sha256(script).digest()).decode("ascii")
     assert f"script-src 'sha256-{digest}'" in policy
     for directive in ("default-src", "connect-src", "form-action", "base-uri"):
@@ -130,7 +133,9 @@ def test_private_mode_is_opt_in_and_never_publishes_metrics(tmp_path, monkeypatc
         monkeypatch.setattr(sys, "argv", ["run_monitor.py", mode])
         assert run_monitor.main() == 0
     for path in ("build/historico.html", "build/agenda.json", "build/agenda.ics", "state/agenda.ics"):
-        assert "37.1234" not in Path(path).read_text(encoding="utf-8")
+        public = Path(path).read_text(encoding="utf-8")
+        assert "37.1234" not in public
+        assert "reset-monitor:usage" not in public
     assert not state_store.STATE_PATH.exists()
 
 
