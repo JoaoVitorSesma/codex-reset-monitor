@@ -24,6 +24,8 @@ npx wrangler deploy
 
 No Windows, se precisar usar o cofre do sistema para o login, execute `npx wrangler login --use-keyring`. Depois do próximo disparo previsto, confira no GitHub Actions uma execução de **Reset Monitor** com evento `workflow_dispatch`. A raiz da URL do Worker devolve o estado da execução mais recente.
 
+Mantenha `fetch_redirect_error` em [wrangler.toml](wrangler.toml) enquanto a data de compatibilidade for anterior a 22/12/2026. Sem essa opção, o Worker rejeita as chamadas com `redirect: "error"` antes de consultar o GitHub ou enviar ao Discord. Após publicar, confira se a raiz responde HTTP 200 com `ok: true` e se o ID corresponde à última execução do monitor. [Compatibilidade do Cloudflare](https://developers.cloudflare.com/workers/runtime-apis/request/)
+
 ## Alertas técnicos
 
 As consultas e os disparos autenticados no GitHub têm limite de 15 segundos por requisição e recusam redirecionamentos. Em caso de falha, a raiz do Worker e a rota de teste devolvem uma mensagem fixa, sem repassar detalhes de exceções. A rota `/watchdog-test` só aceita POST com o token de teste configurado e válido.
