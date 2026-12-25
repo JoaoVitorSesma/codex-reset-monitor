@@ -3616,7 +3616,7 @@
   "health": {
     "openai_help": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-25T14:08:20.634867+00:00",
+      "last_success": "2026-12-25T14:23:07.471906+00:00",
       "last_failure": "2026-12-23T10:08:06.627824+00:00",
       "last_error": null,
       "degraded_alert_sent": false,
@@ -3624,7 +3624,7 @@
     },
     "openai_community": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-25T14:08:26.706069+00:00",
+      "last_success": "2026-12-25T14:23:18.259306+00:00",
       "last_failure": "2026-12-25T12:23:12.085151+00:00",
       "last_error": null,
       "degraded_alert_sent": false,
@@ -3632,7 +3632,7 @@
     },
     "willcodexresets": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-25T14:08:27.951122+00:00",
+      "last_success": "2026-12-25T14:23:20.257304+00:00",
       "last_failure": "2026-12-24T02:08:33.904182+00:00",
       "first_failure_at": null,
       "last_error": null,
@@ -3640,7 +3640,7 @@
     },
     "claude_status": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-25T14:08:18.608289+00:00",
+      "last_success": "2026-12-25T14:23:05.159608+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
@@ -3648,7 +3648,7 @@
     },
     "claude_changelog": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-25T14:08:18.851152+00:00",
+      "last_success": "2026-12-25T14:23:05.447475+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
@@ -3656,7 +3656,7 @@
     },
     "claude_help": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-25T14:08:20.261566+00:00",
+      "last_success": "2026-12-25T14:23:06.473872+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
@@ -3664,7 +3664,7 @@
     },
     "resetnote": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-25T14:08:28.761744+00:00",
+      "last_success": "2026-12-25T14:23:21.137116+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
