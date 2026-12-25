@@ -19,18 +19,15 @@ const labels = {
   mixed:"Eventos simultâneos",
 };
 const colors = {likely:"#b98310", banked:"#773ec4", promotion:"#da2377", cycle:"#5365a4"};
-const sharedKey = "reset-monitor:shared:v1";
 let journal;
 let product = "codex";
 const form = $("#record"), fields = form.elements;
 let selectedOffer;
 try {
   journal = readJournal(localStorage);
-  $("#shared").checked = localStorage.getItem(sharedKey) === "true";
 } catch {
   $("#storageError").textContent = "Não foi possível ler os dados locais. A gravação de registros está bloqueada para preservar os dados. Confira o armazenamento e recarregue o painel.";
   journal = null;
-  $("#shared").disabled = true;
 }
 
 function put(parent, tag, text, className = "") {
@@ -174,7 +171,8 @@ function showWindows(windows, now) {
       w.reset > now ? "Renova em " + date(w.reset) : "Renovação sem horário informado";
     put(row,"p",when);
     const origin = product === "chatgpt" && w.product === "codex" ? " do Codex · franquia compartilhada" : "";
-    put(row,"p","Leitura " + (w.kind ? "manual" : "local") + origin + " de " + date(w.at) +
+    const source = w.kind ? "manual" : profile.useCopy ? "importada" : "local";
+    put(row,"p","Leitura " + source + origin + " de " + date(w.at) +
       (w.previous ? " · Antes " + pct(w.previous.used) + " em " + date(w.previous.at) : ""),"muted");
   });
 }
@@ -212,22 +210,25 @@ function showDates(upcoming, now) {
   }
 }
 
-function showActivity(manual, now) {
+function showActivity(manual, now, metrics) {
   const count = Number($("#range").value);
-  const {days, total, sums} = dailyTotals(data.tokens[product] || {}, isoDay(now), count);
-  $("#total").textContent = total ? int(total) : "Sem dados";
+  const tokens = metrics.tokens[product] || {};
+  const {days, total, sums} = dailyTotals(tokens, isoDay(now), count);
+  const hasData = days.some(d => Object.hasOwn(tokens, d.date));
+  $("#total").textContent = hasData ? int(total) : "Sem dados";
   const chart = $("#chart");
   chart.replaceChildren();
-  chart.hidden = !total;
+  chart.hidden = !hasData;
   $("#parts").replaceChildren();
-  if (total) {
-    const peak = Math.max(...days.map(d => d.total));
+  if (hasData) {
+    const peak = Math.max(1, ...days.map(d => d.total));
     for (const d of days) {
-      const text = d.date.split("-").reverse().join("/") + " · " + (d.total ? int(d.total) + " tokens" : "sem registros");
+      const known = Object.hasOwn(tokens, d.date);
+      const text = d.date.split("-").reverse().join("/") + " · " + (known ? int(d.total) + " tokens" : "sem registros");
       const bar = put(chart,"button","");
       bar.setAttribute("aria-label", text);
       bar.title = text;
-      bar.dataset.empty = !d.total;
+      bar.dataset.empty = !known;
       bar.style.setProperty("--value", Math.max(4,100 * d.total / peak) + "%");
       bar.onclick = () => {
         for (const el of chart.children) el.setAttribute("aria-pressed", String(bar === el));
@@ -240,7 +241,7 @@ function showActivity(manual, now) {
       put(part,"span",int(sums[i]));
     });
   } else {
-    $("#chartLegend").textContent = product === "chatgpt" ? "As conversas do ChatGPT não são lidas." : "Nenhuma resposta local encontrada no período.";
+    $("#chartLegend").textContent = product === "chatgpt" ? "As conversas do ChatGPT não são lidas." : "Nenhuma atividade nesta origem no período.";
   }
   const totals = {};
   for (const item of manual.filter(r => r.kind === "cost" && isoDay(r.at) >= days[0].date && r.at <= now)) {
@@ -271,19 +272,22 @@ function render(clockOnly = false) {
   $("#sharedOption").hidden = product !== "chatgpt";
   const shared = product === "chatgpt" && $("#shared").checked;
   const sameQuota = r => r.product === product || (shared && r.product === "codex");
-  const readings = [...data.readings.filter(sameQuota), ...entries.filter(r => sameQuota(r) && r.kind === "reading")];
+  const metrics = selectMetrics(data, profile);
+  const readings = [...metrics.readings.filter(sameQuota), ...entries.filter(r => sameQuota(r) && r.kind === "reading")];
   const windows = Object.keys(periods).map(p => windowStats(readings, p, now));
   const markers = [...data.dates.filter(d => d.product === product), ...manual.filter(e => ["banked","redeemed"].includes(e.kind))];
   if (shared) {
     markers.push(...data.dates.filter(d => d.product === "codex" && ["confirmed","likely"].includes(d.kind)));
   }
   const upcoming = upcomingDates(windows, markers, now);
-  $("#source").textContent = shared ? "Limite conjunto de ChatGPT e Codex. A leitura não separa o consumo de cada aplicativo. As previsões de reset são do Codex." : productNote[product];
+  const note = profile.useCopy && product !== "chatgpt" ?
+    "As métricas automáticas vêm da cópia importada. As anotações manuais continuam sendo as deste navegador." : productNote[product];
+  $("#source").textContent = shared ? "Limite conjunto de ChatGPT e Codex. A leitura não separa o consumo de cada aplicativo. As previsões de reset são do Codex." : note;
   $("#tip").textContent = guidance(windows, upcoming, now);
   showWindows(windows, now);
   showDates(upcoming, now);
   if (clockOnly) return;
-  showActivity(manual, now);
+  showActivity(manual, now, metrics);
   showChanges(readings, markers, now);
   const list = $("#entries");
   list.replaceChildren();
@@ -356,16 +360,7 @@ form.onsubmit = event => {
 $("#add").onclick = () => openForm("reading");
 $("#addCost").onclick = () => openForm("cost");
 $("#close").onclick = () => $("dialog").close();
-$("#range").onchange = () => render();
-$("#shared").onchange = () => {
-  try {
-    localStorage.setItem(sharedKey, String($("#shared").checked));
-  } catch {
-    $("#notice").dataset.success = "false";
-    $("#notice").textContent = "Preferência válida somente até fechar ou recarregar a página.";
-  }
-  render();
-};
+setupTransfers();
 const buttons = document.querySelectorAll("nav button");
 for (const button of buttons) button.onclick = () => {
   product = button.value;
@@ -373,7 +368,6 @@ for (const button of buttons) button.onclick = () => {
   $("#notice").textContent = "";
   render();
 };
-$("#stamp").textContent = "Painel privado · Gerado em " + date(data.generated) + " BRT";
 if (data.skipped) $("#notice").textContent = "Arquivos locais sem leitura completa · " + data.skipped;
 render();
 let displayedDay = isoDay(seconds());

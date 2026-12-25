@@ -102,7 +102,7 @@ Começar pelo comportamento existente. Registrar exemplos de estado antigo e nov
 
 O HTML original deve conseguir ler `reset-monitor:entries:v1` e `reset-monitor:shared:v1` no mesmo navegador e caminho. Um site em outro endereço precisa receber uma exportação explícita. O comportamento do armazenamento para arquivos locais varia entre navegadores. [Referência do localStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)
 
-**Entrega local de 25/12/2026.** A [cópia das anotações](../decisoes/2026-12-25-copia-anotacoes.md) já permite transferir registros manuais com prévia, cancelamento e reimportação sem duplicar identificadores. Permanecem pendentes a portabilidade da preferência compartilhada e das métricas automáticas, o tratamento de versões conflitantes com substituição opcional e a importação no site.
+**Entrega local de 25/12/2026.** A [cópia das anotações](../decisoes/2026-12-25-copia-anotacoes.md) permite transferir registros manuais com prévia, cancelamento e reimportação sem duplicar identificadores. A [transferência de uso](../decisoes/2026-12-25-portabilidade-uso.md) permite levar as métricas automáticas, a franquia compartilhada e o período selecionado. É possível voltar à coleta local sem somar duas origens. Permanecem pendentes a substituição opcional de anotações em conflito e a importação no site.
 
 **Critério de saída** — Recuperar as anotações anteriores no arquivo original, exportá-las e conferir os totais. Reprocessar uma cópia de estado v2 com evento sem produto, previsão confirmada e falha de entrega simulada. O legado aparece como Codex e a nova tentativa entrega apenas o que ficou pendente. Cobrir em `tests/test_monitor.py`, `tests/test_delivery.py` e `tests/storage.test.mjs`.
 

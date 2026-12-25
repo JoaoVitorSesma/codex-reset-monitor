@@ -16,4 +16,4 @@ A aplicação grava a lista em uma única chamada após conferir a versão local
 
 A cópia é legível por quem tiver acesso a ela. O limite de 5 MiB restringe o tamanho lido antes da validação e não garante espaço no navegador. O Git ignora o nome padrão. O verificador também busca a marca do formato no conteúdo preparado. Essas verificações não substituem o armazenamento do arquivo fora do repositório.
 
-Rever o formato antes de incluir preferências, dados automáticos ou sincronização. Uma versão desconhecida deve ser recusada sem modificar o painel.
+A [transferência de métricas e preferências](2026-12-25-portabilidade-uso.md) usa um arquivo separado. Rever o formato antes de sincronizar registros. Uma versão desconhecida deve ser recusada sem modificar o painel.

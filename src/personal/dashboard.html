@@ -15,6 +15,50 @@
     <div><h1>Meu uso</h1><p id="stamp"></p></div>
     <button id="add" class="primary">＋ Registrar uso ou gasto</button>
   </div>
+  <details id="transfer">
+    <summary>Transferir métricas e preferências</summary>
+    <div class="transferGrid">
+      <div>
+        <h3>O que levar</h3>
+        <label><input type="checkbox" id="sendMetrics" checked> Métricas automáticas</label>
+        <p class="muted" id="exportOrigin"></p>
+        <label><input type="checkbox" id="sendPreferences" checked> Preferências</label>
+        <p class="muted">Franquia compartilhada e período de atividade.</p>
+        <button class="secondary" id="downloadUsage">Baixar arquivo</button>
+      </div>
+      <div>
+        <h3>Receber neste navegador</h3>
+        <p class="muted">Confira a prévia e escolha o que aplicar. A cópia fica separada das métricas deste computador.</p>
+        <button class="secondary" id="chooseUsage">Escolher arquivo</button>
+        <input type="file" id="usageFile" accept=".json,application/json" hidden>
+      </div>
+    </div>
+    <p class="muted">JSON privado, sem senha, de até 5 MiB. Guarde fora do repositório. As anotações e cobranças têm uma cópia separada no fim do painel.</p>
+    <p id="transferStatus" role="status"></p>
+    <div id="usagePreview" hidden>
+      <h3>Prévia da importação</h3>
+      <p id="fileDate"></p>
+      <label id="metricsChoice"><input type="checkbox" id="takeMetrics"> <span></span></label>
+      <p class="muted" id="fileTotals"></p>
+      <label id="prefsChoice"><input type="checkbox" id="takePreferences"> <span></span></label>
+      <p id="replaceWarning" hidden></p>
+      <div class="backupActions">
+        <button class="secondary" id="keepPrevious" hidden>Baixar cópia anterior</button>
+        <button class="primary" id="applyUsage" disabled>Aplicar seleção</button>
+        <button id="cancelUsage">Cancelar</button>
+      </div>
+    </div>
+  </details>
+  <p id="profileError" role="alert"></p>
+  <div id="metricOrigin" hidden>
+    <label>Origem das métricas
+      <select id="metricSource">
+        <option value="local">Este computador</option>
+        <option value="copy">Cópia importada</option>
+      </select>
+    </label>
+    <button class="link" id="removeUsage">Excluir cópia importada</button>
+  </div>
   <nav aria-label="Produto">
     <button value="codex" aria-pressed="true">Codex</button>
     <button value="claude" aria-pressed="false">Claude</button>
@@ -45,7 +89,7 @@
   </div>
   <div class="layout">
     <section>
-      <h3>Tokens nos registros locais</h3>
+      <h3 id="tokensTitle">Tokens nos registros locais</h3>
       <strong id="total" class="big"></strong>
       <div id="chart" role="group" aria-label="Tokens por dia"></div>
       <p id="chartLegend" class="muted"></p>
@@ -120,6 +164,8 @@
 <script type="module">
 /*insights.mjs*/
 /*storage.mjs*/
+/*portability.mjs*/
+/*transfer.js*/
 /*dashboard.js*/
 </script>
 </html>
