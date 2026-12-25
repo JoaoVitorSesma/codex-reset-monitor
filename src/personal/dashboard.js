@@ -23,7 +23,7 @@ const sharedKey = "reset-monitor:shared:v1";
 let journal;
 let product = "codex";
 const form = $("#record"), fields = form.elements;
-let selectedDeadline;
+let selectedOffer;
 try {
   journal = readJournal(localStorage);
   $("#shared").checked = localStorage.getItem(sharedKey) === "true";
@@ -108,6 +108,12 @@ function showWindows(windows, now) {
   });
 }
 
+function offerLabel(item) {
+  if (!item.position) return "";
+  const origin = item.manual ? "manual" : "pública";
+  return " · Oferta " + item.position + " de " + item.count + " (" + origin + ")";
+}
+
 function showDates(upcoming, now) {
   const panel = $("#dates");
   panel.replaceChildren();
@@ -119,15 +125,18 @@ function showDates(upcoming, now) {
     const content = put(line,"div","","date");
     content.style.setProperty("--tag", colors[item.kind]);
     const head = put(content,"div","","pair");
-    put(head,"strong", labels[item.kind] + (item.period ? " · " + periods[item.period] : ""));
+    put(head,"strong", labels[item.kind] + (item.period ? " · " + periods[item.period] : "") + offerLabel(item));
     const hours = (item.at - now) / hour;
     const remaining = hours >= 48 ? Math.floor(hours/24) + " dias" : hours >= 1 ? Math.floor(hours) + "h " + Math.floor(hours%1 * 60) + "min" : Math.ceil(hours*60) + "min";
     put(content,"p",date(item.at) + " · em " + remaining);
     if (item.kind === "banked" && !item.manual) put(content,"p","Confira se o resgate aparece na sua conta.","muted");
+    if (item.ambiguous) {
+      put(content,"p","Há um resgate antigo sem oferta identificada neste horário. Confira seus registros antes de marcar outro.","muted");
+    }
     const actions = put(content,"div","","actions");
     put(actions,"button","Adicionar ao calendário").onclick = () => downloadDate(item);
     if (item.kind === "banked") {
-      put(actions,"button","Já resgatei").onclick = () => openForm("redeemed", "5h", item.at);
+      put(actions,"button","Já resgatei").onclick = () => openForm("redeemed", "5h", item);
     }
   }
 }
@@ -229,19 +238,19 @@ function updateForm() {
   fields.moment.value = kind === "banked" ? "" : new Date((seconds()-3*hour)*1000).toISOString().slice(0,19);
   fields.moment.setCustomValidity("");
   $("#formHint").textContent = kind === "redeemed" ?
-    (selectedDeadline ? "O prazo de " + date(selectedDeadline) + " será ocultado neste painel. " : "") +
+    (selectedOffer ? "Somente esta oferta será ocultada (" + date(selectedOffer.at) + offerLabel(selectedOffer) + "). " : "") +
     "Apenas registra o horário para comparar leituras. Nenhum resgate será feito." :
     "Fica salvo somente neste navegador.";
 }
 
-function openForm(kind, period = "5h", deadline = null) {
+function openForm(kind, period = "5h", offer = null) {
   if (!journal) {
     $("#storageError").scrollIntoView({block:"center"});
     return;
   }
   form.reset();
   $("#formError").textContent = "";
-  selectedDeadline = deadline;
+  selectedOffer = offer;
   fields.kind.value = kind;
   fields.period.value = period;
   $("#dialogTitle").textContent = "Registrar · " + names[product];
@@ -267,8 +276,9 @@ form.onsubmit = event => {
   } else if (raw.kind === "cost") {
     item.cents = Math.round(Number(raw.amount)*100);
     item.currency = raw.currency;
-  } else if (raw.kind === "redeemed" && selectedDeadline) {
-    item.deadline = selectedDeadline;
+  } else if (raw.kind === "redeemed" && selectedOffer) {
+    item.deadline = selectedOffer.at;
+    if (selectedOffer.id) item.offerId = selectedOffer.id;
   }
   if (save([...journal.entries,item])) $("dialog").close();
 };

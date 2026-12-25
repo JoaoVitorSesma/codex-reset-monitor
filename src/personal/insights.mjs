@@ -33,12 +33,40 @@ export function observedChanges(readings, markers, now) {
 }
 
 export function upcomingDates(windows, markers, now) {
-  const redeemed = new Set(markers.filter(m => m.kind === "redeemed" && m.at <= now).map(m => m.deadline));
+  const key = (item, value) => (item.product ?? "codex") + ":" + value;
+  const redeemed = new Set();
+  const legacy = new Set();
+  const groups = new Map();
+  for (const item of markers) {
+    if (item.kind === "redeemed" && item.at <= now) {
+      if (item.offerId) redeemed.add(key(item, item.offerId));
+      else if (item.deadline) legacy.add(key(item, item.deadline));
+    }
+    if (item.kind !== "banked" || item.at <= now) continue;
+    const deadline = key(item, item.at);
+    if (!groups.has(deadline)) groups.set(deadline, new Map());
+    const offers = groups.get(deadline);
+    if (!offers.has(item.id)) offers.set(item.id, offers.size + 1);
+  }
   const dates = [];
+  const seen = new Set();
   for (const item of markers) {
     if (item.at <= now || !["banked","promotion","likely"].includes(item.kind)) continue;
-    if (item.kind === "banked" && (redeemed.has(item.at) || dates.some(d => d.kind === item.kind && d.at === item.at))) continue;
-    dates.push(item);
+    if (item.kind !== "banked") {
+      dates.push(item);
+      continue;
+    }
+    const id = key(item, item.id ?? item.at);
+    if (redeemed.has(id) || seen.has(id)) continue;
+    seen.add(id);
+    const deadline = key(item, item.at);
+    const offers = groups.get(deadline);
+    // Conte todas as opções antes de filtrar. Um vínculo novo não resolve um resgate antigo.
+    if (offers.size === 1) {
+      if (!legacy.has(deadline)) dates.push(item);
+    } else {
+      dates.push({...item, position:offers.get(item.id), count:offers.size, ambiguous:legacy.has(deadline)});
+    }
   }
   for (const w of windows) {
     if (w && !w.stale && w.reset > now) dates.push({kind:"cycle", period:w.period, at:w.reset});
