@@ -10,6 +10,7 @@ SECRET_PATTERN = (
     r"https://(discord\.com|discordapp\.com)/api/(v[0-9]+/)?webhooks/[0-9]+/[A-Za-z0-9._-]{20,}"
     r"|github_pat_[A-Za-z0-9_]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9_-]{20,}"
     r"|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{20,}|AIza[0-9A-Za-z_-]{35}"
+    r'|"format"[[:space:]]*:[[:space:]]*"reset-monitor:manual"'
 )
 
 
@@ -23,6 +24,7 @@ def is_private(path: bytes) -> bool:
     return (
         name in {b".env", b".dev.vars"}
         or name.startswith((b".env.", b".dev.vars."))
+        or (name.startswith(b"reset-monitor-anotacoes-") and name.endswith(b".json"))
         or name.endswith((b".pem", b".key", b".p12", b".pfx"))
     )
 
@@ -44,7 +46,7 @@ def main(root: Path = ROOT) -> int:
             cwd=root, capture_output=True, check=False,
         )
         if result.returncode == 0:
-            print("Possível credencial no índice. Remova o valor e revogue-o se exposto.", file=sys.stderr)
+            print("Possível credencial ou cópia privada no índice. Remova o conteúdo e revogue credenciais expostas.", file=sys.stderr)
             return 1
         if result.returncode != 1 or result.stderr:
             raise OSError
