@@ -104,31 +104,6 @@ def test_yellow_and_green_are_merged_into_same_event():
     assert len(event2["sources"]) == 2
 
 
-def test_tracker_history_parser_accepts_current_ledger_shape(monkeypatch):
-    # Keep this parser regression test independent of wall-clock time. The
-    # production parser intentionally ignores tracker entries older than 21
-    # days, while this fixture represents the September 8 ledger shape.
-    monkeypatch.setattr(
-        codex,
-        "utc_now",
-        lambda: monitor.parse_dt("2026-09-09T12:00Z"),
-    )
-
-    text = (
-        "1. forced reset Global Codex quota reset September 8, 2026 at 2:00 AM UTC "
-        "The author explicitly states that usage has now been reset for all paid "
-        "subscriptions for ChatGPT Work and Codex. Scope: all paid subscriptions "
-        "2. banked reset 7M milestone banked reset July 13, 2026 at 6:29 PM UTC "
-        "One manual reset credit was granted to paid Codex users."
-    )
-    signals = codex.parse_tracker_history(text)
-    assert signals
-    first = signals[0]
-    assert first.source_kind == "tracker"
-    assessment = assess_signal(first)
-    assert assessment.status == "confirmed"
-
-
 def test_health_alerts_after_three_consecutive_failures_and_recovers():
     state = {}
     for i in range(2):
@@ -211,19 +186,6 @@ def test_real_banked_announcement_still_alerts():
     )
     assert assessment.type == "banked_reset"
     assert assessment.status == "banked"
-
-
-def test_loose_codexreset_parser_survives_heading_markup_changes(monkeypatch):
-    monkeypatch.setattr(codex, "utc_now", lambda: monitor.parse_dt("2026-09-27T12:00Z"))
-    text = (
-        "Codex reset history 1. forced reset Some heading wrapper Global Codex quota reset "
-        "September 26, 2026 at 12:07 AM UTC "
-        "The author says we will reset usage limits for all paid users across Codex and ChatGPT Work. "
-        "Scope: all paid users"
-    )
-    signals = codex.parse_tracker_history(text)
-    assert signals
-    assert signals[0].source_kind == "tracker"
 
 
 def test_secondary_tracker_parses_latest_announcement(monkeypatch):

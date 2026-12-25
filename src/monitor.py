@@ -13,7 +13,7 @@ from discord import send_discord
 from events import merge_signal_into_event
 from notifications import discord_event_payload, discord_health_payload, discord_reminder_payload, discord_test_payload
 from sources.claude import fetch_changelog, fetch_incidents, fetch_offers
-from sources.codex import fetch_codexreset, fetch_community, fetch_help, fetch_willcodexresets
+from sources.codex import fetch_community, fetch_help, fetch_resetnote, fetch_willcodexresets
 from sources.http import source_error
 from state_store import load_state, save_state
 
@@ -73,8 +73,8 @@ SOURCE_FETCHERS = {
     "claude_help": fetch_offers,
     "openai_help": fetch_help,
     "openai_community": fetch_community,
-    "codexreset": fetch_codexreset,
     "willcodexresets": fetch_willcodexresets,
+    "resetnote": fetch_resetnote,
 }
 
 
@@ -153,7 +153,10 @@ def collect(state: dict) -> tuple[list[tuple[str, bool]], list[tuple[dict, Signa
             if baseline and created:
                 baseline_events.add(event["id"])
             historical = not initialized or (baseline and event["id"] in baseline_events)
-            if historical:
+            # A importação do RSS também pode completar eventos que já existiam.
+            # Preserve avisos da rodada e entregas interrompidas de outras fontes.
+            queued = event["id"] in pending or event.get("pending_source_id")
+            if historical or (name == "resetnote" and first_success and not queued):
                 mark_notified(event)
                 continue
             if expired(event):

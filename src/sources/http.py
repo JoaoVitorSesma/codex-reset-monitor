@@ -8,7 +8,6 @@ from common import HEADERS
 PUBLIC_HOSTS = {
     "help.openai.com",
     "community.openai.com",
-    "codexreset.org",
     "codexreset.postharness.com",
     "willcodexresets.com",
     "status.claude.com",

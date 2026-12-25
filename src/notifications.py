@@ -33,7 +33,7 @@ SCOPES = {
 SOURCE_NAMES = {
     "openai_help": "Ajuda da OpenAI",
     "openai_community": "Comunidade da OpenAI",
-    "codexreset": "codexreset.org",
+    "resetnote": "ResetNote",
     "willcodexresets": "willcodexresets.com",
     "claude_status": "Claude Status",
     "claude_changelog": "Claude Changelog",
