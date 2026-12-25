@@ -32,6 +32,7 @@ Todas as opções abaixo passam por [src/run_monitor.py](../src/run_monitor.py).
 | Saldo, anotações ou painel privado | [Painel pessoal](../src/personal/) | [Coleta local](../tests/test_personal.py) e [cálculos de uso](../tests/insights.test.mjs) |
 | Horários de coleta e falha técnica | [Configuração do Worker](../cloudflare/wrangler.toml), [detecção de falhas](../cloudflare/watchdog.js) e [workflow](../.github/workflows/monitor.yml) | [Worker](../cloudflare/worker.test.js) e [configuração do agendamento](../tests/test_scheduler_config.py) |
 | Padrões de revisão e descoberta dos testes | [Comandos compartilhados](../scripts/check.py), [pytest](../pytest.ini) e [CI](../.github/workflows/tests.yml) | [Títulos de PR](../tests/test_check_title.py) e execução de `python scripts/check.py` |
+| Avisos de segurança em pacotes Python | [Auditoria de dependências](auditoria.md) e [versões diretas](../requirements.txt) | [Consulta online em Linux e Windows](../.github/workflows/dependency-audit.yml) |
 
 ## Como investigar um aviso duplicado
 
