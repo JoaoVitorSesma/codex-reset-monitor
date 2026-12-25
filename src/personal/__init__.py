@@ -15,7 +15,11 @@ def write_dashboard(agenda: dict, now: datetime) -> Path:
     directory = Path("build/privado")
     directory.mkdir(parents=True, exist_ok=True)
     metrics = local_usage(Path.home(), directory / "claude.jsonl", now)
-    data = {**metrics, **agenda, "generated": int(now.timestamp())}
+    data = {
+        "readings": metrics["readings"], "tokens": metrics["tokens"], "skipped": metrics["skipped"],
+        "dates": agenda["dates"], "updated": agenda["updated"], "partial": agenda["partial"],
+        "generated": int(now.timestamp()),
+    }
     encoded = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     template = (SOURCE / "dashboard.html").read_text(encoding="utf-8")
     for key in ("style.css", "insights.mjs", "dashboard.js"):
