@@ -6,6 +6,19 @@ function syncProfileControls() {
   $("#shared").checked = profile.preferences.shared;
   $("#metricOrigin").hidden = !profile.metrics;
   $("#metricSource").value = profile.useCopy ? "copy" : "local";
+  if (data.site) {
+    $("#metricSource").closest("label").hidden = true;
+    const send = $("#sendMetrics");
+    if (send.disabled && profile.metrics) send.checked = true;
+    send.disabled = !profile.metrics;
+    if (!profile.metrics) {
+      send.checked = false;
+      $("#tokensTitle").textContent = "Tokens importados";
+      $("#exportOrigin").textContent = "Nenhuma métrica importada neste navegador.";
+      $("#stamp").textContent = "Neste navegador · Sem métricas importadas";
+      return;
+    }
+  }
   if (profile.metrics) {
     $("#metricSource").options[1].textContent = "Cópia de " + date(profile.metrics.generated) + " BRT";
   }
@@ -14,7 +27,7 @@ function syncProfileControls() {
   $("#tokensTitle").textContent = profile.useCopy ? "Tokens na cópia importada" : "Tokens nos registros locais";
   $("#exportOrigin").textContent = source + " · " + date(metrics.generated) +
     " BRT. Tokens por dia e leituras de limite de até 30 dias.";
-  $("#stamp").textContent = "Painel privado · " + source + " · " + date(metrics.generated) + " BRT" +
+  $("#stamp").textContent = (data.site ? "Neste navegador · " : "Painel privado · ") + source + " · " + date(metrics.generated) + " BRT" +
     (incompleteUsage(metrics) ? " · Leitura parcial" : "");
 }
 
@@ -91,7 +104,8 @@ function previewTransfer(file) {
     $("#keepPrevious").hidden = !replace && !takePreferences.checked;
     if (replace) {
       $("#replaceWarning").textContent = "A seleção substitui toda a cópia de " + date(previous.metrics.generated) +
-        " BRT, inclusive os dias ausentes no novo arquivo. As métricas deste computador serão preservadas.";
+        " BRT, inclusive os dias ausentes no novo arquivo." +
+        (data.site ? "" : " As métricas deste computador serão preservadas.");
     }
   }
   takeMetrics.onchange = takePreferences.onchange = selectionChanged;
@@ -102,6 +116,7 @@ function previewTransfer(file) {
   selectionChanged();
   $("#usagePreview").hidden = false;
   transferMessage("");
+  if (data.site) $("#usagePreview").scrollIntoView({block:"nearest"});
   $("#applyUsage").onclick = async () => {
     const next = withImport(previous, file, {metrics:takeMetrics.checked, preferences:takePreferences.checked});
     $("#transfer").inert = true;

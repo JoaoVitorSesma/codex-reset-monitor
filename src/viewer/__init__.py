@@ -8,7 +8,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from agenda import LABELS, public_dates, write_calendar
-from common import display_brt, parse_dt
+from common import display_brt, parse_dt, script_digest
 from notifications import PRODUCTS, SOURCE_NAMES, STYLES, audience, event_time, explanation
 
 
@@ -52,6 +52,7 @@ def write_viewer(state: dict, path: Path = Path("build/historico.html")) -> Path
     }
     encoded = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
     template = Path(__file__).with_name("index.html").read_text(encoding="utf-8")
+    template = template.replace("/*SCRIPT_HASH*/", script_digest(template, "<script>"))
     path.parent.mkdir(exist_ok=True, parents=True)
     path.write_text(template.replace("/*EVENT_DATA*/", encoded), encoding="utf-8")
     return path
@@ -79,27 +80,35 @@ def _valid_agenda(data: object) -> bool:
     return True
 
 
+def public_agenda(state: dict, now: datetime) -> dict:
+    """Gera a agenda sem ler arquivos de exportações anteriores."""
+    health = state.get("health", {})
+    times = [parse_dt(source.get("last_success")) for source in health.values()]
+    agenda = {
+        "dates": public_dates(state["events"], now),
+        "updated": max((int(moment.timestamp()) for moment in times if moment), default=0),
+        "partial": any(source.get("consecutive_failures") for source in health.values()),
+    }
+    if not _valid_agenda(agenda):
+        raise ValueError("A agenda pública é inválida.")
+    return agenda
+
+
 def export_local(state: dict, now: datetime, reuse_latest: bool) -> tuple[Path, dict]:
     """Keep the public HTML and its dates together between offline dashboard updates."""
     public = Path("build/historico.html")
     saved = Path("build/agenda.json")
-    health = state.get("health", {})
-    times = [parse_dt(source.get("last_success")) for source in health.values()]
-    updated = max((int(moment.timestamp()) for moment in times if moment), default=0)
-    agenda = None
+    agenda = public_agenda(state, now)
+    reused = False
     if reuse_latest and saved.exists() and public.exists():
         try:
             cached = json.loads(saved.read_text(encoding="utf-8"))
-            if _valid_agenda(cached) and cached["updated"] > updated:
+            if _valid_agenda(cached) and cached["updated"] > agenda["updated"]:
                 agenda = cached
+                reused = True
         except (OSError, ValueError, TypeError, RecursionError):
             pass  # Regenerate a missing or interrupted export from the public state.
-    if agenda is None:
-        agenda = {
-            "dates": public_dates(state["events"], now),
-            "updated": updated,
-            "partial": any(source.get("consecutive_failures") for source in health.values()),
-        }
+    if not reused:
         write_viewer(state, public)
         saved.write_text(json.dumps(agenda), encoding="utf-8")
     agenda["dates"] = [item for item in agenda["dates"] if item["at"] > now.timestamp()

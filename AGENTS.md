@@ -35,6 +35,7 @@ Mantenha as instruções comuns aqui. [CLAUDE.md](CLAUDE.md) importa este arquiv
 | `src/notifications.py` | Vocabulário, ações, cores e horários compartilhados com o histórico. |
 | `src/agenda.py` | Datas públicas, lembretes e calendário iCalendar. |
 | `src/viewer/` | Exportação do histórico para HTML local com filtros. |
+| `src/site_export.py` | Geração do pacote estático público em `build/site/`. |
 | `src/personal/` | Métricas opcionais, linha de status do Claude Code, painel privado e recomendações. |
 | `abrir-painel.cmd` | Atalho do Windows para atualizar e abrir o painel local. |
 | `cloudflare/` | Agendamento externo e avisos técnicos independentes do Python. |
@@ -46,6 +47,7 @@ Mantenha as instruções comuns aqui. [CLAUDE.md](CLAUDE.md) importa este arquiv
 
 - Execute os comandos na raiz. Use `python src/run_monitor.py --viewer` para gerar o histórico e a agenda em `build/`. O modo `--personal` também lê as métricas locais. Acrescente `--refresh` apenas para consultar fontes públicas. O modo `--calendar` grava `state/agenda.ics`. A execução sem opções envia mensagens e grava o estado.
 - Restrinja a leitura pessoal ao modo `--personal` ou à linha de status opcional. Use dados simulados em testes. Nunca copie conversas, caminhos, IDs ou credenciais dos registros de sessão para o painel. Não inclua métricas pessoais em `state/`, logs, CI, Discord ou agenda pública.
+- Gere o site com `--site` apenas a partir das projeções públicas e dos recursos permitidos. Preserve a separação entre `build/privado/` e `build/site/`. Valide a importação no navegador com perfil vazio, prévia, cancelamento, reimportação, outra aba e armazenamento bloqueado. Nunca envie a cópia privada ao servidor. A publicação é uma ação separada.
 - Preserve horários com fuso, UIDs estáveis, CRLF e a distinção entre previsão, confirmação, fim de promoção e vencimento do resgate. Alarme vencido, sem horário ou já enviado deve ser ignorado. Teste confirmação na mesma rodada, mudança de prazo e falha de entrega.
 - Consumo de tokens, uso da franquia e cobrança são medidas diferentes. Preserve o zero real, sinalize leituras vencidas e evite dupla contagem de cache, blocos de resposta e limites compartilhados. Não atribua causalidade a medições distantes ou eventos simultâneos.
 - Preserve o formato de estado v2 e interprete eventos sem `product` como Codex. Ao mudar identificadores ou regras de agrupamento, teste a migração e o risco de reenviar o histórico. Use `tmp_path` nos testes.

@@ -109,6 +109,7 @@ function setupNotes() {
       updateChoices();
     }
     $("#preview").hidden = false;
+    if (data.site) $("#preview").scrollIntoView({block:"nearest"});
   }
 
   $("#previousNote").onclick = () => showConflict(index-1);

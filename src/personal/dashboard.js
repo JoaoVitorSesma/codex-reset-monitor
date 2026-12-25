@@ -235,13 +235,18 @@ function render(clockOnly = false) {
     markers.push(...data.dates.filter(d => d.product === "codex" && ["confirmed","likely"].includes(d.kind)));
   }
   const upcoming = upcomingDates(windows, markers, now);
-  const note = profile.useCopy && product !== "chatgpt" ?
-    "As métricas automáticas vêm da cópia importada. As anotações manuais continuam sendo as deste navegador." : productNote[product];
+  let note = productNote[product];
+  if (product !== "chatgpt" && profile.useCopy) {
+    note = "As métricas automáticas vêm da cópia importada. As anotações manuais continuam sendo as deste navegador.";
+  } else if (data.site && product !== "chatgpt") {
+    note = "Registre uma leitura ou importe métricas para ver o consumo. O site não lê sessões do computador.";
+  }
   $("#source").textContent = shared ? "Limite conjunto de ChatGPT e Codex. A leitura não separa o consumo de cada aplicativo. As previsões de reset são do Codex." : note;
   $("#tip").textContent = guidance(windows, upcoming, now);
   showWindows(windows, now);
   showDates(upcoming, now);
   if (clockOnly) return;
+  if (data.site) $("#startEmpty").hidden = !journal || Boolean(entries.length || profile.raw);
   showActivity(manual, now, metrics);
   showChanges(readings, markers, now);
   const list = $("#entries");
@@ -317,6 +322,24 @@ $("#addCost").onclick = () => openForm("cost");
 $("#close").onclick = () => $("dialog").close();
 await setupTransfers();
 setupNotes();
+if (data.site) {
+  const start = $("#siteImport");
+  start.open = Boolean(journal && !journal.entries.length && !profile.raw);
+  $("#backup").before($("#transfer"));
+  $("#add").disabled = $("#addCost").disabled = !journal;
+  $("#startEmpty").onclick = () => {
+    start.open = false;
+    $("#add").focus();
+  };
+  for (const [id, panel, choose] of [["#importNotes","#backup","#chooseNotes"],["#importUsage","#transfer","#chooseUsage"]]) {
+    $(id).disabled = $(choose).disabled;
+    $(id).onclick = () => {
+      $(panel).open = true;
+      $(panel).scrollIntoView({block:"start"});
+      $(choose).click();
+    };
+  }
+}
 $("main").inert = false;
 const buttons = document.querySelectorAll("nav button");
 for (const button of buttons) button.onclick = () => {

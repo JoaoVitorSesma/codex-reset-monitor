@@ -8,13 +8,14 @@
 <style>/*style.css*/</style>
 <header>
   <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12h5l4-10 5 20 4-10h4"/></svg>Reset Monitor</div>
-  <a href="../historico.html">Histórico público ↗</a>
+  <a href="/*PUBLIC_PATH*/historico.html">Histórico público ↗</a>
 </header>
 <main>
   <div class="top">
     <div><h1>Meu uso</h1><p id="stamp"></p></div>
     <button id="add" class="primary">＋ Registrar uso ou gasto</button>
   </div>
+  /*SITE_IMPORT*/
   <details id="transfer">
     <summary>Transferir métricas e preferências</summary>
     <div class="transferGrid">
@@ -28,7 +29,7 @@
       </div>
       <div>
         <h3>Receber neste navegador</h3>
-        <p class="muted">Confira a prévia e escolha o que aplicar. A cópia fica separada das métricas deste computador.</p>
+        <p class="muted">Confira a prévia e escolha o que aplicar. O painel usa uma origem de métricas por vez.</p>
         <button class="secondary" id="chooseUsage">Escolher arquivo</button>
         <input type="file" id="usageFile" accept=".json,application/json" hidden>
       </div>
@@ -57,7 +58,7 @@
         <option value="copy">Cópia importada</option>
       </select>
     </label>
-    <button class="link" id="removeUsage">Excluir cópia importada</button>
+    <button class="link" id="removeUsage">Excluir métricas importadas</button>
   </div>
   <nav aria-label="Produto">
     <button value="codex" aria-pressed="true">Codex</button>
@@ -78,7 +79,7 @@
       <h2>Próximos prazos</h2>
       <p class="muted" id="coverage"></p>
       <div id="dates"></div>
-      <a class="calendar" href="../agenda.ics" download>Baixar agenda pública (.ics) ↓</a>
+      <a class="calendar" href="/*PUBLIC_PATH*/agenda.ics" download>Baixar agenda pública (.ics) ↓</a>
     </section>
   </div>
   <div class="top report">
@@ -153,10 +154,7 @@
     </div>
   </details>
   <details><summary>Como atualizar e interpretar os dados</summary>
-    <p>Execute <code>python src/run_monitor.py --personal</code> e recarregue a página para ler novas métricas locais. Acrescente <code>--refresh</code> para buscar anúncios públicos. O relógio de prazos avança automaticamente. Os percentuais dependem da atividade registrada nos programas.</p>
-    <p>A regra de 85% é uma sugestão. A validade do resgate, a janela coberta e a necessidade de continuar a tarefa têm prioridade. Nenhum resgate é feito pelo monitor.</p>
-    <p>Para os percentuais do Claude Code, abra uma sessão com <code>claude --settings ./build/privado/claude-settings.json</code> na raiz do projeto. Os dados serão lidos na próxima geração do painel.</p>
-    <p>As anotações ficam neste navegador, vinculadas ao arquivo. A exclusão dos dados do navegador ou a mudança do caminho pode apagá-las. Este HTML contém métricas pessoais. Não compartilhe o arquivo.</p>
+/*HELP*/
   </details>
 </main>
 <dialog>
@@ -188,6 +186,7 @@
 <script type="module">
 /*insights.mjs*/
 /*storage.mjs*/
+/*site-store.mjs*/
 /*portability.mjs*/
 /*transfer.js*/
 /*notes.js*/

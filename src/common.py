@@ -1,6 +1,7 @@
 """Shared signal types, text cleaning and timezone handling."""
 from __future__ import annotations
 
+import base64
 import hashlib
 import html
 import re
@@ -18,6 +19,12 @@ HEADERS = {
 
 BRT = ZoneInfo("America/Sao_Paulo")
 PACIFIC = ZoneInfo("America/Los_Angeles")
+
+
+def script_digest(template: str, opening_tag: str) -> str:
+    """Inclui os espaços e as quebras de linha do script, como o navegador."""
+    script = template.split(opening_tag, 1)[1].split("</script>", 1)[0]
+    return base64.b64encode(hashlib.sha256(script.encode("utf-8")).digest()).decode("ascii")
 
 
 @dataclass
