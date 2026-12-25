@@ -3484,7 +3484,7 @@
       ],
       "summary": "O resgate é opcional. Confira a validade em Configurações → Uso antes de usar “Reset for free”.",
       "expires_at": "2026-12-25T07:59:00+00:00",
-      "last_reminder": "banked|2026-12-25T07:59:00+00:00|24"
+      "last_reminder": "banked|2026-12-25T07:59:00+00:00|1"
     },
     {
       "id": "CLAUDE-PROMO-20261207-8C3C20DE",
@@ -3616,7 +3616,7 @@
   "health": {
     "openai_help": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-25T06:53:08.163756+00:00",
+      "last_success": "2026-12-25T07:07:33.825819+00:00",
       "last_failure": "2026-12-23T10:08:06.627824+00:00",
       "last_error": null,
       "degraded_alert_sent": false,
@@ -3624,7 +3624,7 @@
     },
     "openai_community": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-25T06:53:18.044657+00:00",
+      "last_success": "2026-12-25T07:07:42.860213+00:00",
       "last_failure": "2026-12-25T05:38:15.683532+00:00",
       "last_error": null,
       "degraded_alert_sent": false,
@@ -3632,7 +3632,7 @@
     },
     "willcodexresets": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-25T06:53:19.685023+00:00",
+      "last_success": "2026-12-25T07:07:43.889638+00:00",
       "last_failure": "2026-12-24T02:08:33.904182+00:00",
       "first_failure_at": null,
       "last_error": null,
@@ -3640,7 +3640,7 @@
     },
     "claude_status": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-25T06:53:06.514825+00:00",
+      "last_success": "2026-12-25T07:07:31.665135+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
@@ -3648,7 +3648,7 @@
     },
     "claude_changelog": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-25T06:53:06.736784+00:00",
+      "last_success": "2026-12-25T07:07:31.900180+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
@@ -3656,7 +3656,7 @@
     },
     "claude_help": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-25T06:53:07.666415+00:00",
+      "last_success": "2026-12-25T07:07:33.294819+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
@@ -3664,7 +3664,7 @@
     },
     "resetnote": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-25T06:53:20.534206+00:00",
+      "last_success": "2026-12-25T07:07:44.706260+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
