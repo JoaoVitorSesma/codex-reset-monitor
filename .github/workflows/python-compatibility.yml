@@ -1,0 +1,74 @@
+name: Compatibilidade do Python
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/python-compatibility.yml"
+      - "requirements.txt"
+      - "scripts/setup-cloud.sh"
+      - "scripts/check.py"
+      - "scripts/export_sample.py"
+      - "tests/test_export_sample.py"
+      - "src/agenda.py"
+      - "src/common.py"
+      - "src/notifications.py"
+      - "src/viewer/**"
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    env:
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      PIP_ONLY_BINARY: ":all:"
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        id: baseline
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        id: candidate
+        with:
+          python-version: "3.14"
+
+      - name: Comparar a suíte e as saídas públicas
+        shell: bash
+        env:
+          BASE_PYTHON: ${{ steps.baseline.outputs.python-path }}
+          CANDIDATE_PYTHON: ${{ steps.candidate.outputs.python-path }}
+        run: |
+          set -euo pipefail
+          node --version
+          check_version() {
+            local version="$1" venv="build/compat-$1"
+            PYTHON_BIN="$2" bash scripts/setup-cloud.sh "$version" "$venv"
+            local python="$venv/bin/python"
+            if [[ "$RUNNER_OS" == "Windows" ]]; then
+              python="$venv/Scripts/python.exe"
+            fi
+            "$python" scripts/check.py
+            "$python" scripts/export_sample.py | tee "$venv/exports.txt"
+          }
+          check_version 3.12 "$BASE_PYTHON"
+          check_version 3.14 "$CANDIDATE_PYTHON"
+          diff -u build/compat-3.12/exports.txt build/compat-3.14/exports.txt

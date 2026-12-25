@@ -44,9 +44,29 @@ git cat-file -s ffb0c13e:state/alerts.json
 (git log ffb0c13e --since=2026-12-01 '--grep=^chore: update monitor state$' --format=%h | Measure-Object).Count
 ```
 
+## Comparar as versões do Python
+
+O [workflow de compatibilidade](../../.github/workflows/python-compatibility.yml) testa Python 3.12 e 3.14 com Node 24 no Linux e no Windows. Ele roda em PRs que alteram os caminhos indicados no workflow e pode ser iniciado em **Actions → Compatibilidade do Python → Run workflow** após o merge. Cada sistema compara os resultados das duas versões. A coleta em produção permanece em 3.12.
+
+Para repetir no Codex Cloud, confirme que os dois interpretadores estão disponíveis. Use diretórios separados. O [preparo](../../scripts/setup-cloud.sh) imprime a versão efetiva e verifica as dependências instaladas. A [amostra](../../scripts/export_sample.py) usa um relógio fixo, quatro eventos fictícios e uma pasta temporária. Os resumos SHA-256 cobrem o HTML, a agenda JSON e os bytes do iCalendar, incluindo UIDs, alarmes e CRLF. Apenas os arquivos de texto HTML e JSON têm as quebras de linha normalizadas.
+
+```bash
+set -euo pipefail
+node --version
+for version in 3.12 3.14; do
+  venv="build/compat-$version"
+  bash scripts/setup-cloud.sh "$version" "$venv"
+  "$venv/bin/python" scripts/check.py
+  "$venv/bin/python" scripts/export_sample.py | tee "$venv/exports.txt"
+done
+diff -u build/compat-3.12/exports.txt build/compat-3.14/exports.txt
+```
+
+Registre as versões e o resultado no PR. Uma diferença exige revisar a saída afetada antes de propor a troca. A amostra cobre o fluxo público offline e não lê os dados do painel pessoal.
+
 ## Próximos experimentos
 
-1. Use as dependências de `requirements.txt` para comparar Python 3.12 e 3.14 no CI. Gere também histórico e agenda offline. Se passar no Windows, no Linux e no ambiente Cloud selecionado, proponha a troca de versão em PR próprio.
+1. Repita a comparação no ambiente Cloud selecionado. Se passar nos três ambientes, proponha a troca de versão em PR próprio.
 2. Use Ruff localmente com `E4,E7,E9,F`. Antes de tornar o lint obrigatório, valide a instalação da ferramenta no CI e no Codex Cloud. Avalie formatação separadamente para manter cada diff legível.
 3. Revise as versões fixadas das bibliotecas e dos Actions por grupos pequenos. Avalie Dependabot para propor essas atualizações sem misturá-las com mudanças de comportamento. [Dependabot](https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuring-dependabot-version-updates)
 4. Decida como aplicar a regra de PR no GitHub depois de conferir o monitor e o heartbeat. Em operação, os dois precisam gravar arquivos públicos em `main`.

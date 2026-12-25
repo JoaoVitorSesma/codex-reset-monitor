@@ -151,6 +151,8 @@ bash scripts/setup-cloud.sh
 
 O preparo precisa de acesso ao índice de pacotes Python. Depois, os testes e a geração de `build/historico.html` e `build/agenda.ics` funcionam offline, usando o estado público do Git. Use `--personal` no computador que contém as sessões. Guarde os segredos de produção no GitHub Actions e no Cloudflare. [Guia do Codex Cloud](https://learn.chatgpt.com/docs/cloud)
 
+O preparo sem argumentos continua usando Python 3.12 e `.venv`. Para testar Python 3.14 em outro diretório, use `bash scripts/setup-cloud.sh 3.14 build/compat-3.14`. A variável `PYTHON_BIN` aceita o caminho de um interpretador específico. Se o ambiente já tiver outra versão, o script interrompe a preparação antes de instalar os pacotes. Veja [como comparar as exportações](docs/decisoes/2026-12-24-avaliacao-de-ferramentas.md#comparar-as-versões-do-python).
+
 ### Claude Code
 
 Abra o Claude Code na raiz do projeto com `claude`. O [CLAUDE.md](CLAUDE.md) importa o [AGENTS.md](AGENTS.md), que reúne o mapa do projeto, as regras de classificação e os comandos de teste. [Guia do Claude Code](https://code.claude.com/docs/en/memory)
