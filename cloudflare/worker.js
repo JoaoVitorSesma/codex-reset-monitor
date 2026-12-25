@@ -43,9 +43,9 @@ export default {
           test: "watchdog_direct_discord",
           state_changed: false,
         });
-      } catch (error) {
+      } catch {
         return Response.json(
-          { ok: false, error: String(error?.message || error) },
+          { ok: false, error: "Não foi possível confirmar o teste no Discord." },
           { status: 500 },
         );
       }
@@ -67,9 +67,9 @@ export default {
             }
           : null,
       });
-    } catch (error) {
+    } catch {
       return Response.json(
-        { ok: false, error: String(error?.message || error) },
+        { ok: false, error: "Não foi possível consultar a execução no GitHub." },
         { status: 500 },
       );
     }

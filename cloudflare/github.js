@@ -13,18 +13,23 @@ function workflowUrl(env) {
   return `https://api.github.com/repos/${githubRepository(env)}/actions/workflows/${workflow}`;
 }
 
-function githubHeaders(env) {
+function githubOptions(env, headers = {}) {
   return {
-    "Accept": "application/vnd.github+json",
-    "Authorization": `Bearer ${env.GITHUB_TOKEN}`,
-    "X-GitHub-Api-Version": "2026-03-10",
-    "User-Agent": "reset-monitor-cloudflare-scheduler/1.1",
+    redirect: "error",
+    signal: AbortSignal.timeout(15000),
+    headers: {
+      ...headers,
+      "Accept": "application/vnd.github+json",
+      "Authorization": `Bearer ${env.GITHUB_TOKEN}`,
+      "X-GitHub-Api-Version": "2026-03-10",
+      "User-Agent": "reset-monitor-cloudflare-scheduler/1.1",
+    },
   };
 }
 
 export async function latestRun(env, fetchImpl = fetch) {
   const url = `${workflowUrl(env)}/runs?per_page=1`;
-  const response = await fetchImpl(url, { headers: githubHeaders(env) });
+  const response = await fetchImpl(url, githubOptions(env));
   if (!response.ok) {
     throw new Error(`GitHub runs lookup failed: ${response.status}`);
   }
@@ -38,10 +43,7 @@ export async function dispatchMonitor(env, fetchImpl = fetch) {
 
   const response = await fetchImpl(url, {
     method: "POST",
-    headers: {
-      ...githubHeaders(env),
-      "Content-Type": "application/json",
-    },
+    ...githubOptions(env, { "Content-Type": "application/json" }),
     body: JSON.stringify({
       ref,
       inputs: {
