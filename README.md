@@ -53,8 +53,10 @@ Abra **`build/historico.html`** no navegador. Selecione **Claude**, **Codex** ou
 
 | Produto | Fontes | Critérios |
 | --- | --- | --- |
-| Codex | [Ajuda da OpenAI](https://help.openai.com/en/articles/20001498-how-banked-codex-resets-work), [Comunidade](https://community.openai.com/), [codexreset.org](https://codexreset.org/) e [willcodexresets.com](https://willcodexresets.com/) | Declarações diretas, anúncios atribuídos à equipe e histórico de resets. Os rastreadores são fontes secundárias. |
+| Codex | [Ajuda da OpenAI](https://help.openai.com/en/articles/20001498-how-banked-codex-resets-work), [Comunidade](https://community.openai.com/), [Will Codex Reset](https://willcodexresets.com/) e [ResetNote](https://codexreset.postharness.com/en/) | Declarações diretas, anúncios atribuídos à equipe e histórico de resets. Os dois rastreadores são fontes secundárias. |
 | Claude | [Claude Status](https://status.claude.com/api/v2/incidents.json), [Changelog](https://claude.com/changelog), [Conta](https://support.claude.com/en/collections/9811145-account-management) e [Uso e limites](https://support.claude.com/en/collections/18031876-usage-and-limits) | Atualizações explícitas sobre resets, mudanças de limites e artigos de ofertas descobertos nas coleções de ajuda. |
+
+O [RSS do ResetNote](https://codexreset.postharness.com/en/rss.xml) complementa os anúncios recentes com registros revisados manualmente. A publicação pode atrasar. O monitor exige evidência de conclusão na descrição antes de confirmar um reset automático. O horário de publicação não comprova quando o saldo foi renovado. Consulte a [decisão sobre a troca de fonte](docs/decisoes/2026-12-25-fonte-codex.md).
 
 Os coletores aceitam até três redirecionamentos por consulta, sempre por HTTPS no domínio da fonte. Se uma fonte mudar de domínio, confira o endereço oficial antes de atualizar a lista permitida. Falhas de coleta registram uma categoria de erro ou código HTTP.
 
@@ -120,7 +122,7 @@ O aplicativo de calendário controla a frequência de sincronização e pode ign
 
 O [workflow](.github/workflows/monitor.yml) executa `python src/run_monitor.py` e grava `state/alerts.json` em execuções normais. Depois usa `--calendar` para gerar `state/agenda.ics` a partir do estado público. O Cloudflare dispara a cada 15 minutos, nos minutos 07, 22, 37 e 52. O agendamento de reserva no GitHub roda cinco minutos depois e pula a coleta se houver um disparo saudável nos últimos dez minutos. O [heartbeat semanal](.github/workflows/heartbeat.yml) mantém a atividade do repositório.
 
-- A primeira leitura de um estado novo é silenciosa. Ao atualizar uma instalação existente, cada fonte do Claude também importa seu histórico em silêncio na primeira coleta bem-sucedida.
+- A primeira leitura de um estado novo é silenciosa. Ao atualizar uma instalação existente, o ResetNote e cada fonte do Claude importam o histórico em silêncio na primeira coleta bem-sucedida. A troca de rastreador preserva os eventos anteriores e não envia um aviso de recuperação da fonte desativada.
 - Eventos legados pertencem ao Codex. Produto e tipo separam os registros. Resets compatíveis podem ser agrupados em uma janela de 18 horas. A mesma publicação do Claude pode receber uma confirmação posterior. Campanhas distintas têm identidades próprias.
 - A rodada inteira é consolidada antes do envio. Uma confirmação nova pode atualizar uma previsão anterior. A mesma confirmação não deve disparar vários avisos por ter sido encontrada em fontes diferentes.
 - O estado guarda até 250 eventos, evidências, estados notificados e saúde por fonte. Cada entrega confirmada pelo Discord é salva localmente. Se um aviso posterior falhar, o workflow tenta publicar o progresso e continua indicando falha. A agenda é atualizada na próxima rodada bem-sucedida.

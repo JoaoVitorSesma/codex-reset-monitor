@@ -1,0 +1,28 @@
+# Substituição de codexreset.org pelo ResetNote
+
+**Decisão de 25/12/2026, em UTC.** Retirar as duas consultas a `codexreset.org` e usar o [RSS em inglês do ResetNote](https://codexreset.postharness.com/en/rss.xml) como fonte secundária de histórico. Manter a ajuda e a comunidade da OpenAI e o Will Codex Reset.
+
+## Evidências e alternativas
+
+O [estado público de referência](https://github.com/JoaoVitorSesma/codex-reset-monitor/blob/d4718781f7f75e9d2dc9a7d576ac66b75739e63e/state/alerts.json) registrou o último sucesso em 16/11 às 04h22 e a primeira falha às 04h37. Até 25/12 às 02h38 foram 3.763 falhas consecutivas. A página principal e a de histórico falharam antes do HTTP. Google Public DNS e Cloudflare responderam sem endereços A ou AAAA. Isso não comprova encerramento definitivo do site.
+
+Dos 59 eventos armazenados, 16 tinham apenas o rastreador antigo como evidência. Manter uma segunda fonte de histórico permite conferir anúncios que podem sair da página inicial de outro rastreador.
+
+| Opção | Evidência e decisão |
+| --- | --- |
+| [ResetNote](https://codexreset.postharness.com/en/method/) | Descreve a conferência manual de autoria, texto e horário. O RSS oferece identificadores persistentes e links por evento. A atualização manual pode atrasar e o arquivo inclui relatos de usuários, por isso o título sozinho não basta. |
+| [Will Codex Reset](https://willcodexresets.com/api/docs) | Já acompanha o anúncio mais recente. A API separa anúncio e confirmação. Usar somente esse arquivo concentraria a cobertura em um provedor. |
+| [Codex Reset](https://codex-reset.com/timeline) | O [histórico em JSON](https://codex-reset.com/api/timeline) inclui observações próprias e prévias. Na amostra, houve registros com `confirmed: true` e verificação ainda pendente. Esses campos exigiriam conciliação antes de gerar um alerta. |
+
+## Regras de operação
+
+- O [coletor](../../src/sources/codex.py) lê os últimos 21 dias e aceita apenas referências do próprio canal com GUID numérico. Previsões para o dia seguinte com mais de 48 horas ficam de fora. Um canal válido sem itens recentes é uma coleta bem-sucedida. XML ou referências inválidas indicam falha.
+- A [classificação](../../src/classification.py) exige evidência explícita na descrição. Separa previsão, confirmação e resgate manual. Relatos de usuários por si sós não confirmam um reset. A data do RSS não define o horário da renovação nem o vencimento do resgate.
+- O mesmo GUID pode atualizar uma previsão após a janela de 18 horas. GUIDs diferentes do ResetNote identificam eventos distintos. Entre fontes continuam valendo os critérios de produto, tipo, público e proximidade de horário.
+- A leitura do estado v2 descarta apenas a saúde de `codexreset`. A primeira coleta bem-sucedida de `resetnote` importa o histórico sem reenviá-lo. A automação grava o resultado na próxima rodada. Não é necessário editar arquivos de estado.
+
+## Como conferir e quando revisar
+
+Rode `python -m pytest -q tests/test_resetnote.py`. No ensaio sem entrega, as sete fontes responderam. O ResetNote trouxe três registros recentes. Duas confirmações passaram nas regras, incluindo uma que já constava no histórico. O terceiro registro citava relatos de usuários. Os 59 eventos anteriores foram preservados, com uma inclusão e nenhum aviso retroativo.
+
+Após a implantação, confira a saúde de `resetnote` e a ausência de `codexreset` em `health`. Revise o coletor se o RSS mudar de formato ou se um anúncio explícito presente no [arquivo público](https://codexreset.postharness.com/en/archive/) deixar de aparecer no monitor. Antes de reativar o domínio antigo, confira a procedência, a disponibilidade e a qualidade dos registros recentes.
