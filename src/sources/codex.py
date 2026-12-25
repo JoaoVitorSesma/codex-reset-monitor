@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import re
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 from time import monotonic
+from xml.etree import ElementTree
 
 import requests
 from bs4 import BeautifulSoup
@@ -16,6 +18,7 @@ COMMUNITY_BASE = "https://community.openai.com"
 CODEXRESET_URL = "https://codexreset.org/"
 CODEXRESET_HISTORY_URL = "https://codexreset.org/codex-reset-history"
 WILL_CODEX_RESETS_URL = "https://willcodexresets.com/"
+RESETNOTE_BASE = "https://codexreset.postharness.com/en/"
 
 COMMUNITY_QUERIES = [
     "codex reset order:latest",
@@ -249,6 +252,48 @@ def fetch_codexreset() -> list[Signal]:
     if not signals:
         raise RuntimeError("tracker responded but no supported reset/Tibo signals were parsed")
     return signals
+
+
+def parse_resetnote(content: bytes) -> list[Signal]:
+    """Lê o RSS em inglês. A data é a da publicação, não a da renovação."""
+    if len(content) > 256 * 1024:
+        raise ValueError("RSS do ResetNote acima do limite")
+    xml = content.decode("utf-8-sig")
+    # O feed não precisa de DTD, entidades personalizadas nem outras codificações.
+    if "<!DOCTYPE" in xml or "<!ENTITY" in xml or "\x00" in xml:
+        raise ValueError("Declaração XML não permitida")
+    try:
+        root = ElementTree.fromstring(xml)
+    except ElementTree.ParseError:
+        raise ValueError("RSS do ResetNote inválido") from None
+
+    channel = root.find("channel")
+    if (root.tag != "rss" or channel is None or channel.findtext("link") != RESETNOTE_BASE
+            or channel.findtext("title") != "ResetNote: Codex reset history"):
+        raise ValueError("Canal inesperado do ResetNote")
+
+    now = utc_now()
+    signals = []
+    for item in channel.findall("item"):
+        guid = item.findtext("guid", "").strip()
+        link = f"{RESETNOTE_BASE}#r-{guid}"
+        if not re.fullmatch(r"[0-9]{1,24}", guid) or item.findtext("link") != link:
+            raise ValueError("Referência inválida do ResetNote")
+        title = item.findtext("title", "").strip()
+        description = item.findtext("description", "").strip()
+        posted = parsedate_to_datetime(item.findtext("pubDate", ""))
+        if not title or not description or posted.tzinfo is None:
+            raise ValueError("Registro incompleto do ResetNote")
+        if now - timedelta(days=21) <= posted <= now:
+            signals.append(Signal(
+                id=f"resetnote-{guid}", source_kind="resetnote", source_name="ResetNote",
+                title=title, text=description, url=link, created_at=posted.astimezone(timezone.utc).isoformat(),
+            ))
+    return signals
+
+
+def fetch_resetnote() -> list[Signal]:
+    return parse_resetnote(get_public(RESETNOTE_BASE, "rss.xml", timeout=15).content)
 
 
 def parse_willcodexresets(text: str) -> list[Signal]:
