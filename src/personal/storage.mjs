@@ -65,3 +65,32 @@ export function writeJournal(storage, previous, rows) {
   storage.setItem(journalKey, raw);
   return {raw, entries};
 }
+
+const backupFormat = "reset-monitor:manual";
+
+export function exportJournal(journal, now) {
+  return JSON.stringify({
+    format:backupFormat, version:1, exportedAt:now, entries:journalEntries(journal.entries),
+  });
+}
+
+// A prévia não grava. Somente IDs ausentes podem ser acrescentados após confirmação.
+export function previewJournal(text, journal) {
+  const file = JSON.parse(text);
+  if (file?.format !== backupFormat || file.version !== 1 || !validInstant(file.exportedAt) ||
+      Object.keys(file).length !== 4 || !Array.isArray(file.entries) ||
+      file.entries.some(row => !validLocalId(row?.id))) {
+    throw new Error("Cópia de anotações inválida.");
+  }
+  const existing = new Map(journal.entries.map(row => [row.id, row]));
+  const additions = [];
+  let repeated = 0, conflicts = 0;
+  for (const row of journalEntries(file.entries)) {
+    const current = existing.get(row.id);
+    if (!current) additions.push(row);
+    else if (Object.keys(row).length === Object.keys(current).length &&
+             Object.keys(row).every(key => row[key] === current[key])) repeated++;
+    else conflicts++;
+  }
+  return {exportedAt:file.exportedAt, additions, repeated, conflicts};
+}

@@ -64,6 +64,26 @@
     <div id="changes"></div>
   </section>
   <details id="journal"><summary>Meus registros manuais</summary><div id="entries"></div></details>
+  <details id="backup">
+    <summary>Cópia de segurança das anotações</summary>
+    <p>Inclui leituras manuais, gastos, prazos e resgates de todos os produtos. O arquivo JSON é privado e não tem senha. Guarde-o em um local seguro.</p>
+    <div class="backupActions">
+      <button id="exportNotes" class="secondary">Baixar cópia</button>
+      <button id="chooseNotes" class="secondary">Importar cópia</button>
+      <input type="file" id="notesFile" accept=".json,application/json" hidden>
+    </div>
+    <p class="muted">A importação é local. Confira a prévia antes de adicionar registros. Limite de 5 MiB.</p>
+    <p id="backupStatus" role="status"></p>
+    <div id="preview" hidden>
+      <p id="summary"></p>
+      <p id="breakdown" class="muted"></p>
+      <p id="conflict" hidden>Os registros em conflito permanecerão como estão neste navegador.</p>
+      <div class="backupActions">
+        <button id="applyNotes" class="primary">Adicionar novos registros</button>
+        <button id="cancelNotes">Cancelar</button>
+      </div>
+    </div>
+  </details>
   <details><summary>Como atualizar e interpretar os dados</summary>
     <p>Execute <code>python src/run_monitor.py --personal</code> e recarregue a página para ler novas métricas locais. Acrescente <code>--refresh</code> para buscar anúncios públicos. O relógio de prazos avança automaticamente. Os percentuais dependem da atividade registrada nos programas.</p>
     <p>A regra de 85% é uma sugestão. A validade do resgate, a janela coberta e a necessidade de continuar a tarefa têm prioridade. Nenhum resgate é feito pelo monitor.</p>
