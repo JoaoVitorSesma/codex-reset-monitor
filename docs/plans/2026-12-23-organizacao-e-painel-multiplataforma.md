@@ -96,6 +96,8 @@ A proposta conserva o comando de entrada e extrai responsabilidades conforme cad
 
 ### 1. Organizar o código e proteger a migração
 
+**Revisão de 25/12/2026.** A [proteção do painel local](../decisoes/2026-12-25-privacidade-painel.md) restringe conexões e valida a agenda antes de reutilizá-la. Antes de mover o arquivo, conferir a exportação e a restauração em perfis distintos, a conservação das preferências e a separação entre dados públicos e privados.
+
 Começar pelo comportamento existente. Registrar exemplos de estado antigo e novo, separar o armazenamento da tela e dar ao HTML atual a ação **Exportar meus dados** antes de mudar seu caminho. Em seguida, extrair os módulos, uma responsabilidade por alteração. Manter `--viewer`, `--personal`, `--calendar`, `--refresh` e o atalho funcionando.
 
 O HTML original deve conseguir ler `reset-monitor:entries:v1` e `reset-monitor:shared:v1` no mesmo navegador e caminho. Um site em outro endereço precisa receber uma exportação explícita. O comportamento do armazenamento para arquivos locais varia entre navegadores. [Referência do localStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)

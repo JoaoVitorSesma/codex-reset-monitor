@@ -1,3 +1,5 @@
+import base64
+import hashlib
 import json
 import os
 import sys
@@ -113,6 +115,13 @@ def test_private_mode_is_opt_in_and_never_publishes_metrics(tmp_path, monkeypatc
     data = json.loads(BeautifulSoup(page, "html.parser").select_one("#data").string)
     assert data["readings"][0]["used"] == 37.1234
     assert "SENSITIVE" not in page
+    soup = BeautifulSoup(page, "html.parser")
+    policy = soup.find("meta", attrs={"http-equiv": "Content-Security-Policy"})["content"]
+    script = soup.select_one('script[type="module"]').string.encode("utf-8")
+    digest = base64.b64encode(hashlib.sha256(script).digest()).decode("ascii")
+    assert f"script-src 'sha256-{digest}'" in policy
+    for directive in ("default-src", "connect-src", "form-action", "base-uri"):
+        assert f"{directive} 'none'" in policy
     assert not state_store.STATE_PATH.exists()
     assert not Path("state/agenda.ics").exists()
 
