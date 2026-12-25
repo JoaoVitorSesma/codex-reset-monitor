@@ -118,9 +118,14 @@ def test_private_mode_is_opt_in_and_never_publishes_metrics(tmp_path, monkeypatc
     soup = BeautifulSoup(page, "html.parser")
     assert soup.select_one("#usagePreview").has_attr("hidden")
     assert all(not field.has_attr("checked") for field in soup.select("#usagePreview input"))
+    assert soup.select_one("#preview").has_attr("hidden")
+    choices = soup.select('#conflict input[type="radio"][name="noteVersion"]')
+    assert {choice["value"] for choice in choices} == {"local", "incoming"}
+    assert not any(choice.has_attr("checked") for choice in choices)
     policy = soup.find("meta", attrs={"http-equiv": "Content-Security-Policy"})["content"]
     script = soup.select_one('script[type="module"]').string.encode("utf-8")
     assert b"function setupTransfers(" in script and b"function previewUsage(" in script
+    assert b"function setupNotes(" in script and b"function applyJournalImport(" in script
     digest = base64.b64encode(hashlib.sha256(script).digest()).decode("ascii")
     assert f"script-src 'sha256-{digest}'" in policy
     for directive in ("default-src", "connect-src", "form-action", "base-uri"):

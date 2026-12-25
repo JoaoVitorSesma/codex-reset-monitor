@@ -24,7 +24,8 @@ def write_dashboard(agenda: dict, now: datetime) -> Path:
     }
     encoded = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     template = (SOURCE / "dashboard.html").read_text(encoding="utf-8")
-    for key in ("style.css", "insights.mjs", "storage.mjs", "portability.mjs", "transfer.js", "dashboard.js"):
+    assets = ("style.css", "insights.mjs", "storage.mjs", "portability.mjs", "transfer.js", "notes.js", "dashboard.js")
+    for key in assets:
         template = template.replace(f"/*{key}*/", (SOURCE / key).read_text(encoding="utf-8"))
     # O navegador inclui os espaços e as quebras de linha do módulo no cálculo.
     module = template.split('<script type="module">', 1)[1].split("</script>", 1)[0]

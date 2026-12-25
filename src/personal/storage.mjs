@@ -56,12 +56,16 @@ export function readJournal(storage) {
   return {raw, entries:journalEntries(raw === null ? [] : JSON.parse(raw))};
 }
 
-export function writeJournal(storage, previous, rows) {
-  const entries = journalEntries(rows);
-  const raw = JSON.stringify(entries);
+function checkCurrentJournal(storage, previous) {
   if (!previous || storage.getItem(journalKey) !== previous.raw) {
     throw new Error("Recarregue o painel antes de alterar os registros.");
   }
+}
+
+export function writeJournal(storage, previous, rows) {
+  const entries = journalEntries(rows);
+  const raw = JSON.stringify(entries);
+  checkCurrentJournal(storage, previous);
   storage.setItem(journalKey, raw);
   return {raw, entries};
 }
@@ -74,7 +78,13 @@ export function exportJournal(journal, now) {
   });
 }
 
-// A prévia não grava. Somente IDs ausentes podem ser acrescentados após confirmação.
+// Campos opcionais ausentes e nulos representam a mesma renovação desconhecida.
+function sameEntry(a, b) {
+  return a.kind === b.kind && a.product === b.product && a.at === b.at &&
+    entryFields[a.kind].every(key => (a[key] ?? null) === (b[key] ?? null));
+}
+
+// As duas versões já passaram pela validação. A prévia não grava.
 export function previewJournal(text, journal) {
   const file = JSON.parse(text);
   if (file?.format !== backupFormat || file.version !== 1 || !validInstant(file.exportedAt) ||
@@ -83,14 +93,31 @@ export function previewJournal(text, journal) {
     throw new Error("Cópia de anotações inválida.");
   }
   const existing = new Map(journal.entries.map(row => [row.id, row]));
-  const additions = [];
-  let repeated = 0, conflicts = 0;
+  const additions = [], conflicts = [];
+  let repeated = 0;
   for (const row of journalEntries(file.entries)) {
     const current = existing.get(row.id);
     if (!current) additions.push(row);
-    else if (Object.keys(row).length === Object.keys(current).length &&
-             Object.keys(row).every(key => row[key] === current[key])) repeated++;
-    else conflicts++;
+    else if (sameEntry(row, current)) repeated++;
+    else conflicts.push({local:current, incoming:row});
   }
-  return {exportedAt:file.exportedAt, additions, repeated, conflicts};
+  return {exportedAt:file.exportedAt, previous:journal, additions, repeated, conflicts};
+}
+
+// Escolher uma versão inteira conserva o ID e os vínculos com as ofertas.
+export function applyJournalImport(storage, preview, choices) {
+  const {previous, additions, conflicts} = preview;
+  if (choices.size !== conflicts.length) throw new Error("Confira todas as escolhas.");
+  const replacements = new Map();
+  for (const {local, incoming} of conflicts) {
+    const choice = choices.get(local.id);
+    if (choice === "incoming") replacements.set(local.id, incoming);
+    else if (choice !== "local") throw new Error("Escolha uma versão por conflito.");
+  }
+  if (!replacements.size && !additions.length) {
+    checkCurrentJournal(storage, previous);
+    return previous;
+  }
+  const next = previous.entries.map(row => replacements.get(row.id) ?? row);
+  return writeJournal(storage, previous, next.concat(additions));
 }
