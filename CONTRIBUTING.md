@@ -69,6 +69,8 @@ Faça um commit quando concluir uma unidade que pode ser revisada e, se necessá
 
 Prepare somente os arquivos ou trechos desse objetivo com `git add -- caminho` ou `git add -p`. Separe mudanças de formatação, atualização de dependências e alteração de regras de negócio quando tiverem motivos de reversão diferentes. Se a documentação explica o novo comportamento, mantenha-a no mesmo commit da mudança.
 
+Depois do `git add`, execute `python -I scripts/check_secrets.py`. O CI usa a [mesma verificação](scripts/check_secrets.py) para bloquear arquivos locais e padrões conhecidos de credenciais. Ela examina a versão preparada no índice, inclusive nos modelos `.env.example` e `.dev.vars.sample`. O código 1 indica um bloqueio e o 2 indica uma falha na verificação. Revise os arquivos localmente com `git diff --cached --name-only`. Se uma credencial tiver sido exposta, revogue-a e substitua-a. Uma verificação limpa ainda exige revisar o diff.
+
 Use Conventional Commits nos commits novos e no título do PR. O formato é `tipo(escopo): descrição`. O escopo é opcional e identifica a área, como `agenda`, `estado` ou `cloudflare`. Escreva a descrição em português, com um verbo de ação. Use o corpo para explicar o motivo ou a migração. Marque incompatibilidades com `!` no cabeçalho ou um rodapé `BREAKING CHANGE:` com instruções para quem depende do comportamento anterior. [Conventional Commits 1.0.0](https://www.conventionalcommits.org/pt-br/v1.0.0/)
 
 | Tipo | Quando usar | Exemplo |
