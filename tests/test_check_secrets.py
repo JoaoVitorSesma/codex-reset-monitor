@@ -33,6 +33,7 @@ def test_templates_are_allowed_but_only_staged_content_is_checked(repo):
     "build/privado/.env.example", ".wrangler/local", ".venv/pyvenv.cfg",
     "local/.dev.vars.prod", ".env.local", ".claude/settings.local.json",
     "docs/reset-monitor-anotacoes-2026-12-25 (1).json",
+    "arquivos/reset-monitor-uso-2026-12-25.json",
 ])
 def test_private_paths_are_blocked_even_when_the_filename_is_a_template(name):
     assert check_secrets.is_private(name.encode())
@@ -47,8 +48,9 @@ def test_rejects_private_files_without_logging_names(repo, capsys):
     assert name not in log.err + log.out
 
 
-def test_renamed_manual_backup_is_blocked_without_logging_contents(repo, capsys):
-    stage(repo, "example.json", b'{"format": ' + b'"reset-monitor:manual", "entries":["PRIVATE"]}')
+@pytest.mark.parametrize("kind", [b"manual", b"usage"])
+def test_renamed_private_backup_is_blocked_without_logging_contents(repo, capsys, kind):
+    stage(repo, "example.json", b'{"format": "reset-monitor:' + kind + b'", "entries":["PRIVATE"]}')
     assert check_secrets.main(repo) == 1
     log = capsys.readouterr()
     assert "PRIVATE" not in log.err + log.out

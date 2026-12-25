@@ -28,6 +28,7 @@ coverage/
 htmlcov/
 build/
 reset-monitor-anotacoes-*.json
+reset-monitor-uso-*.json
 
 # Logs, temporary files and local backups
 *.log
