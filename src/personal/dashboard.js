@@ -1,5 +1,15 @@
 const $ = selector => document.querySelector(selector);
 const data = JSON.parse($("#data").textContent);
+const maxBackupBytes = 5 * 1024 * 1024;
+
+// Só o site usa IndexedDB. Uma falha não deve alternar o armazenamento.
+let siteDatabase;
+async function accessStorage(key, mode, operation) {
+  if (!data.site) return operation(localStorage);
+  if (!siteDatabase) throw new Error("Armazenamento indisponível.");
+  return siteTransaction(siteDatabase, key, mode, operation);
+}
+
 const int = n => n.toLocaleString("pt-BR");
 const pct = n => n.toLocaleString("pt-BR", {maximumFractionDigits:2}) + "%";
 const names = {codex:"Codex", claude:"Claude", chatgpt:"ChatGPT"};
@@ -23,8 +33,19 @@ let journal;
 let product = "codex";
 const form = $("#record"), fields = form.elements;
 let selectedOffer;
+$("main").inert = true;
+if (data.site) {
+  try {
+    if (!isSecureContext || !["https:", "http:"].includes(location.protocol) || window.top !== window.self) {
+      throw new Error();
+    }
+    siteDatabase = await openSiteStore(indexedDB);
+  } catch {
+    $("#siteError").textContent = "Importação e gravação indisponíveis. Abra o site diretamente em HTTPS ou localhost e permita o armazenamento neste navegador.";
+  }
+}
 try {
-  journal = readJournal(localStorage);
+  journal = await accessStorage(journalKey, "readonly", readJournal);
 } catch {
   $("#storageError").textContent = "Não foi possível ler os dados locais. A gravação de registros está bloqueada para preservar os dados. Confira o armazenamento e recarregue o painel.";
   journal = null;
@@ -38,9 +59,10 @@ function put(parent, tag, text, className = "") {
   return el;
 }
 
-function save(next) {
+async function save(next) {
   try {
-    journal = writeJournal(localStorage, journal, next);
+    const previous = journal;
+    journal = await accessStorage(journalKey, "readwrite", store => writeJournal(store, previous, next));
   } catch {
     const target = $("dialog").open ? $("#formError") : $("#storageError");
     target.textContent = "Alteração não salva. Confira o armazenamento ou recarregue se editou em outra aba.";
@@ -78,8 +100,6 @@ function downloadDate(item) {
   lines.push("END:VEVENT","END:VCALENDAR","");
   downloadFile(new Blob([lines.join("\r\n")], {type:"text/calendar;charset=utf-8"}), owner + "-" + item.kind + ".ics");
 }
-
-const maxBackupBytes = 5 * 1024 * 1024;
 
 function showWindows(windows, now) {
   const panel = $("#windows");
@@ -215,13 +235,18 @@ function render(clockOnly = false) {
     markers.push(...data.dates.filter(d => d.product === "codex" && ["confirmed","likely"].includes(d.kind)));
   }
   const upcoming = upcomingDates(windows, markers, now);
-  const note = profile.useCopy && product !== "chatgpt" ?
-    "As métricas automáticas vêm da cópia importada. As anotações manuais continuam sendo as deste navegador." : productNote[product];
+  let note = productNote[product];
+  if (product !== "chatgpt" && profile.useCopy) {
+    note = "As métricas automáticas vêm da cópia importada. As anotações manuais continuam sendo as deste navegador.";
+  } else if (data.site && product !== "chatgpt") {
+    note = "Registre uma leitura ou importe métricas para ver o consumo. O site não lê sessões do computador.";
+  }
   $("#source").textContent = shared ? "Limite conjunto de ChatGPT e Codex. A leitura não separa o consumo de cada aplicativo. As previsões de reset são do Codex." : note;
   $("#tip").textContent = guidance(windows, upcoming, now);
   showWindows(windows, now);
   showDates(upcoming, now);
   if (clockOnly) return;
+  if (data.site) $("#startEmpty").hidden = !journal || Boolean(entries.length || profile.raw);
   showActivity(manual, now, metrics);
   showChanges(readings, markers, now);
   const list = $("#entries");
@@ -269,7 +294,7 @@ function openForm(kind, period = "5h", offer = null) {
 }
 form.oninput = () => fields.moment.setCustomValidity("");
 fields.kind.onchange = updateForm;
-form.onsubmit = event => {
+form.onsubmit = async event => {
   event.preventDefault();
   const raw = Object.fromEntries(new FormData(form));
   const at = Date.parse(raw.moment + "-03:00") / 1000;
@@ -290,13 +315,32 @@ form.onsubmit = event => {
     item.deadline = selectedOffer.at;
     if (selectedOffer.id) item.offerId = selectedOffer.id;
   }
-  if (save([...journal.entries,item])) $("dialog").close();
+  if (await save([...journal.entries,item])) $("dialog").close();
 };
 $("#add").onclick = () => openForm("reading");
 $("#addCost").onclick = () => openForm("cost");
 $("#close").onclick = () => $("dialog").close();
-setupTransfers();
+await setupTransfers();
 setupNotes();
+if (data.site) {
+  const start = $("#siteImport");
+  start.open = Boolean(journal && !journal.entries.length && !profile.raw);
+  $("#backup").before($("#transfer"));
+  $("#add").disabled = $("#addCost").disabled = !journal;
+  $("#startEmpty").onclick = () => {
+    start.open = false;
+    $("#add").focus();
+  };
+  for (const [id, panel, choose] of [["#importNotes","#backup","#chooseNotes"],["#importUsage","#transfer","#chooseUsage"]]) {
+    $(id).disabled = $(choose).disabled;
+    $(id).onclick = () => {
+      $(panel).open = true;
+      $(panel).scrollIntoView({block:"start"});
+      $(choose).click();
+    };
+  }
+}
+$("main").inert = false;
 const buttons = document.querySelectorAll("nav button");
 for (const button of buttons) button.onclick = () => {
   product = button.value;

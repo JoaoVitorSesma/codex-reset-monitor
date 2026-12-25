@@ -21,4 +21,4 @@ Os arquivos não têm criptografia. O Git ignora o nome padrão e o verificador 
 
 ## Verificação e revisão
 
-Os [testes de portabilidade](../../tests/portability.test.mjs) cobrem a seleção de campos, o limite de datas, a preservação do zero, duplicações e falhas. A transferência entre perfis isolados do Chrome com dados fictícios conservou a origem local e permitiu recuperar a cópia anterior. Reavaliar o formato antes de combinar dispositivos, habilitar sincronização ou aceitar arquivos no site público.
+Os [testes de portabilidade](../../tests/portability.test.mjs) cobrem a seleção de campos, o limite de datas, a preservação do zero, duplicações e falhas. A transferência entre perfis isolados do Chrome com dados fictícios conservou a origem local e permitiu recuperar a cópia anterior. O [site estático](2026-12-25-importacao-site.md) aceita essa cópia com a mesma validação e uma transação no navegador. Reavaliar o formato antes de combinar dispositivos ou habilitar sincronização.

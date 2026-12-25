@@ -24,9 +24,9 @@ function setupNotes() {
   $("#exportNotes").disabled = $("#chooseNotes").disabled = !journal;
   if (!journal) backupStatus.textContent = "As anotações deste navegador não estão disponíveis.";
 
-  $("#saveBefore").onclick = $("#exportNotes").onclick = () => {
+  $("#saveBefore").onclick = $("#exportNotes").onclick = async () => {
     try {
-      const current = readJournal(localStorage);
+      const current = await accessStorage(journalKey, "readonly", readJournal);
       if (!current.entries.length) {
         backupStatus.textContent = "Nenhuma anotação para exportar.";
         return;
@@ -109,6 +109,7 @@ function setupNotes() {
       updateChoices();
     }
     $("#preview").hidden = false;
+    if (data.site) $("#preview").scrollIntoView({block:"nearest"});
   }
 
   $("#previousNote").onclick = () => showConflict(index-1);
@@ -117,14 +118,17 @@ function setupNotes() {
     choices.set(preview.conflicts[index].local.id, radio.value);
     updateChoices();
   };
-  apply.onclick = () => {
+  apply.onclick = async () => {
     const added = preview.additions.length;
     const replaced = countReplacements();
+    $("#backup").inert = true;
     try {
-      journal = applyJournalImport(localStorage, preview, choices);
+      journal = await accessStorage(journalKey, "readwrite", store => applyJournalImport(store, preview, choices));
     } catch {
       closePreview("Não foi possível importar. Confira o espaço disponível e recarregue se editou em outra aba.");
       return;
+    } finally {
+      $("#backup").inert = false;
     }
     closePreview(added || replaced ? "Importação concluída. Inclusões: " + added + " · Substituições: " + replaced + "." :
       "Versões locais mantidas. Nenhum registro alterado.");

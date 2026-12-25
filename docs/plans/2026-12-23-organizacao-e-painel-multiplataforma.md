@@ -102,7 +102,7 @@ Começar pelo comportamento existente. Registrar exemplos de estado antigo e nov
 
 O HTML original deve conseguir ler `reset-monitor:entries:v1` e `reset-monitor:shared:v1` no mesmo navegador e caminho. Um site em outro endereço precisa receber uma exportação explícita. O comportamento do armazenamento para arquivos locais varia entre navegadores. [Referência do localStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)
 
-**Entrega local de 25/12/2026.** A [cópia das anotações](../decisoes/2026-12-25-copia-anotacoes.md) permite transferir registros manuais com prévia, cancelamento e reimportação sem duplicar identificadores. A pessoa compara cada conflito, escolhe a versão local ou a do arquivo e pode baixar a cópia anterior antes de substituir. A [transferência de uso](../decisoes/2026-12-25-portabilidade-uso.md) permite levar as métricas automáticas, a franquia compartilhada e o período selecionado. É possível voltar à coleta local sem somar duas origens. A importação no site permanece pendente.
+**Entrega local de 25/12/2026.** A [cópia das anotações](../decisoes/2026-12-25-copia-anotacoes.md) permite transferir registros manuais com prévia, cancelamento e reimportação sem duplicar identificadores. A pessoa compara cada conflito, escolhe a versão local ou a do arquivo e pode baixar a cópia anterior antes de substituir. A [transferência de uso](../decisoes/2026-12-25-portabilidade-uso.md) permite levar as métricas automáticas, a franquia compartilhada e o período selecionado. É possível voltar à coleta local sem somar duas origens.
 
 **Critério de saída** — Recuperar as anotações anteriores no arquivo original, exportá-las e conferir os totais. Reprocessar uma cópia de estado v2 com evento sem produto, previsão confirmada e falha de entrega simulada. O legado aparece como Codex e a nova tentativa entrega apenas o que ficou pendente. Cobrir em `tests/test_monitor.py`, `tests/test_delivery.py` e `tests/storage.test.mjs`.
 
@@ -120,7 +120,7 @@ Criar **Meu painel → Configurações**. No primeiro acesso, oferecer **Começa
 
 O arquivo deve informar versão, hora da exportação e identificadores estáveis de registros. Preservar instantes em segundos Unix, como no painel atual. Exportar só campos permitidos. Excluir textos de conversa, IDs de sessão, caminhos do computador e credenciais. Se o computador reunir contas distintas sem identificação confiável, apresentar a origem como **Este computador** e deixar a pessoa escolher o que importar.
 
-No painel local, **Exportar meus dados** reúne as métricas geradas pelo Python e as anotações lidas no navegador. No site, **Importar meus dados** permite escolher um arquivo no aparelho e processá-lo localmente. Guardar o conjunto validado em uma transação no IndexedDB. Antes de substituir uma versão, oferecer uma cópia de segurança. Para atualizar a partir do computador, gerar as métricas novamente, exportar e repetir a importação. A edição manual atende quem usa apenas o celular.
+**Importação de 25/12/2026.** A [primeira versão do site](../decisoes/2026-12-25-importacao-site.md) recebe separadamente as duas cópias v1 do painel. **Importar meus dados** processa cada arquivo no navegador e grava a seleção confirmada em uma transação do IndexedDB. Para atualizar a partir do computador, gerar as métricas novamente, exportar e repetir a importação. A demonstração isolada, a edição completa e as demais preferências seguem pendentes.
 
 **Critério de saída** — A prévia lista inclusões, repetições e conflitos. Reimportar o mesmo arquivo produz os mesmos totais. Um conflito exige escolha entre as versões. Erro de formato ou cancelamento preserva o conjunto anterior. Testar também 0% real, leitura ausente e arquivo de versão desconhecida em `tests/test_personal.py` e `tests/import.test.mjs`.
 
@@ -136,7 +136,7 @@ Testar a agenda com Dot, Duet e Muse em separado. Para cada um, verificar a visi
 
 Depende das etapas 1 e 2. Gerar em `build/site/` uma interface responsiva com dados públicos e um perfil vazio. Incluir os fluxos abaixo e preservar o HTML local para quem trabalha offline.
 
-Criar um modo `--site` em `src/run_monitor.py` que monte a pasta publicável do zero a partir de uma lista de arquivos permitidos. Gerar o resumo público com `public_row` e `public_dates`. A cada alteração de eventos, atualizar o JSON e a agenda da instalação. Em caso de falha, conservar a última cópia válida e exibir a data da coleta. A geração do site deve funcionar em um ambiente sem sessões pessoais ou webhook.
+O modo `--site` em `src/run_monitor.py` monta a pasta publicável do zero com uma lista de arquivos permitidos, `public_row` e `public_dates`. A geração preserva a última versão em caso de falha, mostra a data da coleta e funciona sem sessões pessoais ou webhook. Ainda é preciso definir a publicação e a atualização do pacote após cada coleta. Os itens abaixo descrevem o escopo completo da etapa.
 
 - **Visão geral** com saldo por produto e janela, valor anterior, origem, hora da leitura e próximo prazo. Se as franquias forem compartilhadas, exibir uma única medida conjunta.
 - **Detalhes** com os filtros por modelo e origem do painel local, períodos de hoje, 7 e 30 dias, gráfico diário navegável por teclado, valores em texto, gastos por moeda e comparação antes e depois.
@@ -194,7 +194,7 @@ Este é o roteiro de instalação a entregar com a etapa 3. Os comandos de publi
 | Quem configura | Ação e resultado esperado |
 | --- | --- |
 | Responsável pelo site | Criar uma cópia do projeto. Copiar `web/config.example.json` para `web/config.json`, ajustar o nome e os padrões públicos. Colocar o ícone em `web/assets/` e indicar o caminho na configuração. Usar uma URL própria para a agenda ou desativá-la. |
-| Responsável pela publicação | Com o ambiente Python ativado, o comando proposto é `python src/run_monitor.py --site`. Publicar **somente `build/site/`** em um domínio HTTPS. Verificar em navegador novo que o site mostra anúncios públicos e um perfil vazio. |
+| Responsável pela publicação | Com o ambiente Python ativado, execute `python src/run_monitor.py --site`. Publicar **somente `build/site/`** em um domínio HTTPS exclusivo. Verificar em navegador novo que o site mostra anúncios públicos e um perfil vazio. |
 | Pessoa que vai usar | Abrir o endereço, escolher **Começar vazio** ou **Importar meus dados**, selecionar os serviços, indicar se há franquia compartilhada e ajustar as preferências. |
 | Quem já usa o HTML local | Exportar no navegador e caminho originais, abrir o novo site, selecionar o JSON privado, conferir a prévia e confirmar. Comparar a última leitura e os totais antes de descartar a cópia anterior. |
 | Quem quer usar no celular | Acessar o endereço no telefone. Instalar o app quando disponível. Para o widget, importar o resumo no app nativo ou vincular o aparelho, selecionar o produto e conferir a hora da leitura. |

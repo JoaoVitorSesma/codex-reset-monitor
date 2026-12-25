@@ -6,6 +6,19 @@ function syncProfileControls() {
   $("#shared").checked = profile.preferences.shared;
   $("#metricOrigin").hidden = !profile.metrics;
   $("#metricSource").value = profile.useCopy ? "copy" : "local";
+  if (data.site) {
+    $("#metricSource").closest("label").hidden = true;
+    const send = $("#sendMetrics");
+    if (send.disabled && profile.metrics) send.checked = true;
+    send.disabled = !profile.metrics;
+    if (!profile.metrics) {
+      send.checked = false;
+      $("#tokensTitle").textContent = "Tokens importados";
+      $("#exportOrigin").textContent = "Nenhuma métrica importada neste navegador.";
+      $("#stamp").textContent = "Neste navegador · Sem métricas importadas";
+      return;
+    }
+  }
   if (profile.metrics) {
     $("#metricSource").options[1].textContent = "Cópia de " + date(profile.metrics.generated) + " BRT";
   }
@@ -14,13 +27,14 @@ function syncProfileControls() {
   $("#tokensTitle").textContent = profile.useCopy ? "Tokens na cópia importada" : "Tokens nos registros locais";
   $("#exportOrigin").textContent = source + " · " + date(metrics.generated) +
     " BRT. Tokens por dia e leituras de limite de até 30 dias.";
-  $("#stamp").textContent = "Painel privado · " + source + " · " + date(metrics.generated) + " BRT" +
+  $("#stamp").textContent = (data.site ? "Neste navegador · " : "Painel privado · ") + source + " · " + date(metrics.generated) + " BRT" +
     (incompleteUsage(metrics) ? " · Leitura parcial" : "");
 }
 
-function updateProfile(next) {
+async function updateProfile(next) {
   try {
-    profile = saveProfile(localStorage, profile, next);
+    const previous = profile;
+    profile = await accessStorage(usageKey, "readwrite", store => saveProfile(store, previous, next));
   } catch {
     syncProfileControls();
     $("#profileError").textContent = "Alteração não salva. Confira o espaço disponível ou recarregue se editou em outra aba.";
@@ -90,7 +104,8 @@ function previewTransfer(file) {
     $("#keepPrevious").hidden = !replace && !takePreferences.checked;
     if (replace) {
       $("#replaceWarning").textContent = "A seleção substitui toda a cópia de " + date(previous.metrics.generated) +
-        " BRT, inclusive os dias ausentes no novo arquivo. As métricas deste computador serão preservadas.";
+        " BRT, inclusive os dias ausentes no novo arquivo." +
+        (data.site ? "" : " As métricas deste computador serão preservadas.");
     }
   }
   takeMetrics.onchange = takePreferences.onchange = selectionChanged;
@@ -101,16 +116,20 @@ function previewTransfer(file) {
   selectionChanged();
   $("#usagePreview").hidden = false;
   transferMessage("");
-  $("#applyUsage").onclick = () => {
+  if (data.site) $("#usagePreview").scrollIntoView({block:"nearest"});
+  $("#applyUsage").onclick = async () => {
     const next = withImport(previous, file, {metrics:takeMetrics.checked, preferences:takePreferences.checked});
-    if (updateProfile(next)) closeUsagePreview("Seleção aplicada neste navegador.");
+    $("#transfer").inert = true;
+    const saved = await updateProfile(next);
+    $("#transfer").inert = false;
+    if (saved) closeUsagePreview("Seleção aplicada neste navegador.");
     else closeUsagePreview("Não foi possível salvar. Os dados anteriores foram preservados.", true);
   };
 }
 
-function setupTransfers() {
+async function setupTransfers() {
   try {
-    profile = readProfile(localStorage);
+    profile = await accessStorage(usageKey, "readonly", readProfile);
   } catch {
     $("#profileError").textContent = "Não foi possível ler as métricas importadas ou preferências. Recarregue antes de gravar.";
     for (const el of document.querySelectorAll("#transfer button, #shared, #range")) el.disabled = true;

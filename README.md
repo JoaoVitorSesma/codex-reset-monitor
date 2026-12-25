@@ -64,6 +64,25 @@ As regras interpretam textos em inglês. Perguntas, definições, resolução ge
 
 Para consultar o saldo pessoal e o próximo reset individual do Claude, use [Configurações → Uso](https://claude.ai/settings/usage). Veja também a [orientação oficial de resgate](https://support.claude.com/en/articles/17007452-what-is-a-limit-reset). A automação pública não acessa os arquivos pessoais.
 
+## Site com importação local
+
+Para testar uma instalação própria, atualize o estado público do projeto, ative o ambiente Python e execute na raiz
+
+```sh
+python src/run_monitor.py --site
+python -m http.server 8000 --bind 127.0.0.1 --directory build/site
+```
+
+Abra [o site local](http://127.0.0.1:8000/). A geração usa o histórico público disponível e funciona sem webhook, coleta ou acesso às sessões pessoais. Repita o primeiro comando para incorporar novas coletas. O site contém uma cópia da agenda e do histórico do momento da geração.
+
+1. Em um perfil novo, escolha **Começar vazio** para registrar o uso manualmente ou abra **Importar meus dados**. Use HTTPS ou um servidor local. Abrir o arquivo do site diretamente bloqueia a importação.
+2. No [painel privado](#meu-uso), baixe as cópias desejadas. No site, use **Anotações e gastos** ou **Métricas e preferências**. Selecione o JSON correspondente de até 5 MiB. Cada arquivo tem sua própria prévia e confirmação.
+3. Confira as versões em conflito e o que será substituído. Baixe uma cópia anterior se necessário. Cancele para sair sem gravar ou confirme e confira os totais após recarregar.
+
+O site salva os dados no IndexedDB do navegador. A importação funciona sem enviar o arquivo ao servidor. Pessoas com acesso ao mesmo perfil podem ver esses dados. Antes de limpar os dados do site ou mudar de endereço, baixe as cópias. Os arquivos não têm criptografia.
+
+**Publicação.** Use uma origem HTTPS exclusiva e publique somente `build/site/`. Nunca exponha a raiz do projeto, `build/` ou `build/privado/`. Confira os cabeçalhos e os [limites de privacidade do site](docs/decisoes/2026-12-25-importacao-site.md) antes de disponibilizar a instalação. A geração não publica o site nem altera o Worker.
+
 ## Meu uso
 
 Após instalar as dependências, execute na raiz e abra **`build/privado/uso.html`**.
