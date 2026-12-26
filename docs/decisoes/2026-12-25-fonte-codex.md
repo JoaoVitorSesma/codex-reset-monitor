@@ -23,6 +23,8 @@ Dos 59 eventos armazenados, 16 tinham apenas o rastreador antigo como evidência
 
 ## Como conferir e quando revisar
 
+Em 26/12/2026, a análise dos registros de 25/12 mostrou que o coletor leu dois itens que o classificador descartou. O anúncio em verificação e a liberação parcial atribuída a Tibo entram como `likely` por até 48 horas após a publicação. O Discord distingue a liberação em andamento pela fonte armazenada, inclusive em uma nova tentativa de entrega. Mantemos o estado v2 e um único aviso por status e evento. Uma confirmação explícita posterior pode promover o mesmo GUID.
+
 Rode `python -m pytest -q tests/test_resetnote.py`. No ensaio sem entrega, as sete fontes responderam. O ResetNote trouxe três registros recentes. Duas confirmações passaram nas regras, incluindo uma que já constava no histórico. O terceiro registro citava relatos de usuários. Os 59 eventos anteriores foram preservados, com uma inclusão e nenhum aviso retroativo.
 
 Após a implantação, confira a saúde de `resetnote` e a ausência de `codexreset` em `health`. Revise o coletor se o RSS mudar de formato ou se um anúncio explícito presente no [arquivo público](https://codexreset.postharness.com/en/archive/) deixar de aparecer no monitor. Antes de reativar o domínio antigo, confira a procedência, a disponibilidade e a qualidade dos registros recentes.
