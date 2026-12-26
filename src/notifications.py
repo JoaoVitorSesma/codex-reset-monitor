@@ -73,6 +73,11 @@ def explanation(event: dict) -> str:
     }[event["status"]]
 
 
+def has_forecast_deadline(event: dict) -> bool:
+    expected = event.get("expected_at")
+    return bool(expected) and any(src.get("expected_by") == expected for src in event.get("sources", []))
+
+
 def event_time(event: dict) -> tuple[str, str]:
     expected = event.get("expected_at")
     status = event["status"]
@@ -83,9 +88,13 @@ def event_time(event: dict) -> tuple[str, str]:
         ), None)
         if actual:
             return "Horário do reset", display_brt(actual)
+        if has_forecast_deadline(event):
+            return "Prazo anunciado para o reset", display_brt(expected)
         if expected:
             return "Horário anunciado do reset", display_brt(expected)
         return "Horário do reset", UNKNOWN_TIME
+    if status == "likely" and has_forecast_deadline(event):
+        return "Prazo previsto para o reset", display_brt(expected)
     if status == "promotion" and expected and event.get("expires_at"):
         return "Período da oferta", f"{display_brt(expected)} até {display_brt(event['expires_at'])}"
     if status == "banked" and event.get("expires_at"):
@@ -139,8 +148,12 @@ def discord_event_payload(event: dict, signal: Signal, assessment: Assessment | 
     time_label, when = event_time(details)
     description = explanation(details)
     if status == "likely" and (expected := parse_dt(details["expected_at"])):
-        description += f" Previsão <t:{int(expected.timestamp())}:R>."
-        headline += f" · {display_brt(details['expected_at'])}"
+        if has_forecast_deadline(details):
+            description += f" O prazo previsto termina <t:{int(expected.timestamp())}:R>."
+            headline += f" · Até {when}"
+        else:
+            description += f" Previsão <t:{int(expected.timestamp())}:R>."
+            headline += f" · {when}"
     elif status in {"banked", "promotion"} and event.get("expires_at"):
         headline += f" · Até {display_brt(event['expires_at'])}"
 
@@ -174,6 +187,9 @@ def discord_reminder_payload(event: dict, deadline: str) -> dict:
         "promotion": ("Fim da promoção", "Priorize as tarefas que aproveitam o benefício enquanto ele está ativo."),
     }[status]
     when = display_brt(deadline)
+    if status == "likely" and has_forecast_deadline(event):
+        label = "Prazo previsto para o reset"
+        when = f"Até {when}"
     return _payload(
         f"{style.icon} {product} · {label} · {when} · {style.action}",
         f"{label} <t:{int(parse_dt(deadline).timestamp())}:R>. {action}",

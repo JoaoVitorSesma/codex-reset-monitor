@@ -7,7 +7,7 @@ from common import Assessment, Signal, iso_now, parse_dt, sha, utc_now
 
 
 def normalized_source(signal: Signal, assessment: Assessment) -> dict:
-    return {
+    source = {
         "signal_id": signal.id,
         "source_kind": signal.source_kind,
         "source_name": signal.source_name,
@@ -18,6 +18,11 @@ def normalized_source(signal: Signal, assessment: Assessment) -> dict:
         "confidence": assessment.confidence,
         "evidence": signal.text[:700],
     }
+    if signal.reset_post_id:
+        source["reset_post_id"] = signal.reset_post_id
+    if signal.expected_by:
+        source["expected_by"] = signal.expected_by
+    return source
 
 
 def event_anchor(signal: Signal, assessment: Assessment) -> datetime:
@@ -31,20 +36,27 @@ def compatible_scope(a: str, b: str) -> bool:
 
 def find_matching_event(state: dict, signal: Signal, assessment: Assessment) -> dict | None:
     anchor = event_anchor(signal, assessment)
-    # O mesmo GUID pode receber confirmação dias depois, quando já há outro
-    # evento mais próximo do horário da atualização.
+    # O GUID do RSS já está no signal_id do estado v2, inclusive antes de
+    # o outro rastreador informar o mesmo ID da publicação original.
+    post_id = signal.reset_post_id
     if signal.source_kind == "resetnote":
+        post_id = signal.id.removeprefix("resetnote-")
+
+    if post_id:
         for event in reversed(state.get("events", [])):
             if event.get("product", "codex") != signal.product or event.get("type") != assessment.type:
                 continue
-            if any(src.get("signal_id") == signal.id for src in event.get("sources", [])):
+            if any(
+                src.get("signal_id") == f"resetnote-{post_id}" or src.get("reset_post_id") == post_id
+                for src in event.get("sources", [])
+            ):
                 return event
 
     for event in reversed(state.get("events", [])):
         if event.get("product", "codex") != signal.product or event.get("type") != assessment.type:
             continue
-        if signal.source_kind == "resetnote" and any(
-            src.get("source_kind") == "resetnote" for src in event.get("sources", [])
+        if post_id and any(
+            src.get("source_kind") == "resetnote" or src.get("reset_post_id") for src in event.get("sources", [])
         ):
             continue
         if signal.product == "claude" or assessment.type in {"promotion", "limit_change"}:

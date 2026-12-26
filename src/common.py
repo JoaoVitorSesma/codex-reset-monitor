@@ -38,6 +38,8 @@ class Signal:
     created_at: str
     raw: str = ""
     username: str = ""
+    reset_post_id: str | None = None
+    expected_by: str | None = None
 
     @property
     def product(self) -> str:

@@ -18,8 +18,14 @@ Dos 59 eventos armazenados, 16 tinham apenas o rastreador antigo como evidência
 
 - O [coletor](../../src/sources/codex.py) lê os últimos 21 dias e aceita apenas referências do próprio canal com GUID numérico. Previsões para o dia seguinte com mais de 48 horas ficam de fora. Um canal válido sem itens recentes é uma coleta bem-sucedida. XML ou referências inválidas indicam falha.
 - A [classificação](../../src/classification.py) exige evidência explícita na descrição. Separa previsão, confirmação e resgate manual. Relatos de usuários por si sós não confirmam um reset. A data do RSS não define o horário da renovação nem o vencimento do resgate.
-- O mesmo GUID pode atualizar uma previsão após a janela de 18 horas. GUIDs diferentes do ResetNote identificam eventos distintos. Entre fontes continuam valendo os critérios de produto, tipo, público e proximidade de horário.
+- Para o mesmo produto e tipo, o GUID do ResetNote e o ID da publicação original do Will Codex Reset vinculam previsão e confirmação mesmo após 18 horas. IDs diferentes identificam eventos distintos. Quando falta o ID de um dos lados, continuam valendo os critérios de público e proximidade de horário.
 - A leitura do estado v2 descarta apenas a saúde de `codexreset`. A primeira coleta bem-sucedida de `resetnote` importa o histórico sem reenviá-lo. A automação grava o resultado na próxima rodada. Não é necessário editar arquivos de estado.
+
+## Prazo anunciado e confirmação
+
+Em 26/12/2026, o RSS trazia a data do anúncio e o Will Codex Reset publicava o prazo em um bloco separado do arquivo. O coletor lê o bloco de previsão oficial na mesma requisição. Exige a referência numérica à publicação de @thsottiaux e horários com fuso. Não segue o link externo.
+
+O estado v2 mantém o ID do evento e os avisos anteriores. As fontes do Will Codex Reset podem incluir `reset_post_id` e `expected_by`. O monitor recupera o GUID do RSS pelo `signal_id` que já estava salvo. O prazo entra em `expected_at` para a agenda e os lembretes. A confirmação encerra a previsão sem transformar o prazo em horário de ocorrência.
 
 ## Como conferir e quando revisar
 

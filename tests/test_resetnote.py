@@ -7,7 +7,7 @@ import requests
 import events
 import monitor
 import state_store
-from agenda import event_date
+from agenda import event_date, public_dates, reminder_window
 from classification import assess_signal
 from common import parse_dt
 from notifications import SOURCE_NAMES, discord_event_payload, event_time
@@ -235,6 +235,128 @@ def test_distinct_resetnote_entries_keep_their_own_ids(monkeypatch):
     _, pending = monitor.collect(state)
     assert len(pending) == 2
     assert len({e["id"] for e in state["events"]}) == 2
+
+
+SCHEDULE = """
+<aside id="reset-schedule">
+  <strong>Official reset forecast</strong>
+  <p class="reset-schedule-time">Expected by · <time datetime="2026-12-20T16:00:00-08:00">4 PM</time></p>
+  <p class="reset-schedule-published">Announced · <time datetime="2026-12-19T16:00:00.000Z">4 PM</time></p>
+  <a href="https://x.com/thsottiaux/status/456">View official post</a>
+</aside>"""
+ARCHIVE = """
+<section id="announcements"><h2>Codex reset announcements</h2>
+  <article data-reset-id="111">Dec 14, 2026 10:21 PM GMT+0 6 days ago Back to 100%.
+    Related posts Reset landing tomorrow.</article>
+</section>"""
+
+
+def tracker_page(monkeypatch, html):
+    def get(url, **kwargs):
+        assert url == codex.WILL_CODEX_RESETS_URL
+        result = requests.Response()
+        result._content = html.encode()
+        result.encoding = "utf-8"
+        return result
+
+    monkeypatch.setattr(codex, "get_public", get)
+    return codex.fetch_willcodexresets()
+
+
+def test_schedule_enriches_the_correct_v2_event_without_replaying_alerts(monkeypatch, tmp_path):
+    monkeypatch.setattr(state_store, "STATE_PATH", tmp_path / "alerts.json")
+    notes = codex.parse_resetnote(feed(
+        item("Reset announced", "Checking application reports after the announcement.", guid="456",
+             posted="Sat, 19 Dec 2026 16:00:00 GMT"),
+        item("Reset mostly rolled out", "Tibo reported that the reset had mostly propagated.", guid="123",
+             posted="Sat, 19 Dec 2026 13:00:00 GMT"),
+    ))
+    # O estado v2 anterior já entregou os dois avisos e leu o arquivo sem o banner.
+    old, = codex.parse_willcodexresets("Dec 14, 2026 10:21 PM GMT+0 6 days ago Back to 100%.")
+    tracker = [old]
+    monkeypatch.setattr(monitor, "SOURCE_FETCHERS", {
+        "willcodexresets": lambda: tracker, "resetnote": lambda: notes,
+    })
+    state = {}
+    assert monitor.collect(state) == ([], [])
+    state_store.save_state(state)
+    state = state_store.load_state()
+    _, forecast, rollout = state["events"]
+    original_id = forecast["id"]
+    tracker[:] = tracker_page(monkeypatch, SCHEDULE + ARCHIVE)
+    assert monitor.collect(state) == ([], [])
+    assert len(state["events"]) == 3 and forecast["id"] == original_id
+    assert forecast["expected_at"] == "2026-12-21T00:00:00+00:00"
+    assert rollout["expected_at"] is None
+    date, = public_dates(state["events"], NOW)
+    assert date["kind"] == "likely" and date["at"] == event_date(forecast).timestamp()
+    assert reminder_window(forecast, parse_dt("2026-12-20T23:05Z"))
+    assert monitor.collect(state) == ([], [])
+
+    # A confirmação do arquivo pode vir mais de 18 h depois do anúncio.
+    tracker[:] = tracker_page(monkeypatch, ARCHIVE.replace("111", "456").replace(
+        "Dec 14, 2026 10:21 PM", "Dec 20, 2026 11:40 AM"))
+    _, pending = monitor.collect(state)
+    (updated, _, _, upgraded), = pending
+    assert updated is forecast and upgraded and updated["status"] == "confirmed"
+    assert event_date(updated) is None
+    assert reminder_window(updated, parse_dt("2026-12-20T23:05Z")) is None
+    assert rollout["status"] == "likely"
+
+
+def test_forecast_first_then_rss_reschedule_and_retry_reminder(monkeypatch, tmp_path):
+    monkeypatch.setattr(state_store, "STATE_PATH", tmp_path / "alerts.json")
+    monkeypatch.setenv("TEST_DISCORD", "false")
+    state_store.save_state({"initialized": True, "health": {"resetnote": {"last_success": NOW.isoformat()}}})
+    notes = codex.parse_resetnote(feed(item(
+        "Reset announced", "Checking application reports after the announcement.", guid="456",
+        posted="Sat, 19 Dec 2026 16:00:00 GMT",
+    )))
+    tracker = tracker_page(monkeypatch, SCHEDULE)
+    monkeypatch.setattr(monitor, "SOURCE_FETCHERS", {
+        "willcodexresets": lambda: tracker, "resetnote": lambda: notes,
+    })
+    sent = []
+    monkeypatch.setattr(monitor, "send_discord", sent.append)
+    monitor.main()
+    first, = sent
+    assert "Reset previsto" in first["content"] and "Até 20/12/2026 21:00 BRT" in first["content"]
+    event, = state_store.load_state()["events"]
+    assert len(event["sources"]) == 2
+
+    tracker[:] = tracker_page(monkeypatch, SCHEDULE.replace("T16:00:00-08:00", "T17:00:00-08:00"))
+    monkeypatch.setattr(monitor, "utc_now", lambda: parse_dt("2026-12-20T23:20Z"))
+    monitor.main()
+    assert sent == [first]
+    updated, = state_store.load_state()["events"]
+    assert updated["id"] == event["id"] and updated["expected_at"] == "2026-12-21T01:00:00+00:00"
+
+    def fail(_):
+        raise RuntimeError("offline")
+
+    monkeypatch.setattr(monitor, "utc_now", lambda: parse_dt("2026-12-21T00:05Z"))
+    monkeypatch.setattr(monitor, "send_discord", fail)
+    with pytest.raises(RuntimeError, match="offline"):
+        monitor.main()
+    monkeypatch.setattr(monitor, "send_discord", sent.append)
+    monitor.main()
+    monitor.main()
+    assert len(sent) == 2 and "Até 20/12/2026 22:00 BRT" in sent[1]["content"]
+
+
+@pytest.mark.parametrize("original,invalid", [
+    ("Official reset forecast", "Community reset forecast"),
+    ("Expected by", "Possible date"),
+    ("2026-12-20T16:00:00-08:00", "2026-12-20T16:00:00"),
+    ("2026-12-20T16:00:00-08:00", "invalid"),
+    ("2026-12-20T16:00:00-08:00", "2026-12-20T11:59:00Z"),
+    ("2026-12-19T16:00:00.000Z", "2026-12-20T12:05:00Z"),
+    ("https://x.com/", "https://example.org/"),
+])
+def test_bad_forecast_never_hides_or_changes_archive(monkeypatch, original, invalid):
+    archived, = tracker_page(monkeypatch, SCHEDULE.replace(original, invalid) + ARCHIVE)
+    assert assess_signal(archived).status == "confirmed"
+    assert archived.created_at == "2026-12-14T22:21:00+00:00"
 
 
 def test_first_import_does_not_hide_or_duplicate_a_live_announcement(monkeypatch):
