@@ -2,13 +2,13 @@
 from __future__ import annotations
 
 import re
-from datetime import timedelta, timezone
+from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from time import monotonic
 from xml.etree import ElementTree
 
 import requests
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
 
 from common import Signal, clean_text, is_recent, parse_dt, sha, utc_now
 from sources.http import get_public
@@ -217,10 +217,52 @@ def parse_willcodexresets(text: str) -> list[Signal]:
     )]
 
 
+def _schedule_time(banner: Tag, selector: str, label: str) -> datetime | None:
+    row = banner.select_one(selector)
+    if not row or not row.get_text(" ", strip=True).startswith(label):
+        return None
+    clock = row.find("time", datetime=True)
+    if not clock:
+        return None
+    try:
+        moment = datetime.fromisoformat(str(clock["datetime"]))
+        return moment.astimezone(timezone.utc) if moment.tzinfo else None
+    except (ValueError, OverflowError):
+        return None
+
+
+def _reset_forecast(banner: Tag) -> Signal | None:
+    heading = banner.find("strong")
+    link = banner.find("a", href=True)
+    if not heading or heading.get_text(strip=True) != "Official reset forecast" or not link:
+        return None
+    post = re.fullmatch(r"https://x\.com/thsottiaux/status/([0-9]{1,24})", str(link["href"]))
+    announced = _schedule_time(banner, ".reset-schedule-published", "Announced")
+    deadline = _schedule_time(banner, ".reset-schedule-time", "Expected by")
+    if not post or not announced or not deadline or not announced <= utc_now() < deadline:
+        return None
+    return Signal(
+        id=f"tracker-forecast-{post[1]}", source_kind="tracker_secondary",
+        source_name="willcodexresets.com", title="Official reset forecast",
+        text=f"Reset expected by {deadline.isoformat()}.",
+        url=WILL_CODEX_RESETS_URL + "#reset-schedule", created_at=announced.isoformat(),
+        reset_post_id=post[1], expected_by=deadline.isoformat(),
+    )
+
+
 def fetch_willcodexresets() -> list[Signal]:
     response = get_public(WILL_CODEX_RESETS_URL, timeout=30)
-    text = BeautifulSoup(response.text, "html.parser").get_text(" ", strip=True)
-    signals = parse_willcodexresets(text)
+    page = BeautifulSoup(response.text, "html.parser")
+    banner = page.select_one("#reset-schedule")
+    forecast = _reset_forecast(banner.extract()) if banner else None
+    article = page.select_one("#announcements article")
+    signals = parse_willcodexresets((article or page).get_text(" ", strip=True))
+    if article and signals:
+        post_id = str(article.get("data-reset-id", ""))
+        if re.fullmatch(r"[0-9]{1,24}", post_id):
+            signals[0].reset_post_id = post_id
+    if forecast:
+        signals.append(forecast)
     if not signals:
         raise RuntimeError("secondary tracker responded but latest reset announcement was not parsed")
     return signals

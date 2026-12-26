@@ -463,6 +463,9 @@ def assess_resetnote(signal: Signal) -> Assessment:
 def assess_signal(signal: Signal) -> Assessment:
     if signal.source_kind == "resetnote":
         return assess_resetnote(signal)
+    if signal.source_kind == "tracker_secondary" and signal.expected_by:
+        return Assessment("automatic_reset", "likely", "unknown", source_trust(signal),
+                          "future", "explicit", expected_at=signal.expected_by)
     text = normalize_language(f"{signal.title} {signal.text}".strip())
     if signal.source_kind in {"claude_status", "help", "tracker_tibo"}:
         text = normalize_language(signal.text)
