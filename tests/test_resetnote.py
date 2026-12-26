@@ -10,7 +10,7 @@ import state_store
 from agenda import event_date
 from classification import assess_signal
 from common import parse_dt
-from notifications import SOURCE_NAMES, event_time
+from notifications import SOURCE_NAMES, discord_event_payload, event_time
 from sources import codex
 from sources.http import PUBLIC_HOSTS, get_public
 
@@ -73,6 +73,8 @@ def test_fetch_resetnote_uses_one_fixed_https_origin_and_dated_links(monkeypatch
     ("Reset complete", "Confirmed by the official completion post?", None),
     ("Banked reset", "How to redeem your existing banked reset.", None),
     ("Reset forecast", "We will reset limits for everyone next week.", None),
+    ("Reset mostly rolled out", "Users reported that the reset had mostly propagated.", None),
+    ("Reset announced", "Checking whether there will be a reset.", None),
     ("Weekly limits reset for some accounts", "Users reported a return to 100%.", None),
 ])
 def test_resetnote_requires_explicit_evidence(title, description, expected):
@@ -86,8 +88,41 @@ def test_resetnote_requires_explicit_evidence(title, description, expected):
         assert result.confidence < 90
 
 
+def test_partial_rollout_and_second_announcement_alert_once_then_upgrade(monkeypatch):
+    state = {"initialized": True, "health": {"resetnote": {"last_success": NOW.isoformat()}}}
+    current = codex.parse_resetnote(feed(
+        item("Reset announced", "Checking application reports after the announcement.", guid="456"),
+        item("Reset mostly rolled out", "Tibo reported that the reset had mostly propagated. "
+             "No global completion time was confirmed.", posted="Sat, 19 Dec 2026 19:00:00 GMT"),
+    ))
+    monkeypatch.setattr(monitor, "SOURCE_FETCHERS", {"resetnote": lambda: current})
+    _, pending = monitor.collect(state)
+    assert len(pending) == 2
+    forecast, rollout = pending
+    assert "Reset previsto" in discord_event_payload(*forecast)["content"]
+    payload = discord_event_payload(*rollout)
+    assert "Reset em andamento" in payload["content"]
+    assert "Confira seu saldo" in payload["content"]
+    assert rollout[0]["scope"] == "unknown"
+    assert "conclusão global" in payload["embeds"][0]["description"]
+    for event, *_ in pending:
+        assert event["status"] == "likely" and event["expected_at"] is None
+        monitor.mark_notified(event)
+    assert monitor.collect(state) == ([], [])
+    current[:] = codex.parse_resetnote(feed(item()))
+    _, pending = monitor.collect(state)
+    confirmed, = pending
+    assert confirmed[0] is rollout[0] and confirmed[3]
+    assert "Reset confirmado" in discord_event_payload(*confirmed)["content"]
+    assert forecast[0]["status"] == "likely"
+
+
 def test_valid_feed_may_have_no_recent_items():
     assert codex.parse_resetnote(feed()) == []
+    assert codex.parse_resetnote(feed(item(
+        "Reset mostly rolled out", "Tibo reported that the reset had mostly propagated.",
+        posted="Fri, 11 Dec 2026 10:00:00 GMT",
+    ))) == []
     assert codex.parse_resetnote(feed(item(posted="Sun, 15 Nov 2026 10:00:00 GMT"))) == []
     assert codex.parse_resetnote(feed(item(posted="Mon, 21 Dec 2026 10:00:00 GMT"))) == []
     assert codex.parse_resetnote(feed(item(

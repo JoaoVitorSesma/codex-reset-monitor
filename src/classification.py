@@ -442,7 +442,15 @@ def assess_resetnote(signal: Signal) -> Assessment:
         description.split(".", 1)[0],
     ):
         return Assessment("automatic_reset", "confirmed", scope, trust, "completed", "explicit")
-    if title == "reset announced" and description.startswith("a follow-up reply says it applies the next day."):
+    if title == "reset mostly rolled out" and description.startswith(
+        "tibo reported that the reset had mostly propagated."
+    ):
+        # "No global completion time" não identifica o público atendido.
+        return Assessment("automatic_reset", "likely", "unknown", trust, "ongoing", "explicit")
+    if title == "reset announced" and description.startswith((
+        "a follow-up reply says it applies the next day.",
+        "checking application reports after the announcement.",
+    )):
         return Assessment("automatic_reset", "likely", scope, trust, "future", "explicit")
     if title in {"banked reset", "banked reset granted"} and description.startswith((
         "official confirmation that the banked reset has been granted.",

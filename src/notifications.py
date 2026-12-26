@@ -48,7 +48,17 @@ def audience(scope: str) -> str:
     return SCOPES.get(scope, "Público não informado")
 
 
+def rollout_in_progress(event: dict) -> bool:
+    return event["status"] == "likely" and any(
+        source.get("source_kind") == "resetnote"
+        and source.get("title", "").lower().endswith("reset mostly rolled out")
+        for source in event.get("sources", [])
+    )
+
+
 def explanation(event: dict) -> str:
+    if rollout_in_progress(event):
+        return "O reset já chegou à maioria das contas. Ainda não há confirmação de conclusão global."
     if event.get("summary"):
         return event["summary"]
     if event["status"] == "banked":
@@ -111,6 +121,8 @@ def _field(name: str, value: str) -> dict:
 def discord_event_payload(event: dict, signal: Signal, assessment: Assessment | None, upgraded: bool = False) -> dict:
     status = event["status"]
     style = STYLES[status]
+    if rollout_in_progress(event):
+        style = Style("⏳", "Reset em andamento", style.color, "Confira seu saldo")
     product = PRODUCTS[event.get("product", signal.product)]
     scope = audience(event.get("scope", "unknown"))
     # Keep the action in plain content so it survives clients that omit embeds.

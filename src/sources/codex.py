@@ -155,8 +155,8 @@ def parse_resetnote(content: bytes) -> list[Signal]:
             raise ValueError("Registro incompleto do ResetNote")
         if not now - timedelta(days=21) <= posted <= now:
             continue
-        # Uma previsão para o dia seguinte pode chegar atrasada no RSS manual.
-        if title.lower().endswith("reset announced") and now - posted > timedelta(days=2):
+        # Evite alertas atrasados de previsões e liberações parciais no RSS manual.
+        if title.lower().endswith(("reset announced", "reset mostly rolled out")) and now - posted > timedelta(days=2):
             continue
         signals.append(Signal(
             id=f"resetnote-{guid}", source_kind="resetnote", source_name="ResetNote",
