@@ -27,6 +27,8 @@ Em 26/12/2026, o RSS trazia a data do anúncio e o Will Codex Reset publicava o 
 
 O estado v2 mantém o ID do evento e os avisos anteriores. As fontes do Will Codex Reset podem incluir `reset_post_id` e `expected_by`. O monitor recupera o GUID do RSS pelo `signal_id` que já estava salvo. O prazo entra em `expected_at` para a agenda e os lembretes. A confirmação encerra a previsão sem transformar o prazo em horário de ocorrência.
 
+Em 27/12/2026, uma publicação confirmou o reset do Plus e deu um prazo para outro reset sem um quadro de previsão separado. O arquivo manteve o ID do primeiro evento em `data-reset-id`. O atributo `cite` da publicação trazia o GUID do novo anúncio no RSS. Por isso o coletor preserva a confirmação e, na ausência de uma previsão válida no quadro, gera um segundo sinal com o ID da citação de @thsottiaux. Exige IDs distintos, anúncio explícito de outro reset para amanhã e horário do Pacífico. A referência serve apenas para identificar a publicação. Se o arquivo mudar a atribuição desses IDs, revise o vínculo antes de ampliar as regras de texto.
+
 ## Como conferir e quando revisar
 
 Em 26/12/2026, a análise dos registros de 25/12 mostrou que o coletor leu dois itens que o classificador descartou. O anúncio em verificação e a liberação parcial atribuída a Tibo entram como `likely` por até 48 horas após a publicação. O Discord distingue a liberação em andamento pela fonte armazenada, inclusive em uma nova tentativa de entrega. Mantemos o estado v2 e um único aviso por status e evento. Uma confirmação explícita posterior pode promover o mesmo GUID.
