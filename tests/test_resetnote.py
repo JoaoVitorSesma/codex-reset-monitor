@@ -249,6 +249,15 @@ ARCHIVE = """
   <article data-reset-id="111">Dec 14, 2026 10:21 PM GMT+0 6 days ago Back to 100%.
     Related posts Reset landing tomorrow.</article>
 </section>"""
+MIXED_POST = """
+<section id="announcements"><article data-reset-id="111">
+  Dec 20, 2026 1:20 AM GMT+0 10 hours ago
+  <blockquote cite="https://x.com/thsottiaux/status/456">
+    Plus reset got a bit stuck, but done now. Tomorrow there is another one to celebrate the weekend.
+    Lands by 4pm PST. https://t.co/example
+  </blockquote>
+  <details>Related posts Reset landing tomorrow by 2pm PST.</details>
+</article></section>"""
 
 
 def tracker_page(monkeypatch, html):
@@ -261,6 +270,66 @@ def tracker_page(monkeypatch, html):
 
     monkeypatch.setattr(codex, "get_public", get)
     return codex.fetch_willcodexresets()
+
+
+def test_mixed_post_adds_deadline_to_existing_forecast_and_reminds_once(monkeypatch, tmp_path):
+    monkeypatch.setattr(state_store, "STATE_PATH", tmp_path / "alerts.json")
+    monkeypatch.setenv("TEST_DISCORD", "false")
+    sent = []
+    monkeypatch.setattr(monitor, "send_discord", sent.append)
+    notes = codex.parse_resetnote(feed(item(
+        "Reset announced", "Checking application reports after the announcement.",
+        guid="456", posted="Sun, 20 Dec 2026 01:20:00 GMT",
+    )))
+    # A versão anterior já entregou a confirmação do arquivo e a previsão do RSS.
+    tracker = tracker_page(monkeypatch, MIXED_POST.replace("cite=", "data-cite="))
+    monkeypatch.setattr(monitor, "SOURCE_FETCHERS", {
+        "willcodexresets": lambda: tracker, "resetnote": lambda: notes,
+    })
+    monitor.main()
+    previous, forecast = state_store.load_state()["events"]
+    assert previous["notified_statuses"] == ["confirmed"]
+    assert forecast["notified_statuses"] == ["likely"] and forecast["expected_at"] is None
+
+    tracker[:] = tracker_page(monkeypatch, MIXED_POST)
+    monitor.main()
+    confirmed, updated = state_store.load_state()["events"]
+    assert sent == [] and confirmed == previous
+    assert updated["id"] == forecast["id"] and updated["status"] == "likely"
+    # À 01h20 UTC ainda era dia 19 na Califórnia.
+    assert updated["expected_at"] == "2026-12-21T00:00:00+00:00"
+    assert updated["sources"][-1]["reset_post_id"] == "456"
+    assert event_time(updated) == ("Prazo previsto para o reset", "20/12/2026 21:00 BRT")
+    assert reminder_window(updated, parse_dt("2026-12-20T22:59Z")) is None
+    assert reminder_window(updated, parse_dt("2026-12-20T23:00Z"))
+    monkeypatch.setattr(monitor, "utc_now", lambda: parse_dt("2026-12-20T23:07Z"))
+    monitor.main()
+    monitor.main()
+    reminder, = sent
+    assert "Até 20/12/2026 21:00 BRT" in reminder["content"]
+
+
+@pytest.mark.parametrize("original,invalid", [
+    ("thsottiaux", "another_author"),
+    ("https://x.com/", "https://example.org/"),
+    ("/status/456", "/status/111"),
+    ("/status/456", "/status/not-a-post"),
+    ("Tomorrow there is another one", "Tomorrow there might be another one"),
+    ("4pm PST.", "4pm PST?"),
+    ("4pm PST", "4pm"),
+    ("4pm PST", "19pm PST"),
+    ("Dec 20", "Dec 18"),
+    ("Dec 20", "Dec 21"),
+])
+def test_untrusted_or_expired_next_reset_keeps_only_completion(monkeypatch, original, invalid):
+    completion, = tracker_page(monkeypatch, MIXED_POST.replace(original, invalid))
+    assert completion.reset_post_id == "111" and assess_signal(completion).status == "confirmed"
+
+
+def test_explicit_schedule_takes_priority_over_mixed_post(monkeypatch):
+    banner = SCHEDULE.replace("T16:00:00-08:00", "T17:00:00-08:00")
+    _, forecast = tracker_page(monkeypatch, banner + MIXED_POST)
+    assert forecast.reset_post_id == "456" and forecast.expected_by == "2026-12-21T01:00:00+00:00"
 
 
 def test_plus_completion_after_deadline_only_confirms_previous_reset(monkeypatch, tmp_path):

@@ -34,6 +34,10 @@ BANKED_PATTERNS = [
     r"\bredeem(?:able)? reset\b",
 ]
 
+PLAN_RESET_COMPLETION = re.compile(
+    r"(plus|pro|business) reset (?:(?:got|was) (?:a bit )?stuck,? but (?:it is |it's )?|is )done now"
+)
+
 COMPLETED_PATTERNS = [
     r"\b(?:have|has|we'?ve|i'?ve) reset\b",
     r"\busage limits? (?:have|has) been reset\b",
@@ -271,6 +275,20 @@ def extract_expected_at(text: str, created_at: str) -> str | None:
     return None
 
 
+def next_reset_deadline(quote: str, created_at: str) -> datetime | None:
+    """Lê o prazo do segundo reset no fuso da publicação, separado da conclusão."""
+    parts = re.split(r"[.!] ", normalize_language(quote), maxsplit=1)
+    if len(parts) != 2 or not PLAN_RESET_COMPLETION.fullmatch(parts[0]):
+        return None
+    if not re.fullmatch(
+        r"tomorrow there is another (?:one|reset)(?: to celebrate [a-z0-9 -]{1,60})?[.!] "
+        r"lands by \d{1,2}(?::\d{2})?\s*[ap]m (?:pt|pst|pdt)[.!]?(?: https://t\.co/[a-z0-9]+)?",
+        parts[1],
+    ):
+        return None
+    return parse_dt(extract_expected_at(parts[1], created_at))
+
+
 LIMIT = r"(?:usage|rate|session|weekly|five-hour|5-hour|token|claude code) limits?|quotas?"
 PROMOTION = [
     r"\busage goes twice as far\b",
@@ -490,10 +508,7 @@ def assess_signal(signal: Signal) -> Assessment:
         first = re.split(r"[.!]", announcement, maxsplit=1)[0]
         if "?" in first or re.search(r"\bmy (?:plus |pro |business )?reset\b", first):
             return Assessment(None, None, scope, trust, "ambiguous", "non-announcement")
-        completion = re.fullmatch(
-            r"(plus|pro|business) reset (?:(?:got|was) (?:a bit )?stuck,? but (?:it is |it's )?|is )done now",
-            first,
-        )
+        completion = PLAN_RESET_COMPLETION.fullmatch(first)
         if completion:
             return Assessment("automatic_reset", "confirmed", f"plans:{completion[1]}", trust, "completed", "explicit")
         # In the dated announcements archive the original can be very short.

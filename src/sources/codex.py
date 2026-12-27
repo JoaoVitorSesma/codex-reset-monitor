@@ -10,6 +10,7 @@ from xml.etree import ElementTree
 import requests
 from bs4 import BeautifulSoup, Tag
 
+from classification import next_reset_deadline
 from common import Signal, clean_text, is_recent, parse_dt, sha, utc_now
 from sources.http import get_public
 
@@ -17,6 +18,7 @@ HELP_URL = "https://help.openai.com/en/articles/20001498-how-banked-codex-resets
 COMMUNITY_BASE = "https://community.openai.com"
 WILL_CODEX_RESETS_URL = "https://willcodexresets.com/"
 RESETNOTE_BASE = "https://codexreset.postharness.com/en/"
+OFFICIAL_POST = re.compile(r"https://x\.com/thsottiaux/status/([0-9]{1,24})")
 
 COMMUNITY_QUERIES = [
     "codex reset order:latest",
@@ -231,23 +233,43 @@ def _schedule_time(banner: Tag, selector: str, label: str) -> datetime | None:
         return None
 
 
+def _forecast_signal(
+    post_id: str, announced: datetime | None, deadline: datetime | None, fragment: str,
+) -> Signal | None:
+    if not announced or not deadline or not announced <= utc_now() < deadline:
+        return None
+    return Signal(
+        id=f"tracker-forecast-{post_id}", source_kind="tracker_secondary",
+        source_name="willcodexresets.com", title="Official reset forecast",
+        text=f"Reset expected by {deadline.isoformat()}.",
+        url=WILL_CODEX_RESETS_URL + fragment, created_at=announced.isoformat(),
+        reset_post_id=post_id, expected_by=deadline.isoformat(),
+    )
+
+
 def _reset_forecast(banner: Tag) -> Signal | None:
     heading = banner.find("strong")
     link = banner.find("a", href=True)
     if not heading or heading.get_text(strip=True) != "Official reset forecast" or not link:
         return None
-    post = re.fullmatch(r"https://x\.com/thsottiaux/status/([0-9]{1,24})", str(link["href"]))
+    post = OFFICIAL_POST.fullmatch(str(link["href"]))
+    if not post:
+        return None
     announced = _schedule_time(banner, ".reset-schedule-published", "Announced")
     deadline = _schedule_time(banner, ".reset-schedule-time", "Expected by")
-    if not post or not announced or not deadline or not announced <= utc_now() < deadline:
+    return _forecast_signal(post[1], announced, deadline, "#reset-schedule")
+
+
+def _followup_forecast(article: Tag, archived: Signal) -> Signal | None:
+    # O artigo identifica o reset anterior. A citação identifica a nova previsão no RSS.
+    quote = article.select_one("blockquote[cite]")
+    if not quote:
         return None
-    return Signal(
-        id=f"tracker-forecast-{post[1]}", source_kind="tracker_secondary",
-        source_name="willcodexresets.com", title="Official reset forecast",
-        text=f"Reset expected by {deadline.isoformat()}.",
-        url=WILL_CODEX_RESETS_URL + "#reset-schedule", created_at=announced.isoformat(),
-        reset_post_id=post[1], expected_by=deadline.isoformat(),
-    )
+    post = OFFICIAL_POST.fullmatch(str(quote["cite"]))
+    if not post or post[1] == archived.reset_post_id:
+        return None
+    deadline = next_reset_deadline(quote.get_text(" ", strip=True), archived.created_at)
+    return _forecast_signal(post[1], parse_dt(archived.created_at), deadline, f"#reset-{archived.reset_post_id}")
 
 
 def fetch_willcodexresets() -> list[Signal]:
@@ -261,6 +283,8 @@ def fetch_willcodexresets() -> list[Signal]:
         post_id = str(article.get("data-reset-id", ""))
         if re.fullmatch(r"[0-9]{1,24}", post_id):
             signals[0].reset_post_id = post_id
+            if not forecast:
+                forecast = _followup_forecast(article, signals[0])
     if forecast:
         signals.append(forecast)
     if not signals:
