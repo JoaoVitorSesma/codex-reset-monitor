@@ -483,9 +483,21 @@ def assess_signal(signal: Signal) -> Assessment:
         r"\bwe (?:will|have|are|just)\b|\b(?:limits?|reset credit) (?:have been|has been|will be)\b", text
     ):
         return Assessment(None, None, scope, trust, "ambiguous", "non-announcement")
-    if signal.source_kind == "tracker_secondary" and "pending confirmation" not in text:
+    if signal.source_kind == "tracker_secondary" and "pending confirmation" not in text and "banked" not in text:
+        # O mesmo post pode confirmar um plano e anunciar outro reset para amanhã.
+        # O ID do arquivo identifica a conclusão. O prazo seguinte não pertence a ela.
+        announcement = normalize_language(signal.text).removeprefix("reset announcement. ")
+        first = re.split(r"[.!]", announcement, maxsplit=1)[0]
+        if "?" in first or re.search(r"\bmy (?:plus |pro |business )?reset\b", first):
+            return Assessment(None, None, scope, trust, "ambiguous", "non-announcement")
+        completion = re.fullmatch(
+            r"(plus|pro|business) reset (?:(?:got|was) (?:a bit )?stuck,? but (?:it is |it's )?|is )done now",
+            first,
+        )
+        if completion:
+            return Assessment("automatic_reset", "confirmed", f"plans:{completion[1]}", trust, "completed", "explicit")
         # In the dated announcements archive the original can be very short.
-        if re.search(r"\bback to 100%|\breset (?:landed|is done)\b", text) and "banked" not in text:
+        if re.search(r"\bback to 100%|\breset (?:landed|is done)\b", text):
             return Assessment("automatic_reset", "confirmed", scope, trust, "completed", "explicit")
     if signal.product == "claude" or not contains_any(lower, RESET_ACTION_PATTERNS):
         exception = assess_exception(signal, text, trust, scope)

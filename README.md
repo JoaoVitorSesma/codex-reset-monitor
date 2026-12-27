@@ -60,6 +60,8 @@ O [RSS do ResetNote](https://codexreset.postharness.com/en/rss.xml) complementa 
 
 Quando o Will Codex Reset exibe uma previsão oficial com prazo e fuso, o Discord indica **Até** antes do horário de Brasília. A agenda usa esse prazo para o lembrete da última hora. Se o ResetNote já anunciou o mesmo reset, o monitor completa o horário sem repetir o aviso. A confirmação pode chegar antes do prazo e cancela o lembrete pendente.
 
+Uma publicação pode confirmar um reset depois do prazo e anunciar outro para o dia seguinte. Nesse caso, o monitor usa o identificador do arquivo do Will Codex Reset para atualizar a previsão anterior. Se a conclusão for específica de um plano, o aviso indica o público, como em **✅ Codex · Reset confirmado · Sem ação manual · Plus**. O horário da próxima previsão fica fora da confirmação.
+
 Os coletores aceitam até três redirecionamentos por consulta, sempre por HTTPS no domínio da fonte. Se uma fonte mudar de domínio, confira o endereço oficial antes de atualizar a lista permitida. Falhas de coleta registram uma categoria de erro ou código HTTP.
 
 As regras interpretam textos em inglês. Perguntas, definições, resolução genérica de incidentes e janelas recorrentes de uso são filtradas. A cobertura depende das fontes e da linguagem dos anúncios. Uma campanha publicada apenas nas redes sociais pode passar despercebida. A classificação de um anúncio público não comprova a elegibilidade da sua conta.
