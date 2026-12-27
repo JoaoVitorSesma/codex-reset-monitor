@@ -263,6 +263,80 @@ def tracker_page(monkeypatch, html):
     return codex.fetch_willcodexresets()
 
 
+def test_plus_completion_after_deadline_only_confirms_previous_reset(monkeypatch, tmp_path):
+    monkeypatch.setattr(state_store, "STATE_PATH", tmp_path / "alerts.json")
+    monkeypatch.setenv("TEST_DISCORD", "false")
+    sent = []
+    monkeypatch.setattr(monitor, "send_discord", sent.append)
+    tracker = tracker_page(monkeypatch, SCHEDULE + ARCHIVE)
+    notes = codex.parse_resetnote(feed(item(
+        "Reset announced", "Checking application reports after the announcement.", guid="456",
+    )))
+    monkeypatch.setattr(monitor, "SOURCE_FETCHERS", {
+        "willcodexresets": lambda: tracker, "resetnote": lambda: notes,
+    })
+    monitor.main()
+    original = state_store.load_state()["events"][-1]
+    assert original["expected_at"] == "2026-12-21T00:00:00+00:00"
+    assert sent == []
+
+    later = parse_dt("2026-12-21T02:00:00Z")
+    monkeypatch.setattr(codex, "utc_now", lambda: later)
+    monkeypatch.setattr(monitor, "utc_now", lambda: later)
+    monkeypatch.setattr(monitor, "iso_now", lambda: later.isoformat())
+    monkeypatch.setattr(events, "iso_now", lambda: later.isoformat())
+    notes[:] = codex.parse_resetnote(feed(item(
+        "Reset announced", "Checking application reports after the announcement.",
+        guid="789", posted="Mon, 21 Dec 2026 01:20:00 GMT",
+    )))
+    # O RSS já anunciou o próximo reset. O arquivo associa a conclusão ao anterior.
+    monitor.main()
+    assert len(sent) == 1 and "Reset previsto" in sent[0]["content"]
+    tracker[:] = tracker_page(monkeypatch, """
+        <section id="announcements"><article data-reset-id="456">
+          Dec 21, 2026 1:20 AM GMT+0 Plus reset got a bit stuck, but done now.
+          Tomorrow there is another one. Lands by 4pm PST.
+        </article></section>""")
+    monitor.main()
+    monitor.main()
+    assert len(sent) == 2
+    assert "Reset confirmado · Sem ação manual · Plus" in sent[1]["content"]
+    assert "Previsão anterior confirmada" in sent[1]["embeds"][0]["description"]
+    _, confirmed, upcoming = state_store.load_state()["events"]
+    assert confirmed["id"] == original["id"]
+    assert confirmed["notified_statuses"] == ["likely", "confirmed"]
+    assert confirmed["expected_at"] == original["expected_at"]
+    assert event_date(confirmed) is None
+    assert upcoming["status"] == "likely"
+
+
+@pytest.mark.parametrize("plan,statement", [
+    ("Plus", "got a bit stuck, but done now"),
+    ("Pro", "was stuck but it's done now"),
+    ("Business", "is done now"),
+])
+def test_tracker_completion_does_not_inherit_tomorrows_deadline(plan, statement):
+    signal, = codex.parse_willcodexresets(
+        f"Dec 20, 2026 1:20 AM GMT+0 {plan} reset {statement}. Another reset tomorrow by 4pm PST."
+    )
+    result = assess_signal(signal)
+    assert result.status == "confirmed" and result.scope == f"plans:{plan.lower()}"
+    assert result.expected_at is None
+
+
+@pytest.mark.parametrize("text", [
+    "Plus reset got a bit stuck, but done now?",
+    "Plus reset is done now?",
+    "Plus reset got a bit stuck, but not done now.",
+    "Plus reset got a bit stuck. The fix is done now.",
+    "Plus reset got a bit stuck, but done now. Pending confirmation.",
+    "My Plus reset is done now.",
+])
+def test_tracker_does_not_infer_plus_completion_from_ambiguous_text(text):
+    signal, = codex.parse_willcodexresets(f"Dec 20, 2026 1:20 AM GMT+0 {text}")
+    assert assess_signal(signal).status is None
+
+
 def test_schedule_enriches_the_correct_v2_event_without_replaying_alerts(monkeypatch, tmp_path):
     monkeypatch.setattr(state_store, "STATE_PATH", tmp_path / "alerts.json")
     notes = codex.parse_resetnote(feed(
