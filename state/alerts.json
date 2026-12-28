@@ -180,7 +180,6 @@
     "c17794a2993642c09373222c76591cd56a9076715514641399ee1dc03b673fda"
   ],
   "source_fingerprints": {
-    "help-db8fcb7bf13800abade8": "845ded9b279918a2193f05f2af850433c5f18758d0539c97932733970acd0f83",
     "community-1979250": "4028154c27b2de6296eb9f1fade106831f9f547ed3986aec889c7a2e54ff71d7",
     "community-1979296": "9211c16c8e75106a85cbd48620057b198079e71113a597aae8e4731659cb4de2",
     "tracker-28ef8edc97b28555d017": "7edf3237a0a05c30f7d24a0e06cbd67e0f28ffc9e7a6a5bf918f34ac801560ea",
@@ -1016,7 +1015,7 @@
     "community-2075789": "e168b762abac22342717f98bede2eb2173804bf41279f8a308693ebb4d4d2914",
     "community-2075818": "341be8c83ebba3b81011cd9c07499c779f96f8dd879e972ada6229d17459839c",
     "community-2075826": "1327792f30fa45cb8a62459bedb54e427237e8bf1a5e827c8a2a1d319ea600f1",
-    "community-2075856": "cf53fc1e15024a587f79884ba7f8753c86a81e8038085f0a76a4780e1bcf34c9",
+    "community-2075856": "3f9861b480b1c3757d78db5c35dc14852f142be05f155e5859e74cc6395c0a0a",
     "community-2076225": "1dc2e90ce6cba6bb49522a73e41d59ce9e7b41299650916facb02df1aa606218",
     "community-2075979": "1f5c79d03f9004ccf6c72e38d255c885e33a6b72ded796119a22adf382d6a4c8",
     "community-2076384": "943a83799884168d6779996c760ab64dbb4eb27168921b15b9714fc54be2e008",
@@ -1179,7 +1178,8 @@
     "community-2083617": "dbd33a12dbdf135e1a11423d634f5663d0d5864b4a92514812e6e70f97bf98d2",
     "community-2083429": "13c774b476ef8805712dc2492ccf78a158fe81b785b2fc71463882f8caa78b60",
     "community-2083407": "a7d4109b99be03877fe74c08cda06131a609d819284c3e59377b1d4fa451921f",
-    "tracker-forecast-2137685978311720999": "e4fcd95de0c2ee41e88ac5487e6601e7ad8fe00682be437aa18ecf3ba4c7c946"
+    "tracker-forecast-2137685978311720999": "e4fcd95de0c2ee41e88ac5487e6601e7ad8fe00682be437aa18ecf3ba4c7c946",
+    "help-680aa106f86fe461b226": "effc12940ee1a9777cfe465166e094509b7932daa2c7507e2cb2869a8e6bcc27"
   },
   "events": [
     {
@@ -3779,7 +3779,7 @@
   "health": {
     "openai_help": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-28T23:23:19.713313+00:00",
+      "last_success": "2026-12-28T23:38:30.082148+00:00",
       "last_failure": "2026-12-23T10:08:06.627824+00:00",
       "last_error": null,
       "degraded_alert_sent": false,
@@ -3787,7 +3787,7 @@
     },
     "openai_community": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-28T23:23:29.725075+00:00",
+      "last_success": "2026-12-28T23:38:41.412039+00:00",
       "last_failure": "2026-12-28T18:07:44.551176+00:00",
       "last_error": null,
       "degraded_alert_sent": false,
@@ -3795,7 +3795,7 @@
     },
     "willcodexresets": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-28T23:23:30.667298+00:00",
+      "last_success": "2026-12-28T23:38:42.525030+00:00",
       "last_failure": "2026-12-28T22:53:31.529498+00:00",
       "first_failure_at": null,
       "last_error": null,
@@ -3803,7 +3803,7 @@
     },
     "claude_status": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-28T23:23:17.861931+00:00",
+      "last_success": "2026-12-28T23:38:28.455818+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
@@ -3811,7 +3811,7 @@
     },
     "claude_changelog": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-28T23:23:18.086489+00:00",
+      "last_success": "2026-12-28T23:38:28.647309+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
@@ -3819,7 +3819,7 @@
     },
     "claude_help": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-28T23:23:19.254839+00:00",
+      "last_success": "2026-12-28T23:38:29.671902+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
@@ -3827,7 +3827,7 @@
     },
     "resetnote": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-28T23:23:31.558804+00:00",
+      "last_success": "2026-12-28T23:38:43.321666+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
