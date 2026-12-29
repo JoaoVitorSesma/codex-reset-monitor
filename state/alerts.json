@@ -182,7 +182,6 @@
     "49cdd46a032be3c9ba5fdcc46ab56bfc5c4981f36c4daf9de3ac08d73da533ce"
   ],
   "source_fingerprints": {
-    "help-9865dce12ab7925bf531": "53bac44797ce5a7626b37b0a570bf2fab6b7a76182ca2c8d89a702712fcb87bd",
     "help-bd70fb3313e0987839bd": "141d0379208246fc11e1baca4532a708a61de8917a1792fb45975ebb2157b122",
     "help-c8e805bdb5a571f83455": "8af66e7ab58c540751aa98029bd3db02ba2fd83f3ae642fc4261bf6bad3a2bd9",
     "help-798f9043e4f07f0b8b04": "f7f4f327e96234251734c781eec9c20db830dce691086e0e961e9137873d3144",
@@ -1014,7 +1013,7 @@
     "community-2077654": "6ff9929733a8ed26fbb4cfebbc9c167ee2d13a76d1f2f641809b961c8784406a",
     "community-2077754": "3e257f31c8d0a0d714fbb40c08d154161a7831d3d2a91f3e84d5a4e82603aefa",
     "community-2077744": "32a699dbe1a1ac0248b58d71146edfafe31dc97fb7b388cfb302b24f9b058870",
-    "community-2077742": "217f920c575e56457aaa52869ed90193a34cf96d65877d1283787d9ffe7abe41",
+    "community-2077742": "8bb212da8a3439da2188cbf0e75a3c0a02feb0f1f7b5e8308b65cc25bdd49879",
     "community-2077824": "a6ad6a84e9d820346eadb007523eab6b05b7f352b9af5b3def14389928cf99d9",
     "community-2077678": "ed4f4c876e6125e94adebe78d59c80473259491c1593134d81937bfbf4bad80a",
     "community-2077696": "13acc5a3c3cbbdd6193ee1b0ffcc289255ca0ea31237dd9a3b9657ce9588d178",
@@ -1181,7 +1180,8 @@
     "help-1ed03aaa9b0f988ed3ca": "f13ccfd1446e6a1f91cd2c8e916ac55b9b553505f03cd443f1bf944c65bb5690",
     "help-f651f189d23feb4a349b": "1055dfda3a7807be92923c0945dba185ae1a7dc941e7c7717312319b19cda6aa",
     "community-2084720": "34c872e57e7a07dd4ac49d8aa013d9db231620a705e435538abcf41a523d86cb",
-    "community-2084849": "232aed109fe9d94fd03f50152ac3d91681959fb03d242c1204c2da36533cee4b"
+    "community-2084849": "232aed109fe9d94fd03f50152ac3d91681959fb03d242c1204c2da36533cee4b",
+    "community-2084906": "271308cdb00b2211a50726da972a52317db544af6c4624c17f0ebc9c947f3b6f"
   },
   "events": [
     {
@@ -3820,7 +3820,7 @@
   "health": {
     "openai_help": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-29T20:23:21.142377+00:00",
+      "last_success": "2026-12-29T20:38:33.866464+00:00",
       "last_failure": "2026-12-23T10:08:06.627824+00:00",
       "last_error": null,
       "degraded_alert_sent": false,
@@ -3828,23 +3828,23 @@
     },
     "openai_community": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-29T20:23:30.784918+00:00",
+      "last_success": "2026-12-29T20:38:42.501957+00:00",
       "last_failure": "2026-12-29T16:49:49.378821+00:00",
       "last_error": null,
       "degraded_alert_sent": false,
       "first_failure_at": null
     },
     "willcodexresets": {
-      "consecutive_failures": 83,
+      "consecutive_failures": 84,
       "last_success": "2026-12-28T23:53:33.344956+00:00",
-      "last_failure": "2026-12-29T20:23:31.728176+00:00",
+      "last_failure": "2026-12-29T20:38:43.088434+00:00",
       "first_failure_at": "2026-12-29T00:08:32.274519+00:00",
       "last_error": "falha na coleta",
       "degraded_alert_sent": true
     },
     "claude_status": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-29T20:23:18.971652+00:00",
+      "last_success": "2026-12-29T20:38:31.173264+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
@@ -3852,7 +3852,7 @@
     },
     "claude_changelog": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-29T20:23:19.290362+00:00",
+      "last_success": "2026-12-29T20:38:31.436493+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
@@ -3860,7 +3860,7 @@
     },
     "claude_help": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-29T20:23:20.536860+00:00",
+      "last_success": "2026-12-29T20:38:33.223386+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
@@ -3868,7 +3868,7 @@
     },
     "resetnote": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-29T20:23:32.671052+00:00",
+      "last_success": "2026-12-29T20:38:43.876653+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
