@@ -179,10 +179,10 @@
     "6f9dce0a8c9163c8b250cbbfd0dfad67547cac9d57404476dfd064d7ea611f4b",
     "c17794a2993642c09373222c76591cd56a9076715514641399ee1dc03b673fda",
     "fc3e46f53972fb7972fd81ef8993ee4ffea945a7c3bcd654f3509094cc144e8e",
-    "49cdd46a032be3c9ba5fdcc46ab56bfc5c4981f36c4daf9de3ac08d73da533ce"
+    "49cdd46a032be3c9ba5fdcc46ab56bfc5c4981f36c4daf9de3ac08d73da533ce",
+    "d1d9c09d9e51fe011cc64678340f2a987901054629bf018aee751ca0cf83e7d0"
   ],
   "source_fingerprints": {
-    "community-1980252": "ff4a46444f6fef3301abc0878cf0a723741afce1673ae729f748d6446bcb6f53",
     "help-2c31b0a189b53bfc536c": "9a5cabc892d0244340d61c85b5edf70fb7d8ed6e109332e7d31c784ce46ae39c",
     "help-e0114941eeefb31e428e": "848c1f3b7241098e1cfe8babae02443921e825a58dc645390568af05c18fa6a3",
     "community-1980307": "810b9e33bef12cbda7039b9a4d8d525a407092e2e40236e80d90368dc6b221fa",
@@ -1077,10 +1077,10 @@
     "community-2080637": "f620a2ff0decb1a6e31e527491c50cc5c9411e29d1e62160d021bad334069234",
     "community-2080350": "fa5700f7cc79ee2f487772cdcf984d39a9cd26120af149731fe6e40963d22cbe",
     "community-2080969": "7a013a13d60c2373d84f32444c8f45ecaf053fa47f6b6001bf0a074aa0b25779",
-    "community-2081106": "db29af1aa3994779503af4d4f05774feb898fad0976ea5d4a1ae2d8ef067ad3e",
+    "community-2081106": "edf07182cee84a29e4729d03ef906070861b3eae371df8a4f42d3b686417b8cb",
     "community-2081352": "d9b5dad1935bcc62f641b5768816edc6459706fbdb5a77b38635b0800a3da1ee",
     "community-2081383": "03d3e8a64376f086f4a10e064a7f429d9c0be3c09868598debea556a03d82394",
-    "community-2081506": "8a9cf0b755a7a2b4341df0aa7dab2797273d39d3f5378bf77a2d3439a7ad7dd1",
+    "community-2081506": "b9a2f07b54cf04d66f77f4948d02a238089a4be3e295b1dd365c904f59045c39",
     "community-2081503": "5fc5193dc3c9d2132ef2db0b3f0204159e931d2d3fc7fffd359a04ee0f22c274",
     "community-2081514": "f7245b9613150d90ca611b206857ff22d55a2118f8a4164c028feabc954cabb2",
     "community-2081558": "444c35a0d105af56207d72dcd4e548ef87a10329dede9e33dbd6e2f3a27bffbc",
@@ -1181,7 +1181,8 @@
     "community-2086208": "99799cd4dac9490209eee55aa5f807f8ff7a8ba9b3f81682e4db12ecc3aef1c5",
     "community-2086252": "0b4466db6a880904f9cc682667fce48c671a9c7d981b215c7215b8b3d4c1209e",
     "community-2086384": "58d1d175312b1986c5e3064aa91d5f3479ce6ea80701fc80b22ba116eed97554",
-    "community-2086421": "dd11d3cd202ac180c19d485544386d28ecaea8826c0b5a6934c520eb69bb5276"
+    "community-2086421": "dd11d3cd202ac180c19d485544386d28ecaea8826c0b5a6934c520eb69bb5276",
+    "community-2086520": "636cd510d57945afa10f426c2e94e2c3169d704ab051f6ddb540e8304db17e28"
   },
   "events": [
     {
@@ -3815,12 +3816,40 @@
       "notified_statuses": [
         "likely"
       ]
+    },
+    {
+      "id": "RESET-20261230-A8E1F949",
+      "product": "codex",
+      "type": "automatic_reset",
+      "status": "confirmed",
+      "scope": "global",
+      "confidence": 100,
+      "first_seen": "2026-12-30T21:08:29.655207+00:00",
+      "last_seen": "2026-12-30T21:08:29.655240+00:00",
+      "expected_at": null,
+      "anchor_at": "2026-12-30T20:54:54.785000+00:00",
+      "sources": [
+        {
+          "signal_id": "community-2086520",
+          "source_kind": "community",
+          "source_name": "OpenAI Developer Community / OpenAI_Support",
+          "url": "https://community.openai.com/t/1449046/3",
+          "created_at": "2026-12-30T20:54:54.785Z",
+          "title": "Business workspace missing the December 27 Codex holiday reset",
+          "status": "confirmed",
+          "confidence": 100,
+          "evidence": "Welcome to the community, @junz1 and @integrations2! Thanks to both of you for sharing your experiences. Just to clarify, promotional Codex resets are not guaranteed for every account or workspace. Even a global reset doesn't necessarily cover everyone, regardless of their subscription plan. Not receiving one doesn't automatically indicate a bug. You can find more information about eligibility and changes to reset schedules in the official Help Center article: How resets work in Codex . Hope this helps clarify things! -Mark G."
+        }
+      ],
+      "notified_statuses": [
+        "confirmed"
+      ]
     }
   ],
   "health": {
     "openai_help": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-30T20:53:24.082460+00:00",
+      "last_success": "2026-12-30T21:08:22.381507+00:00",
       "last_failure": "2026-12-23T10:08:06.627824+00:00",
       "last_error": null,
       "degraded_alert_sent": false,
@@ -3828,23 +3857,23 @@
     },
     "openai_community": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-30T20:53:26.551011+00:00",
+      "last_success": "2026-12-30T21:08:29.652152+00:00",
       "last_failure": "2026-12-30T10:38:17.869934+00:00",
       "last_error": null,
       "degraded_alert_sent": false,
       "first_failure_at": null
     },
     "willcodexresets": {
-      "consecutive_failures": 182,
+      "consecutive_failures": 183,
       "last_success": "2026-12-28T23:53:33.344956+00:00",
-      "last_failure": "2026-12-30T20:53:28.033332+00:00",
+      "last_failure": "2026-12-30T21:08:30.469201+00:00",
       "first_failure_at": "2026-12-29T00:08:32.274519+00:00",
       "last_error": "falha na coleta",
       "degraded_alert_sent": true
     },
     "claude_status": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-30T20:53:20.844099+00:00",
+      "last_success": "2026-12-30T21:08:19.806603+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
@@ -3852,7 +3881,7 @@
     },
     "claude_changelog": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-30T20:53:21.064890+00:00",
+      "last_success": "2026-12-30T21:08:20.029753+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
@@ -3860,7 +3889,7 @@
     },
     "claude_help": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-30T20:53:23.273570+00:00",
+      "last_success": "2026-12-30T21:08:21.891510+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
@@ -3868,7 +3897,7 @@
     },
     "resetnote": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-30T20:53:28.616435+00:00",
+      "last_success": "2026-12-30T21:08:31.120629+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
