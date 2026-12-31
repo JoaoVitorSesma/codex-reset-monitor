@@ -3879,7 +3879,7 @@
   "health": {
     "openai_help": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-31T18:23:18.974188+00:00",
+      "last_success": "2026-12-31T18:38:22.793492+00:00",
       "last_failure": "2026-12-23T10:08:06.627824+00:00",
       "last_error": null,
       "degraded_alert_sent": false,
@@ -3887,23 +3887,23 @@
     },
     "openai_community": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-31T18:23:26.824336+00:00",
+      "last_success": "2026-12-31T18:38:32.333533+00:00",
       "last_failure": "2026-12-31T08:38:22.315176+00:00",
       "last_error": null,
       "degraded_alert_sent": false,
       "first_failure_at": null
     },
     "willcodexresets": {
-      "consecutive_failures": 55,
+      "consecutive_failures": 56,
       "last_success": "2026-12-31T04:23:32.208222+00:00",
-      "last_failure": "2026-12-31T18:23:27.413269+00:00",
+      "last_failure": "2026-12-31T18:38:33.346375+00:00",
       "first_failure_at": "2026-12-31T04:38:32.294957+00:00",
       "last_error": "falha na coleta",
       "degraded_alert_sent": true
     },
     "claude_status": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-31T18:23:16.981263+00:00",
+      "last_success": "2026-12-31T18:38:20.947445+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
@@ -3911,7 +3911,7 @@
     },
     "claude_changelog": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-31T18:23:17.197506+00:00",
+      "last_success": "2026-12-31T18:38:21.079918+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
@@ -3919,7 +3919,7 @@
     },
     "claude_help": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-31T18:23:18.621261+00:00",
+      "last_success": "2026-12-31T18:38:22.200013+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
@@ -3927,7 +3927,7 @@
     },
     "resetnote": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-31T18:23:28.059522+00:00",
+      "last_success": "2026-12-31T18:38:34.251342+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
