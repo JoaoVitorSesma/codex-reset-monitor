@@ -1100,16 +1100,16 @@
     "help-3b243ceac9679227fa85": "b214b4fa42bdc2cf3444432d8ca9b81c8831f29e8c5be572929808f9fca7730e",
     "community-2083035": "3ed9b074cf167235afa4efbac4ad39a51068513893c77e7d01f4f8f6ccb145ac",
     "help-be22da2568a30de37e2f": "f84bdfbdda75b04ae98ecf2edd01e6daf37c1e1f35a8f648fd7575335ec4a545",
-    "community-2083123": "20367872af4705b06527521d371ad1779cdd6a3a127b8ff4f76141097c844741",
+    "community-2083123": "7bf39f54e2edbde3cd2355ed3f0be1e4b9082fd25610b607adb720ac71446dfa",
     "community-2082488": "7a547d05998f2acb98c7ca014fe51ab2279dc151baaf91d6fb02dff6f402aca8",
     "community-2082415": "e2a4bd4f60b7d70e9d9e5918b3c9278cb1973f7713cbb77ed7c4b71c32ddd55f",
     "community-2082195": "e3cffbed23183c74af9c37653980636bde6e98fd5d50cd5e4d71ff9fffe62bdc",
     "community-2082182": "afc3626c9b2d9334d29fa0cb0f59f3cb0f0da228bde348544bf7aa6448d0debd",
     "community-2082149": "7f4b346692dbd351a15c3e34c36942e2a6d5fda7fa6ab72a2506f791df08d585",
     "help-e1f80c233346536eafb5": "3239b6e1fbd6fd324da4e66e3b9042841a60f8ccbbccc8f9790c06f16d3d10ae",
-    "community-2083172": "36fda5bb141ac000f80fb9ba44605c03231576473a7e4142ff73376c99a4cfc2",
+    "community-2083172": "221a30e78c20e273820379ce6e23b88e936e9b5eebc0e1c4da8f7d5a2b15b91c",
     "help-d301a40b73b04225b5a9": "962a413bc413754f3c8e0ea81beeed1337f125d495b1807dc0f5cb57dd8c8eeb",
-    "community-2083439": "6358dedffeaec02c6e6286e2ab6b7ac3bffa4f57a5502fb21b4c455a6d673d60",
+    "community-2083439": "810f7f2bfda561fb9ffa278310985d64394ea685e8adecd9bd33ecff88171af8",
     "community-2083498": "1b6cf20b3e137213cd41f9a4666a776f18d38cfd8a88aa92f703ea6e5a3a58b0",
     "community-2083472": "d1d6e2eaed221f0416f02b6ef6fa346968d440b8fe227a5ee5bb57dd9479e213",
     "help-feb235cdd3d679c7b246": "8e5f4d8fbf32f7ce44ec8f92dc6b820b6875173eaf80da0baad75981ecfbb4e3",
@@ -1184,7 +1184,7 @@
     "community-2087100": "f94a5dd68d643691c3410f13c40d572452bf568f0f4bef809b446ab9e2c257e4",
     "community-2087105": "4b04e3311227b417a26fa2c246a2292f20e6f308df4ee95bafe9d282065bff20",
     "community-2087083": "ecd2e8b3785f55bedaa9debece4c8f061a96dd51b286eebb68b5bd9ca45041f9",
-    "community-2087289": "aa6fc5498b00b0540d51dcb4e3a220683f2969e5a06f567af0cb964753cd0e75"
+    "community-2087289": "a2bde3b70d9655e9f582faf7de2f0702428c037e5b5a50874353d2637ce90851"
   },
   "events": [
     {
@@ -3879,7 +3879,7 @@
   "health": {
     "openai_help": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-31T13:08:37.719275+00:00",
+      "last_success": "2026-12-31T13:23:35.528352+00:00",
       "last_failure": "2026-12-23T10:08:06.627824+00:00",
       "last_error": null,
       "degraded_alert_sent": false,
@@ -3887,23 +3887,23 @@
     },
     "openai_community": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-31T13:08:48.749309+00:00",
+      "last_success": "2026-12-31T13:23:38.108803+00:00",
       "last_failure": "2026-12-31T08:38:22.315176+00:00",
       "last_error": null,
       "degraded_alert_sent": false,
       "first_failure_at": null
     },
     "willcodexresets": {
-      "consecutive_failures": 34,
+      "consecutive_failures": 35,
       "last_success": "2026-12-31T04:23:32.208222+00:00",
-      "last_failure": "2026-12-31T13:08:49.473424+00:00",
+      "last_failure": "2026-12-31T13:23:39.385989+00:00",
       "first_failure_at": "2026-12-31T04:38:32.294957+00:00",
       "last_error": "falha na coleta",
       "degraded_alert_sent": true
     },
     "claude_status": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-31T13:08:35.679882+00:00",
+      "last_success": "2026-12-31T13:23:33.118628+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
@@ -3911,7 +3911,7 @@
     },
     "claude_changelog": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-31T13:08:35.954273+00:00",
+      "last_success": "2026-12-31T13:23:33.256800+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
@@ -3919,7 +3919,7 @@
     },
     "claude_help": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-31T13:08:37.110234+00:00",
+      "last_success": "2026-12-31T13:23:35.085563+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
@@ -3927,7 +3927,7 @@
     },
     "resetnote": {
       "consecutive_failures": 0,
-      "last_success": "2026-12-31T13:08:50.351190+00:00",
+      "last_success": "2026-12-31T13:23:39.972359+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
