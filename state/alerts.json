@@ -183,10 +183,10 @@
     "d1d9c09d9e51fe011cc64678340f2a987901054629bf018aee751ca0cf83e7d0",
     "b0c82732a060cad527a79a630b17f05a0c5072619b69e4678112b1fe3190884f",
     "42422f59f6c10787bb9caba7328766c73a211bf1da94a2a8a69a901835b9b58e",
-    "c09db1f19523558eec6326294d2d63e679c8e6218c83325a2a87af3437dfdf29"
+    "c09db1f19523558eec6326294d2d63e679c8e6218c83325a2a87af3437dfdf29",
+    "02713b1697d3d818ca1e139aa30ca5d590cce8f1a6ce26f4629208034db9a70b"
   ],
   "source_fingerprints": {
-    "community-1986004": "349d5c67a6b22e412f315db9c0268ea579e13c45c0e994aacc1f070db0526fbf",
     "community-1985997": "6ff5dbb439845e512c080836f03332ae7c3f6108b8c99e74d2106fc8d466edb7",
     "community-1986104": "8f3335b5dc26537ee8a36db65d8e274777766d74816e698d34d2fd85d8079cfb",
     "community-1986127": "0b768bb5bf4bedbcb151d3e8d1c8360e130032fd95bda04ee33f5d417a0d484a",
@@ -1185,7 +1185,8 @@
     "community-2089356": "d612b7328143488eb5abefa395211fe80f70712f4784cd5c2ffcc65ae6f9bbdf",
     "community-2089387": "f34f33402556fd51b254bb9317c0416def11f9d0939cfd2f6340d08db7c3958c",
     "community-2089497": "43d269e84338f7bef2731630187a687fb22e722b184840d8f1ea95525f2e87c8",
-    "community-2089568": "83885f945de2a89ad6672bb174308055a66f47cd3a8c87d2da8ec094b249b310"
+    "community-2089568": "83885f945de2a89ad6672bb174308055a66f47cd3a8c87d2da8ec094b249b310",
+    "tracker-secondary-e0e926511f4dd3a8c067": "d06c84b0c3a8c96b467f2fdf747c58bad4ced0b2131e5488b181aefaeb390e53"
   },
   "events": [
     {
@@ -3884,7 +3885,7 @@
       "scope": "global",
       "confidence": 95,
       "first_seen": "2027-01-01T01:23:25.174670+00:00",
-      "last_seen": "2027-01-01T01:23:25.174722+00:00",
+      "last_seen": "2027-01-02T01:08:17.776092+00:00",
       "expected_at": null,
       "anchor_at": "2027-01-01T01:10:00+00:00",
       "sources": [
@@ -3899,6 +3900,18 @@
           "confidence": 95,
           "evidence": "reset announcement. Happy new year to everyone in Europe and Asia. And soon to the rest of the world. Here is to an amazing 2027 ahead of us. Enjoy a full usage reset to start the year in style. https://t.co/U3VdjwTKr7",
           "reset_post_id": "2138805081932001443"
+        },
+        {
+          "signal_id": "tracker-secondary-e0e926511f4dd3a8c067",
+          "source_kind": "tracker_secondary",
+          "source_name": "willcodexresets.com",
+          "url": "https://willcodexresets.com/",
+          "created_at": "2027-01-01T01:10:00+00:00",
+          "title": "Latest Codex regular reset announcement",
+          "status": "likely",
+          "confidence": 95,
+          "evidence": "reset announcement. Pending confirmation Happy new year to everyone in Europe and Asia. And soon to the rest of the world. Here is to an amazing 2027 ahead of us. Enjoy a full usage reset to start the year in style. https://t.co/U3VdjwTKr7",
+          "reset_post_id": "2138805081932001443"
         }
       ],
       "notified_statuses": [
@@ -3909,7 +3922,7 @@
   "health": {
     "openai_help": {
       "consecutive_failures": 0,
-      "last_success": "2027-01-02T00:53:12.186729+00:00",
+      "last_success": "2027-01-02T01:08:13.948864+00:00",
       "last_failure": "2026-12-23T10:08:06.627824+00:00",
       "last_error": null,
       "degraded_alert_sent": false,
@@ -3917,7 +3930,7 @@
     },
     "openai_community": {
       "consecutive_failures": 0,
-      "last_success": "2027-01-02T00:53:22.549757+00:00",
+      "last_success": "2027-01-02T01:08:16.390238+00:00",
       "last_failure": "2027-01-01T16:23:12.390886+00:00",
       "last_error": null,
       "degraded_alert_sent": false,
@@ -3925,7 +3938,7 @@
     },
     "willcodexresets": {
       "consecutive_failures": 0,
-      "last_success": "2027-01-02T00:53:23.134048+00:00",
+      "last_success": "2027-01-02T01:08:17.775507+00:00",
       "last_failure": "2027-01-01T01:08:33.940969+00:00",
       "first_failure_at": null,
       "last_error": null,
@@ -3933,7 +3946,7 @@
     },
     "claude_status": {
       "consecutive_failures": 0,
-      "last_success": "2027-01-02T00:53:09.822134+00:00",
+      "last_success": "2027-01-02T01:08:11.520730+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
@@ -3941,7 +3954,7 @@
     },
     "claude_changelog": {
       "consecutive_failures": 0,
-      "last_success": "2027-01-02T00:53:10.050479+00:00",
+      "last_success": "2027-01-02T01:08:11.770056+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
@@ -3949,7 +3962,7 @@
     },
     "claude_help": {
       "consecutive_failures": 0,
-      "last_success": "2027-01-02T00:53:11.208366+00:00",
+      "last_success": "2027-01-02T01:08:13.204484+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
@@ -3957,7 +3970,7 @@
     },
     "resetnote": {
       "consecutive_failures": 0,
-      "last_success": "2027-01-02T00:53:23.983079+00:00",
+      "last_success": "2027-01-02T01:08:18.376654+00:00",
       "last_failure": null,
       "first_failure_at": null,
       "last_error": null,
